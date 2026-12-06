@@ -1,0 +1,19 @@
+{
+  "name": "ne_5501_su_sudo_without_attack",
+  "description": "su/sudo nhưng host không bị quét: dev không có ca, không tự kết luận",
+  "rule_id": "5501",
+  "fact_slots": {
+    "session_via": "SU_SUDO",
+    "actor_class": "PRIVILEGED_ADMIN",
+    "host_recently_attacked": "NONE",
+    "auth_failures_before_session": "NONE",
+    "session_origin_scanned": "UNRESOLVED",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  }
+}

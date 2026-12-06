@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_cluster_alert_missing_one_ip_side",
+  "description": "Alert của cụm thiếu src_ip hoặc dst_ip: không biết phía kia là ai nên một cuộc quét từ phía đó sẽ không bao giờ vào kết quả. Tool ném lỗi, slot UNRESOLVED, cụm KHÔNG được đóng (Codex review 27/11, lỗ hổng 4). Cùng trạng thái slot với ca cửa sổ chưa quan sát đủ, nhưng nguyên nhân khác: hai ca giữ riêng để test tool phân biệt được",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "UNRESOLVED",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "FIRST_SEEN",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

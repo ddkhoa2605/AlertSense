@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_31101_request_unknown_blocks_close",
+  "description": "q7 UNRESOLVED (không đọc được URL): không đóng",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "UNRESOLVED",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

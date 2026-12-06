@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "run_id": "run-20261116-dev-D-01",
+  "cluster_id": "cl-russellmitchell-31",
+  "route": "tier2",
+  "rule_applied": "approval_action",
+  "thresholds": {
+    "tier2_min_rule_level": 12,
+    "min_incident_tactics": 2,
+    "out_of_family_min_confidence": 0.7,
+    "close_max_rule_level": 7
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "ne_protocol_anomaly_service_scan_dev",
+  "description": "Bất thường giao thức SMTP / TLS SSLv2 / HTTP: trên dev đây là 6 cụm nhỏ của bước service_scan (cùng scenario russellmitchell), nhưng 6 cụm benign cũng chỉ có bất thường HTTP, nên chữ ký một mình không phân biệt được. NEEDS_EVIDENCE (attention HIGH), KHÔNG TP (recon_scan.yaml, 29/11).",
+  "rule_id": "86601",
+  "fact_slots": {
+    "cluster_composition": "HAS_PROTOCOL_ANOMALY",
+    "cluster_unexplained_alerts": "NONE",
+    "related_ip_activity": "FOUND",
+    "dns_in_cluster_explained": "NONE_IN_CLUSTER",
+    "apt_in_cluster_explained": "NONE_IN_CLUSTER",
+    "blockers_summary": "OTHER_PRESENT",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1327",
+    "cl-russellmitchell-1328",
+    "cl-russellmitchell-1332",
+    "cl-russellmitchell-1337",
+    "cl-russellmitchell-1346",
+    "cl-russellmitchell-1347"
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "schema_version": "1",
+  "template_id": "policy-info",
+  "version": 1,
+  "status": "draft",
+  "priority": 4,
+  "description": "BẢN ĐÍCH (cần tool mới, xem docs/template_tool_requests.md). Chữ ký thông tin / chính sách của Suricata (ET POLICY, ET INFO), chủ yếu lưu lượng đi ra từ máy nội bộ (dev: ET POLICY APT User-Agent 826 alert nội bộ → ngoài, 97 cụm, 0 tấn công). Ưu tiên 4: thua protocol-anomaly (2) và dns-suricata (3), thắng nhiễu TLS (không có template). Các chữ ký ET INFO về DNS / SNI vẫn đi dns-suricata vì ưu tiên 3 nhỏ hơn. Phần lớn là noise: câu quyết định là lịch sử triage (q3), vì tần suất một mình không phải bằng chứng lành tính. src_ip ở đây là máy nội bộ phát lưu lượng ra ngoài, không phải kẻ tấn công.",
+  "applies_to": {
+    "suricata_signatures": [
+      "^ET (POLICY|INFO) "
+    ],
+    "generic": false
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "IP nguồn của cụm thuộc mạng nội bộ, VPN hay bên ngoài?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "ip_profile",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Cùng q2 cho biết chiều lưu lượng và máy nào là nạn nhân; không phải bằng chứng cho nhãn nào",
+        "NONE": "Không có thông tin về IP"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q2",
+      "text": "IP đích của alert đại diện thuộc mạng nội bộ, VPN hay bên ngoài?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "ip_profile",
+      "params": {
+        "ip": "$alert.dst_ip"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Cùng q1 cho biết chiều: ngoài → nội bộ là tấn công vào; nội bộ → ngoài là máy nội bộ có thể là nạn nhân bị nhiễm",
+        "NONE": "Không có thông tin về IP"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q3",
+      "text": "Cụm cùng rule, host và IP nguồn trước đây (30 ngày) đã được analyst kết luận lành tính (FP / BTP) chưa?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "cluster_triage_history",
+      "params": {
+        "rule_id": "$cluster.key.rule_id",
+        "host": "$cluster.key.host",
+        "src_ip": "$cluster.key.src_ip",
+        "before": "$cluster.first_ts",
+        "window": "720h",
+        "label": "benign"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Đã từng kết luận lành tính: hành vi lặp lại đã được người xác nhận (bằng chứng lành tính, chỉ khi không có câu hướng tấn công nào FOUND)",
+        "NONE": "Chưa có quyết định lành tính trước đó: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q4",
+      "text": "IP đích của alert đại diện có trong threat intel không?",
+      "required": false,
+      "tool": "ti_lookup",
+      "query_template": "ioc_by_ip",
+      "params": {
+        "ip": "$alert.dst_ip"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: máy nội bộ nói chuyện với hạ tầng độc hại",
+        "NONE": "Không kết luận được: TI không đầy đủ"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q5",
+      "text": "Cùng IP nguồn có alert quét mạng (Nmap) do cảm biến ghi nhận quanh cụm, ngoài chính các alert của cụm này không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "other_scan_activity_of_source",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "host": "$cluster.key.host",
+        "from": "$cluster.first_ts",
+        "to": "$cluster.last_ts",
+        "margin": "60m",
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: nguồn còn dò mạng ở chỗ khác",
+        "NONE": "Không phải bằng chứng lành tính: không thấy hoạt động khác chưa có nghĩa nguồn vô hại"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q6",
+      "text": "Máy phát lưu lượng (IP nguồn) có alert nào khác từ agent Wazuh của chính nó trong 120 phút sau cụm không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "victim_events_after",
+      "params": {
+        "ip": "$cluster.key.src_ip",
+        "from": "$cluster.first_ts",
+        "window": "120m"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: máy nội bộ có hoạt động bất thường ngay sau lưu lượng ra ngoài",
+        "NONE": "Không thấy: không chứng minh máy sạch; cần ánh xạ IP → máy, và máy phải có agent"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    }
+  ]
+}

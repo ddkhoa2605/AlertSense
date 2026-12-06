@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_all_explained_but_signatures_other",
+  "description": "ALL_EXPLAINED không đủ khi cụm còn chữ ký ngoài TLS invalid (q4 OTHER)",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "OTHER",
+    "pair_seen_before": "UNRESOLVED",
+    "blockers_summary": "ALL_EXPLAINED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

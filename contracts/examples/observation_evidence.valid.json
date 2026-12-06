@@ -1,0 +1,41 @@
+{
+  "schema_version": "1",
+  "id": "obs-0001",
+  "source_id": "suricata-sensor-1",
+  "layer": "operational",
+  "proves": [
+    "SENSOR_PROCESS_ALIVE"
+  ],
+  "scope": {
+    "source_id": "suricata-sensor-1",
+    "observation_point": "sensor-1",
+    "monitored_scope": {
+      "zones": [
+        "lan"
+      ]
+    }
+  },
+  "interval": {
+    "from": "2026-12-05T09:00:00Z",
+    "to": "2026-12-05T10:00:00Z"
+  },
+  "method": {
+    "name": "stats_log_gap",
+    "version": "1"
+  },
+  "config_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "input_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "measurements": {
+    "max_gap_s": 9
+  },
+  "result": "OK",
+  "artifact_ref": {
+    "uri": "artifact://synthetic/obs-0001",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "retention_class": "verifiable_artifact"
+  },
+  "reproducibility": "FULL",
+  "verifier": "verifier:suricata@1",
+  "computed_at": "2026-12-05T10:05:00Z",
+  "recorded_at": "2026-12-05T10:05:01Z"
+}

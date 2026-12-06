@@ -1,0 +1,56 @@
+{
+  "schema_version": "1",
+  "doc_id": "1686172434.2049871",
+  "scenario": "russellmitchell",
+  "split": "dev",
+  "@timestamp": "2022-01-24T10:02:13+00:00",
+  "rule": {
+    "id": "86601",
+    "level": 3,
+    "groups": [
+      "ids",
+      "suricata"
+    ],
+    "mitre": [],
+    "description": "Suricata: Alert - ET INFO Observed DNS Query to .cloud TLD"
+  },
+  "suricata_signature": "ET INFO Observed DNS Query to .cloud TLD",
+  "host": "HOST_007",
+  "location": "/var/log/suricata/eve.json",
+  "src_ip": "NET_A.128.55",
+  "dst_ip": "NET_A.231.254",
+  "user": null,
+  "src_user": null,
+  "dst_user": null,
+  "url": null,
+  "user_agent": null,
+  "process": null,
+  "command_line": null,
+  "full_log": null,
+  "untrusted_fields": [
+    "full_log",
+    "url",
+    "user_agent",
+    "command_line",
+    "http_hostname",
+    "dns_query",
+    "dns_queries"
+  ],
+  "injection_suspect": false,
+  "pseudonymized": true,
+  "remote_ip": null,
+  "auth_session": null,
+  "auth_attempts": null,
+  "http_hostname": null,
+  "dns_query": "real.rotation.guce.aws.oath.cloud",
+  "dns_rrtype": "A",
+  "dns_queries": [
+    "real.rotation.guce.aws.oath.cloud",
+    "c2shb.one-mobile-prod.aws.oath.cloud"
+  ],
+  "dns_rrtypes": [
+    "A",
+    "AAAA"
+  ],
+  "dns_queries_status": "COMPLETE"
+}

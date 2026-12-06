@@ -1,0 +1,20 @@
+{
+  "name": "tp_high_30306_activity_found_broad_source",
+  "description": "wpscan: dòng 4 [Nhóm nguồn chạm >= 3 host (BROAD, russellmitchell); cùng verdict vì dòng này không xét source_host_breadth]",
+  "rule_id": "30306",
+  "fact_slots": {
+    "scan_activity_same_source": "FOUND",
+    "source_host_breadth": "BROAD",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1358"
+  ]
+}

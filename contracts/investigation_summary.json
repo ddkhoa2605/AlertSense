@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/investigation_summary.json",
+  "title": "InvestigationSummary",
+  "description": "D13: báo cáo điều tra chỉ đọc cho một cụm, dựng tất định (không LLM) từ verdict + routing + ledger + cluster của ĐÚNG MỘT run. Không có trường nào quyết định hay đổi verdict / route / attention / close_suggestion_allowed: verdict_snapshot chỉ là bản sao. Mọi nhận định mang evidence_ids (và doc_ids nếu có) trỏ về ledger / cụm; text sinh từ template cố định + enum / số / token đã pseudonymize, không bao giờ chép giá trị của trường untrusted (full_log, url, user_agent, command_line, dns_query(s), tls_sni). Ràng buộc chéo (ref phải có trong ledger / cụm, attestation, truncation...) kiểm ở src/agents/triage/contracts.py:check_summary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "cluster_id", "run_id", "snapshot_at", "inputs_hash", "builder_version",
+    "verdict_snapshot", "conclusion", "what_happened", "timeline", "evidence_assessment", "totals",
+    "unresolved", "coverage", "next_checks", "provenance", "relation_audit", "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "cluster_id": {"type": "string", "pattern": "^cl-[a-z]+-[0-9]+(?![\\s\\S])"},
+    "run_id": {"$ref": "run.json#/$defs/run_id"},
+    "snapshot_at": {
+      "description": "created_at của verdict đã lưu. KHÔNG phải giờ gọi API: giờ request (nếu cần) đặt ở header HTTP X-Generated-At, ngoài body, để cùng snapshot cho cùng body byte-identical.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs_hash": {
+      "description": "sha256 (hex) của JSON canonical (khóa sắp xếp, UTF-8, không khoảng trắng) trên mọi đầu vào builder thực dùng: verdict payload, ledger của run, cluster, routing, policy hoặc template theo phiên bản, playbook, builder_version, phiên bản khóa pseudonymization nếu guard có. Đổi một đầu vào thì hash đổi.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "builder_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "verdict_snapshot": {
+      "description": "Chỉ SAO CHÉP từ verdict + routing của cùng run_id; không tính lại.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label", "priority", "path", "family", "policy_version", "matched_row", "ne_reason",
+        "downgraded_from", "close_suggestion_allowed", "verifier", "route", "rule_applied"
+      ],
+      "properties": {
+        "label": {"$ref": "verdict.json#/properties/label"},
+        "priority": {"$ref": "verdict.json#/properties/priority"},
+        "path": {"$ref": "verdict.json#/properties/path"},
+        "family": {"type": ["string", "null"]},
+        "policy_version": {"type": ["integer", "null"], "minimum": 1},
+        "matched_row": {"type": ["integer", "null"], "minimum": 1},
+        "ne_reason": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["code", "slots", "attention", "retriage_after"],
+          "properties": {
+            "code": {"$ref": "verdict.json#/properties/ne_reason/properties/code"},
+            "slots": {"type": "array", "items": {"type": "string"}, "maxItems": 20},
+            "attention": {"enum": ["HIGH", "ROUTINE", null]},
+            "retriage_after": {"type": ["string", "null"], "format": "date-time"}
+          }
+        },
+        "downgraded_from": {"$ref": "verdict.json#/properties/downgraded_from"},
+        "close_suggestion_allowed": {"type": "boolean"},
+        "verifier": {"$ref": "verdict.json#/properties/verifier"},
+        "route": {"$ref": "routing_decision.json#/properties/route"},
+        "rule_applied": {"$ref": "routing_decision.json#/properties/rule_applied"}
+      }
+    },
+    "conclusion": {
+      "description": "NEEDS_EVIDENCE luôn là CANNOT_CONCLUDE. Cụm chưa triage không có summary (API trả 404), nên không có trạng thái NOT_TRIAGED.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "text"],
+      "properties": {
+        "status": {"enum": ["CANNOT_CONCLUDE", "SYSTEM_VERDICT"]},
+        "text": {"$ref": "#/$defs/text"}
+      }
+    },
+    "what_happened": {
+      "description": "Mô tả ngắn từ cụm (số alert, khoảng thời gian, chữ ký / rule). Mỗi mệnh đề có ref.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {"$ref": "#/$defs/statement"}
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "items"],
+      "properties": {
+        "total": {"description": "Số mục trước khi cắt. total > len(items) thì warnings phải có TIMELINE_TRUNCATED.", "type": "integer", "minimum": 0},
+        "items": {
+          "description": "Sắp theo (event_ts, doc_id, evidence_id); event_ts null xếp cuối.",
+          "type": "array",
+          "maxItems": 200,
+          "items": {"$ref": "#/$defs/timeline_item"}
+        }
+      }
+    },
+    "evidence_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supports_attack", "against_attack", "neutral"],
+      "properties": {
+        "supports_attack": {
+          "description": "Chỉ nhận claim INTERPRETATION khớp một mapping_id đã review trong playbook.",
+          "type": "array",
+          "maxItems": 50,
+          "items": {"$ref": "#/$defs/interpretation_claim"}
+        },
+        "against_attack": {
+          "description": "Như supports_attack. KHÔNG tự điền từ việc không thấy tín hiệu attack: ABSENCE_IN_SCOPE luôn nằm ở neutral.",
+          "type": "array",
+          "maxItems": 50,
+          "items": {"$ref": "#/$defs/interpretation_claim"}
+        },
+        "neutral": {
+          "description": "OBSERVATION và ABSENCE_IN_SCOPE; slot không có mapping đã review cũng ở đây.",
+          "type": "array",
+          "maxItems": 50,
+          "items": {"$ref": "#/$defs/neutral_claim"}
+        }
+      }
+    },
+    "totals": {
+      "description": "Số mục TRƯỚC khi cắt theo giới hạn schema (maxItems của từng danh sách). Một total lớn hơn số mục thật khi và chỉ khi warnings có CLAIMS_TRUNCATED; UI ghi 'đã cắt N/M' giống timeline.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supports_attack", "against_attack", "neutral", "unresolved", "coverage_questions"],
+      "properties": {
+        "supports_attack": {"type": "integer", "minimum": 0},
+        "against_attack": {"type": "integer", "minimum": 0},
+        "neutral": {"type": "integer", "minimum": 0},
+        "unresolved": {"type": "integer", "minimum": 0},
+        "coverage_questions": {"type": "integer", "minimum": 0}
+      }
+    },
+    "unresolved": {
+      "description": "Mục 'Chưa thể xác định': câu hỏi lỗi / hết giờ / bỏ vì ngân sách / không chạy được / cửa sổ chưa đủ / bị cắt / coverage DNS thiếu.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {"$ref": "#/$defs/unresolved_item"}
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questions", "dns_queries_status"],
+      "properties": {
+        "questions": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/coverage_question"}},
+        "dns_queries_status": {
+          "description": "Số alert của cụm theo normalized_alert.dns_queries_status; null khi cụm không có trường này (không phải DNS).",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["COMPLETE", "EMPTY", "ABSENT", "MALFORMED", "TRUNCATED"],
+          "properties": {
+            "COMPLETE": {"type": "integer", "minimum": 0},
+            "EMPTY": {"type": "integer", "minimum": 0},
+            "ABSENT": {"type": "integer", "minimum": 0},
+            "MALFORMED": {"type": "integer", "minimum": 0},
+            "TRUNCATED": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "next_checks": {
+      "description": "Tối đa 3, tất định theo (slot, reason) từ playbooks/<family>.yaml. Không mục nào gợi ý đóng cụm.",
+      "type": "array",
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/next_check"}
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_id", "policy_version_used", "playbook_id", "playbook_version", "playbook_reviewed_by"],
+      "properties": {
+        "policy_id": {"description": "Tên family builder đọc; null khi không có policy hoặc khi verdict ở đường ngoài family (builder không đọc template).", "type": ["string", "null"]},
+        "policy_version_used": {"description": "Phiên bản family policy builder thực sự đọc; null ở đường ngoài family (verdict_snapshot.policy_version cũng null). Khác verdict_snapshot.policy_version thì warnings có POLICY_VERSION_MISMATCH.", "type": ["integer", "null"], "minimum": 1},
+        "playbook_id": {"type": ["string", "null"]},
+        "playbook_version": {"type": ["integer", "null"], "minimum": 1},
+        "playbook_reviewed_by": {"description": "null thì playbook chưa review: mọi claim phải neutral và warnings có PLAYBOOK_UNREVIEWED.", "type": ["string", "null"]}
+      }
+    },
+    "relation_audit": {
+      "description": "Giữ chỗ cho B-Relation v2; luôn null ở v1 (R2 / R3 không GO).",
+      "type": "null"
+    },
+    "warnings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "POLICY_VERSION_MISMATCH", "SNAPSHOT_INCOMPLETE", "LEDGER_EMPTY", "TIMELINE_TRUNCATED",
+          "CLAIMS_TRUNCATED", "UNTRUSTED_FIELDS_OMITTED", "PLAYBOOK_UNREVIEWED", "NO_PLAYBOOK", "PLAYBOOK_MISMATCH"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "Sinh từ template cố định + enum / số / token pseudonymize. Một dòng, không ký tự điều khiển.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*(?![\\s\\S])"
+    },
+    "statement_id": {"type": "string", "pattern": "^st-[0-9]{3}(?![\\s\\S])"},
+    "evidence_id": {"type": "string", "pattern": "^ev-[A-Za-z0-9_-]{1,64}(?![\\s\\S])"},
+    "refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doc_ids", "evidence_ids"],
+      "properties": {
+        "doc_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "maxItems": 50},
+        "evidence_ids": {"type": "array", "items": {"$ref": "#/$defs/evidence_id"}, "uniqueItems": true, "maxItems": 50}
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement_id", "text", "refs"],
+      "properties": {
+        "statement_id": {"$ref": "#/$defs/statement_id"},
+        "text": {"$ref": "#/$defs/text"},
+        "refs": {"description": "Phải có ít nhất một doc_id hoặc evidence_id (check_summary).", "$ref": "#/$defs/refs"}
+      }
+    },
+    "claim_source": {
+      "description": "Điểm truy hồi cụ thể: bằng ledger entry FOUND; trùng source của entry đó (check_summary).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "index", "doc_id", "field"],
+      "properties": {
+        "evidence_id": {"$ref": "#/$defs/evidence_id"},
+        "index": {"type": "string", "minLength": 1},
+        "doc_id": {"type": "string", "minLength": 1},
+        "field": {"type": "string", "minLength": 1}
+      }
+    },
+    "scope": {
+      "description": "Phạm vi truy vấn của claim ABSENCE_IN_SCOPE: 'không quan sát thấy ... trong <tool>, cửa sổ <from–to>'. Window null với tool không có cửa sổ (asset_lookup, ti_lookup).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "query_template", "window_from", "window_to"],
+      "properties": {
+        "tool": {"$ref": "question_template.json#/$defs/tool"},
+        "query_template": {"$ref": "question_template.json#/$defs/query_template"},
+        "window_from": {"type": ["string", "null"], "format": "date-time"},
+        "window_to": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "claim_base": {
+      "type": "object",
+      "required": [
+        "statement_id", "claim_type", "text", "slot", "slot_value", "attestation",
+        "mapping_id", "evidence_ids", "sources", "scope"
+      ],
+      "properties": {
+        "statement_id": {"$ref": "#/$defs/statement_id"},
+        "claim_type": {
+          "description": "OBSERVATION: thấy record (có sources). ABSENCE_IN_SCOPE: NONE trong phạm vi đã truy vấn đầy đủ (có scope). INTERPRETATION: diễn giải theo mapping_id đã review.",
+          "enum": ["OBSERVATION", "ABSENCE_IN_SCOPE", "INTERPRETATION"]
+        },
+        "text": {"$ref": "#/$defs/text"},
+        "slot": {"type": ["string", "null"]},
+        "slot_value": {"type": ["string", "null"]},
+        "attestation": {
+          "description": "VERDICT_REFERENCED_PASS: evidence nằm trong evidence_refs / fact_slots / answers của verdict và verifier = pass. Chỉ nghĩa 'được tham chiếu trong verdict đã qua kiểm tra', KHÔNG phải từng claim đã được xác minh; không có nhãn 'đã xác minh' ở v1. NOT_ATTESTED: mọi trường hợp khác.",
+          "enum": ["VERDICT_REFERENCED_PASS", "NOT_ATTESTED"]
+        },
+        "mapping_id": {"type": ["string", "null"], "pattern": "^[a-z0-9_]+(\\.[A-Za-z0-9_]+)+(?![\\s\\S])"},
+        "evidence_ids": {"type": "array", "items": {"$ref": "#/$defs/evidence_id"}, "minItems": 1, "uniqueItems": true, "maxItems": 20},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/claim_source"}, "uniqueItems": true, "maxItems": 20},
+        "scope": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/scope"}]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"claim_type": {"const": "INTERPRETATION"}}},
+          "then": {"properties": {"mapping_id": {"type": "string"}}},
+          "else": {"properties": {"mapping_id": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"claim_type": {"const": "OBSERVATION"}}},
+          "then": {"properties": {"sources": {"minItems": 1}}}
+        },
+        {
+          "if": {"properties": {"claim_type": {"const": "ABSENCE_IN_SCOPE"}}},
+          "then": {"properties": {"scope": {"type": "object"}, "sources": {"maxItems": 0}}}
+        }
+      ]
+    },
+    "interpretation_claim": {
+      "allOf": [
+        {"$ref": "#/$defs/claim_base"},
+        {"properties": {"claim_type": {"const": "INTERPRETATION"}}}
+      ],
+      "unevaluatedProperties": false
+    },
+    "neutral_claim": {
+      "allOf": [
+        {"$ref": "#/$defs/claim_base"},
+        {"properties": {"claim_type": {"enum": ["OBSERVATION", "ABSENCE_IN_SCOPE"]}}}
+      ],
+      "unevaluatedProperties": false
+    },
+    "unresolved_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement_id", "question_id", "slot", "reason", "text", "why_it_matters", "evidence_ids"],
+      "properties": {
+        "statement_id": {"$ref": "#/$defs/statement_id"},
+        "question_id": {"type": ["string", "null"]},
+        "slot": {"type": ["string", "null"]},
+        "reason": {
+          "enum": [
+            "UNRESOLVED", "ERROR", "TIMEOUT", "SKIPPED_BUDGET", "REQUIRED_UNANSWERED",
+            "WINDOW_INCOMPLETE", "TRUNCATED", "DNS_COVERAGE_GAP", "DATA_NOT_AVAILABLE"
+          ]
+        },
+        "text": {"$ref": "#/$defs/text"},
+        "why_it_matters": {"$ref": "#/$defs/text"},
+        "evidence_ids": {"description": "Rỗng khi câu hỏi không chạy được hoặc snapshot thiếu ledger.", "type": "array", "items": {"$ref": "#/$defs/evidence_id"}, "uniqueItems": true, "maxItems": 20}
+      }
+    },
+    "coverage_question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id", "question_text", "slot", "tool", "required", "status", "error_code",
+        "window_from", "window_to", "query_complete", "truncated", "telemetry_available"
+      ],
+      "properties": {
+        "question_id": {"$ref": "question_template.json#/$defs/question_id"},
+        "question_text": {
+          "description": "Câu hỏi đầy đủ từ policy / question template đã duyệt (không phải dữ liệu untrusted). null khi builder không có policy (ngoài family hoặc không truyền policy) hoặc câu hỏi không thuộc policy.",
+          "anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]
+        },
+        "slot": {"type": ["string", "null"]},
+        "tool": {"$ref": "question_template.json#/$defs/tool"},
+        "required": {"type": "boolean"},
+        "status": {"enum": ["FOUND", "NONE", "ERROR", "TIMEOUT", "SKIPPED_BUDGET", "UNRESOLVED", "NOT_RUN"]},
+        "error_code": {"enum": ["WINDOW_OUTSIDE_DATA", "MISSING_FIELD", "TOO_MANY_RESULTS", "OTHER", null]},
+        "window_from": {"type": ["string", "null"], "format": "date-time"},
+        "window_to": {"type": ["string", "null"], "format": "date-time"},
+        "query_complete": {"description": "Truy vấn hoàn tất trên dữ liệu của snapshot. KHÔNG nói hệ thống có đủ telemetry ngoài thực tế (xem telemetry_available). null khi không áp dụng (NOT_RUN, SKIPPED_BUDGET).", "type": ["boolean", "null"]},
+        "truncated": {"type": ["boolean", "null"]},
+        "telemetry_available": {"description": "v1 luôn UNKNOWN: dữ liệu AIT-ADS không cho biết nguồn telemetry nào tồn tại ngoài dataset.", "const": "UNKNOWN"}
+      }
+    },
+    "trigger_reason": {
+      "description": "Điều kiện kích hoạt bước kiểm tra: một lý do ở `unresolved` (ERROR, SKIPPED_BUDGET...) HOẶC mã `ne_reason.code` của verdict (S1.5: 90% cụm NEEDS_EVIDENCE trên dev là BLOCKING_EVIDENCE: có bằng chứng chặn nên `unresolved` rỗng, nếu chỉ khớp theo unresolved thì không có gợi ý nào). Với mã NE, `slot` khớp một trong `ne_reason.slots` (null = bất kỳ).",
+      "enum": [
+        "UNRESOLVED", "ERROR", "TIMEOUT", "SKIPPED_BUDGET", "REQUIRED_UNANSWERED",
+        "WINDOW_INCOMPLETE", "TRUNCATED", "DNS_COVERAGE_GAP", "DATA_NOT_AVAILABLE",
+        "BLOCKING_EVIDENCE", "MISSING_EVIDENCE", "NO_CLOSING_ROW", "BUDGET_EXHAUSTED", "VERIFIER_FAIL", "NO_TEMPLATE", "OUT_OF_SCOPE"
+      ]
+    },
+    "next_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_id", "playbook_version", "trigger", "text", "data_needed", "available_in_dataset"],
+      "properties": {
+        "check_id": {"type": "string", "pattern": "^[a-z0-9_]+(\\.[A-Za-z0-9_]+)+(?![\\s\\S])"},
+        "playbook_version": {"type": "integer", "minimum": 1},
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["slot", "reason"],
+          "properties": {
+            "slot": {"type": ["string", "null"]},
+            "reason": {"$ref": "#/$defs/trigger_reason"}
+          }
+        },
+        "text": {"$ref": "#/$defs/text"},
+        "data_needed": {"$ref": "#/$defs/text"},
+        "available_in_dataset": {"description": "false: cần nguồn ngoài AIT-ADS (UI ghi 'cần nguồn ngoài'). Không gợi ý hành động mà dataset không thể làm như thể làm được.", "type": "boolean"}
+      }
+    },
+    "timeline_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_ts", "retrieved_at", "membership", "activity_link", "doc_id", "evidence_id", "label"],
+      "properties": {
+        "event_ts": {"description": "@timestamp của alert (UTC); null nếu không có. Khác retrieved_at.", "type": ["string", "null"], "format": "date-time"},
+        "retrieved_at": {"description": "retrieved_at của evidence; null với alert thành viên cụm.", "type": ["string", "null"], "format": "date-time"},
+        "membership": {"enum": ["IN_CLUSTER", "RETRIEVED_BY_QUERY"]},
+        "activity_link": {
+          "description": "Cùng cụm KHÔNG có nghĩa cùng hoạt động. v1 không có mức mạnh hơn WEAK_*: truy vấn theo cả src_ip lẫn host ghi WEAK_SAME_IP_WINDOW; chỉ host thì WEAK_SAME_HOST_WINDOW; alert thành viên cụm là NOT_ASSESSED. Không dùng SAME_FLOW / NO_DIRECT_LINK_OBSERVED (B-Relation chưa vào sản phẩm).",
+          "enum": ["NOT_ASSESSED", "WEAK_SAME_HOST_WINDOW", "WEAK_SAME_IP_WINDOW"]
+        },
+        "doc_id": {"type": "string", "minLength": 1},
+        "evidence_id": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/evidence_id"}]},
+        "label": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

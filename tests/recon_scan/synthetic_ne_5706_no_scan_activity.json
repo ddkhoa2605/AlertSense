@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_ne_5706_no_scan_activity",
+  "description": "Cùng nguồn không có alert quét nào khác trong ±60 phút (cửa sổ có quan sát): NEEDS_EVIDENCE, không đóng (family không có dòng đóng; máy quét được phép cũng sinh 5706). Cũng là ca R04 của review triage §14.2 (một kết nối thiếu identification string, không có ngữ cảnh)",
+  "rule_id": "5706",
+  "fact_slots": {
+    "scan_activity": "NONE",
+    "ssh_exchange_after": "NONE",
+    "source_host_breadth": "NARROW",
+    "auth_failures_from_source": "NONE",
+    "auth_success_after_scan": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

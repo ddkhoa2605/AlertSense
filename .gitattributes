@@ -1,0 +1,3 @@
+# Migration SQL luôn dùng LF: scripts/migrate.py so sha256 nội dung file đã chạy.
+# Checkout trên Windows (core.autocrlf=true) mà đổi sang CRLF sẽ làm checksum lệch.
+*.sql text eol=lf

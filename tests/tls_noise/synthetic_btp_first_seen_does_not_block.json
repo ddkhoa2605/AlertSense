@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_btp_first_seen_does_not_block",
+  "description": "q7 FIRST_SEEN (lần đầu thấy cặp này) không chặn đóng: q7 chỉ để đọc",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "NONE",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "FIRST_SEEN",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "BTP",
+    "priority": null,
+    "matched_row": 2,
+    "close_suggestion": true
+  },
+  "source": "synthetic"
+}

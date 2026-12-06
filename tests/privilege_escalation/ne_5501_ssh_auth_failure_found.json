@@ -1,0 +1,23 @@
+{
+  "name": "ne_5501_ssh_auth_failure_found",
+  "description": "Phiên sshd, host không bị quét web nhưng CÓ đăng nhập thất bại trong 60 phút trước: không đóng, không nâng TP (dev có cụm benign như vậy)",
+  "rule_id": "5501",
+  "fact_slots": {
+    "session_via": "SSH",
+    "actor_class": "UNRESOLVED",
+    "host_recently_attacked": "NONE",
+    "auth_failures_before_session": "FOUND",
+    "session_origin_scanned": "NONE",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1145"
+  ]
+}

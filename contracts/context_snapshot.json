@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/context_snapshot.json",
+  "title": "ContextSnapshot",
+  "description": "Manifest bất biến của tập context và bằng chứng hiệu lực tại `as_of` (mục 10). `context_snapshot_id` là băm của chính manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "context_snapshot_id",
+    "as_of",
+    "registry_seq",
+    "items",
+    "evidence_ids",
+    "registry_schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "context_snapshot_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "registry_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "registry_schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "status",
+          "sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "CANDIDATE",
+              "UNDER_REVIEW",
+              "APPROVED",
+              "NEEDS_REVIEW",
+              "EXPIRED",
+              "REVOKED",
+              "SUPERSEDED",
+              "REJECTED"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  }
+}

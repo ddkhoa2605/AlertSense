@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_broad_source_otherwise_quiet",
+  "description": "Nguồn chạm từ 3 host trở lên dù mọi câu khác sạch: chuyển cho người",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "NONE",
+    "source_peer_breadth": "BROAD",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_unverified_noise": "NONE",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

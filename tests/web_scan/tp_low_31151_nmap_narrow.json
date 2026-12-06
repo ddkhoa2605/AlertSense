@@ -1,0 +1,24 @@
+{
+  "name": "tp_low_31151_nmap_narrow",
+  "description": "nmap chỉ trinh sát: dòng 2",
+  "rule_id": "31151",
+  "fact_slots": {
+    "scanner_signature": "NMAP",
+    "scan_activity_same_source": "FOUND",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "BROAD",
+    "probe_paths": "PROBING",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 2,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1331",
+    "cl-russellmitchell-1351"
+  ]
+}

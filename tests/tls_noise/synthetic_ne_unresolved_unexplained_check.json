@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_unresolved_unexplained_check",
+  "description": "q3 không kết luận được (tool lỗi hoặc hết ngân sách): không đóng",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "NONE",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "UNRESOLVED",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "FIRST_SEEN",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

@@ -1,0 +1,37 @@
+# D1.8 / task 3.2: quyết định suppression; pre-triage đọc file này và áp dụng
+# rào chắn trước khi đánh dấu cụm. Quyết định theo tiêu chí chỉ dùng dev
+# của task 3.2. docs/families.yaml còn yêu cầu bằng chứng trên validation cho
+# điều kiện (2); file này không khẳng định đã kiểm xong phần đó (task 3.4).
+#
+# Bằng chứng chỉ lấy từ dev (russellmitchell, shaw). Điều kiện (3) so src_ip /
+# dst_ip và máy đã ánh xạ của ứng viên với dấu hiệu kẻ tấn công trong khoảng
+# giờ tấn công. Không dùng dữ liệu validation hay test.
+#
+# Kết quả trên dev:
+# - ClamAV 52507: 861/861 BENIGN, 0 MALICIOUS; không trùng IP / máy kẻ tấn
+#   công trong giờ tấn công; nhóm cập nhật CSDL, được phép. Duyệt.
+#   (Bản trước ghi 36/2.067 alert trong giờ thiếu IP, chưa ánh xạ máy; bản
+#   này đã ánh xạ máy và không còn trùng.)
+# - SELinux 80730: 7/7 BENIGN, 0 MALICIOUS; 1 cụm trùng máy kẻ tấn công
+#   nhưng ngoài giờ tấn công, không có cụm nào trong giờ; nhóm audit, được
+#   phép. Duyệt.
+# - Suricata TLS invalid 86601 (chỉ khi mọi chữ ký khớp): 3.715/3.715
+#   BENIGN, 0 MALICIOUS; không đạt điều kiện (3): 7 cụm / 28 alert trùng dấu
+#   hiệu kẻ tấn công trong giờ tấn công. Trong 1.095 cụm chạm IP kẻ tấn công,
+#   1.088 cụm ngoài giờ. Không duyệt. Không suppress toàn bộ rule 86601.
+# - APT User-Agent: 66/66 BENIGN, 0 MALICIOUS; 5 cụm / 31 alert chạm IP và
+#   3 cụm chạm máy kẻ tấn công, đều ngoài giờ tấn công. Ngoài phạm vi task
+#   3.2; chưa xác nhận đích là mirror hợp lệ. Chưa duyệt.
+# - Dovecot 9701: 92/92 BENIGN, 0 MALICIOUS; không trùng kẻ tấn công trong
+#   giờ tấn công, nhưng thuộc nhóm đăng nhập nên không đạt điều kiện (4).
+#   Không duyệt; muốn đổi điều kiện (4) thì nhóm phải chốt.
+#
+# Độ phủ benign dev với hai rule đã duyệt: 918 / 4.983 = 18,4%, dưới ngưỡng
+# 60% của B1.6b; phải báo nhóm (docs/families.md mục 1 và 7).
+rules:
+  - id: clamav_update
+    rule_ids: ["52507"]
+    why: "Dev: 861/861 BENIGN, 0 MALICIOUS, không trùng IP / máy kẻ tấn công trong giờ tấn công; nhóm cập nhật CSDL."
+  - id: selinux_permission_check
+    rule_ids: ["80730"]
+    why: "Dev: 7/7 BENIGN, 0 MALICIOUS, không trùng IP / máy kẻ tấn công trong giờ tấn công; nhóm audit."

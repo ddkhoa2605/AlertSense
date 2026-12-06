@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "template_id": "mail-auth",
+  "description": "Xác thực thư sai: Dovecot 9705 (user không hợp lệ), 9751 (brute force) và PAM 5503, 5551. KHÔNG gồm 9701: đó là đăng nhập THÀNH CÔNG của Dovecot và không có src_ip / user sau chuẩn hoá (docs/families.md mục 6, rule_scoring.md). Chỉ dùng tool hiện có; các câu quyết định (đăng nhập thành công sau chuỗi thất bại, độ trải user, cặp user + IP đã từng thành công) cần tool mới, xem templates/drafts/mail-auth.json.",
+  "version": 2,
+  "status": "draft",
+  "applies_to": {
+    "rule_ids": [
+      "9705",
+      "9751",
+      "5503",
+      "5551"
+    ],
+    "generic": false
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Tài khoản của alert đại diện có trong CMDB, và có đặc quyền hay quan trọng không?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "user_profile",
+      "params": {
+        "user": "$alert.user"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Tài khoản có thật: rủi ro nếu bị đoán trúng (xét privileged / criticality để chọn priority); không phải bằng chứng lành tính vì dò mật khẩu nhắm đúng tài khoản có thật",
+        "NONE": "Không có trong CMDB: tăng khả năng dò tên tài khoản"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q2",
+      "text": "Cùng IP nguồn có alert quét hoặc tấn công web của rule khác trên cùng host trong 60 phút quanh cụm không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "same_source_scan_alerts",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "host": "$cluster.key.host",
+        "from": "$cluster.first_ts",
+        "to": "$cluster.last_ts",
+        "margin": "60m",
+        "rule_id": "$cluster.key.rule_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: nguồn dò mật khẩu cũng đang quét host này",
+        "NONE": "Không phải bằng chứng lành tính: không thấy hoạt động khác chưa có nghĩa nguồn vô hại"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    }
+  ]
+}

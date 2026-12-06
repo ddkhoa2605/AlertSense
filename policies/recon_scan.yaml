@@ -1,0 +1,154 @@
+# Policy recon_scan v2 (task 4.4b, 30/11): nâng question template theo report/review_triage_va_plan_moi_2026-11-30.md mục 3.2 (review triage §8).
+# Bốn câu mới, đánh số theo bản review (q3–q6); q1 GIỮ NGUYÊN và vẫn là câu DUY NHẤT quyết định TP (LOW).
+#  - KHÔNG có dòng nâng priority (Codex review 4.4b vòng 1, hai MAJOR): q5 / q6 xét ±60 phút trên MỌI host, kể cả sau cụm, mà priority chỉ
+#    được dùng alert của cụm và alert cùng host (theo cặp IP, C12) trong 1 giờ TRƯỚC last_ts (docs/label_definitions.md C6). Một lần gõ nhầm
+#    sau NAT, trước cả lần quét, hay trên một máy không liên quan cũng sẽ nâng HIGH. Muốn nâng priority thì cần câu riêng theo đúng C6 / C12.
+#  - q5 FOUND mà q1 không FOUND là dòng NEEDS_EVIDENCE có ghi chú (chỉ để analyst biết vì sao xem); q3, q4, q6 chỉ để đọc.
+#  - q4 dùng lại hosts_touched_by_source: dòng "chạm >= 3 host -> TP" đã bị Codex bác 29/11 (đếm mọi alert, không đếm mục tiêu quét).
+#  - Dev (11 cụm 5706, cả 11 MALICIOUS): không cụm nào có đăng nhập thất bại / thành công hay hoạt động SSH khác từ nguồn trong ±24 giờ (đo
+#    30/11), nên kết quả dev không đổi (9 TP LOW, 2 NE).
+# R25, Khoa duyệt 04/12 (docs/r25_review.md): q3–q6 x 5706 duyệt. `provenance: llm_draft` ghi nguồn câu chữ.
+#
+# Policy recon_scan v1 (29/11): quét dịch vụ sshd (rule 5706). CHỈ CÓ DÒNG TP.
+#
+# VÌ SAO CÓ FAMILY NÀY (report/wazuh_rule_taxonomy.md mục 4, ưu tiên 4). Trên dev, 5706 "sshd: insecure connection attempt (scan)" có
+# 11 cụm, cả 11 MALICIOUS (bước service_scan). Trước đây đi template `generic` (q1 scan_alerts_from_source nâng 9 / 11 lên TP), nên
+# family này KHÔNG đổi kết quả trên dev: nó cho 5706 một lý do TP tường minh, priority LOW, và chỗ để thêm câu hỏi riêng về sau.
+#
+# BỎ SAU CODEX REVIEW 29/11 (hai vòng). Bản đầu còn nhận cụm Suricata 86601 chỉ mang dấu vết giao thức do Nmap gây ra (SMTP invalid
+# reply, TLS invalid SSLv2 header...) mà thiếu chữ ký Nmap UA, và nâng TP khi một IP liên quan có alert quét. Bỏ vì:
+#  - Theo src_ip thì sai chiều: src_ip của cụm Suricata có thể là NẠN NHÂN đang trả lời máy quét (docs/label_definitions.md ca 4).
+#  - Tra mọi IP liên quan, cả hai chiều thì không chứng minh nhân quả: bất thường giao thức không chỉ do Nmap, và một máy quét KHÁC
+#    quét nạn nhân trong cùng giờ cũng ra FOUND (đo trên dev: câu đó FOUND ở 165 / 3.715 cụm TLS benign). Cụm SMTP bình thường sẽ ra
+#    TP nhầm. 5 cụm 86601 như vậy trên dev (cả 5 MALICIOUS) vì thế vẫn NEEDS_EVIDENCE.
+#  - Dòng "nguồn chạm >= 3 host -> TP": hosts_touched_by_source đếm mọi alert của nguồn, không đếm mục tiêu quét.
+#
+# GIỚI HẠN. Cả 11 cụm dev đều MALICIOUS, nên "không báo động nhầm" trên dev là hiển nhiên; phải đo một lần trên validation. Máy quét
+# được phép cũng sinh 5706; allowlist `authorized_scanner` (#137) nằm trong Postgres mà tool triage chưa đọc, nên TP chỉ LOW. q1 không
+# kiểm cửa sổ đã thu thập: NONE chỉ dẫn tới NEEDS_EVIDENCE, không bao giờ đóng.
+#
+# R25, Khoa duyệt 04/12 (docs/r25_review.md mục 3.2): q1 x 5706 GIỮ TP LOW tạm thời để không giảm recall.
+# ĐỊNH NGHĨA TP LOW của family: có kết nối quét sshd (5706) và cùng nguồn có thêm alert quét / tấn công web (is_scan_alert) trong ±60 phút
+# quanh cụm. CHƯA loại trừ máy quét được phép (pipeline chưa đọc authorized_scanner), và một lỗi web 31101 đơn lẻ đã đủ tính là "alert
+# quét". Hai ca báo nhầm này đã biết, ghim ở tests/test_triage/test_r25_regressions.py.
+schema_version: "1"
+family: recon_scan
+version: 2
+description: >-
+  Quét dịch vụ sshd (5706). Chỉ nâng TP LOW khi cùng nguồn có alert quét / tấn công web khác trong ±60 phút (chưa loại trừ máy quét
+  được phép); các câu về SSH / đăng nhập của nguồn chỉ để analyst đọc; không bao giờ gợi ý đóng.
+selectors:
+  rule_ids: ["5706"]
+questions:
+  # Cùng định nghĩa "alert quét" và cùng cửa sổ ±60 phút với generic q1 (templates/generic.json, đã duyệt), để 5706 không đổi hành vi
+  # khi chuyển từ generic sang family. sshd ghi IP của CLIENT kết nối tới, nên chiều theo src_ip không mơ hồ.
+  - id: q1
+    text: "Cùng IP nguồn có alert quét hoặc tấn công web khác (ngoài cụm này), trên bất kỳ host nào, trong 60 phút quanh cụm không?"
+    required: true
+    slot: scan_activity
+    tool: related_alerts
+    query_template: scan_alerts_from_source
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "60m"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["5706"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- v2 (4.4b, 30/11) ---
+  - id: q3
+    text: "Sau khi quét, cùng nguồn có trao đổi SSH thật (đăng nhập, thất bại, ngắt phiên) trên bất kỳ host nào trong 60 phút không?"
+    required: false
+    slot: ssh_exchange_after
+    tool: related_alerts
+    query_template: ssh_activity_from_source_after
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      window: "60m"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["5706"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q4
+    text: "Nguồn có alert trên bao nhiêu host khác nhau trong 10 phút quanh cụm?"
+    required: false
+    slot: source_host_breadth
+    tool: related_alerts
+    query_template: hosts_touched_by_source
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "10m"
+    approved_for_rules: ["5706"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q5
+    text: "Cùng nguồn có alert đăng nhập thất bại trên bất kỳ host nào trong 60 phút quanh cụm không?"
+    required: false
+    slot: auth_failures_from_source
+    tool: related_alerts
+    query_template: auth_failures_from_source
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "60m"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["5706"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q6
+    text: "Sau khi quét, cùng nguồn có đăng nhập thành công trên bất kỳ host nào trong 60 phút không?"
+    required: false
+    slot: auth_success_after_scan
+    tool: related_alerts
+    query_template: auth_success_from_source_after
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      window: "60m"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["5706"]
+    provenance: llm_draft
+    approved_by: khoa
+fact_slots:
+  scan_activity:
+    description: Cùng IP nguồn có alert quét / tấn công web khác (ngoài cụm), trên bất kỳ host nào, trong ±60 phút quanh cụm.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  ssh_exchange_after:
+    description: Sau first_ts, cùng nguồn có alert sshd không phải quét (nhóm sshd, không có recon) trên bất kỳ host nào trong [first_ts, last_ts + 60m); chỉ để đọc.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  source_host_breadth:
+    description: Nguồn có alert (trừ 86601) trên từ 3 host khác nhau trở lên trong ±10 phút quanh cụm; chỉ để đọc.
+    values: [BROAD, NARROW]
+  auth_failures_from_source:
+    description: Cùng nguồn có alert đăng nhập thất bại (nhóm authentication_failed / authentication_failures) trên bất kỳ host nào trong ±60 phút; chỉ để đọc (không theo C6 nên không nâng priority).
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  auth_success_after_scan:
+    description: Sau first_ts, cùng nguồn có alert đăng nhập thành công (nhóm authentication_success) trên bất kỳ host nào trong [first_ts, last_ts + 60m); chỉ để đọc.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+decisive_slots: [scan_activity]
+entailment:
+  - when: {scan_activity: FOUND}
+    verdict: TP
+    priority: LOW
+    note: sshd ghi nhận quét dịch vụ, cùng nguồn có hoạt động quét khác; chỉ trinh sát (service_scan)
+  - when: {auth_failures_from_source: FOUND}
+    verdict: NEEDS_EVIDENCE
+    note: nguồn có đăng nhập thất bại trong ±60 phút quanh cụm (mọi host, gồm cả sau cụm) nhưng không có alert quét khác; chưa liên kết được với cụm
+  - otherwise: NEEDS_EVIDENCE
+tests: ["tests/recon_scan/*.json"]

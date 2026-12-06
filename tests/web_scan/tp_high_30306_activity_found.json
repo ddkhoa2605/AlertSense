@@ -1,0 +1,20 @@
+{
+  "name": "tp_high_30306_activity_found",
+  "description": "wpscan: dòng 4",
+  "rule_id": "30306",
+  "fact_slots": {
+    "scan_activity_same_source": "FOUND",
+    "source_host_breadth": "NARROW",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-shaw-2340"
+  ]
+}

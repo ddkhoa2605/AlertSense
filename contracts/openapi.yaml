@@ -1,0 +1,4873 @@
+openapi: 3.1.0
+info:
+  title: AlertSense API
+  description: API triage AlertSense. Xác thực JWT Bearer; quyền theo vai trò tier1 / tier2 / admin (docs/api_auth.md).
+  version: 0.1.0
+paths:
+  /api/v1/auth/login:
+    post:
+      tags:
+      - auth
+      summary: Đăng nhập, nhận JWT
+      operationId: login_api_v1_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/me:
+    get:
+      tags:
+      - auth
+      summary: Tài khoản hiện tại và quyền
+      operationId: me_api_v1_auth_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeOut'
+      security:
+      - HTTPBearer: []
+  /api/v1/users:
+    get:
+      tags:
+      - users
+      summary: Danh sách tài khoản
+      operationId: list_users_api_v1_users_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/UserOut'
+                type: array
+                title: Response List Users Api V1 Users Get
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - users
+      summary: Tạo tài khoản
+      operationId: create_user_api_v1_users_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/users/{user_id}:
+    patch:
+      tags:
+      - users
+      summary: Đổi vai trò hoặc khoá tài khoản
+      operationId: update_user_api_v1_users__user_id__patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/pseudonyms/{token}:
+    get:
+      tags:
+      - pseudonyms
+      summary: Xem giá trị gốc của token (Tier-2, ghi audit)
+      operationId: reveal_pseudonym_api_v1_pseudonyms__token__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Token
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevealOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/policies/review:
+    get:
+      tags:
+      - policy
+      summary: Policy đang chạy theo family, gợi ý siết từ feedback, lịch sử phiên bản, ô câu × rule
+      operationId: review_api_v1_policies_review_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PolicyReview'
+                type: array
+                title: Response Review Api V1 Policies Review Get
+      security:
+      - HTTPBearer: []
+  /api/v1/policies/{family}/suggestions/{suggestion_id}/approve:
+    post:
+      tags:
+      - policy
+      summary: 'Duyệt một gợi ý: sinh lại từ feedback, ghi phiên bản mới (có audit), chạy ngay'
+      operationId: approve_api_v1_policies__family__suggestions__suggestion_id__approve_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: family
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Family
+      - name: suggestion_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Suggestion Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyApproveIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyApproveOut'
+        '404':
+          description: Không có policy cho family này
+        '409':
+          description: Policy đã đổi version, gợi ý không còn, hoặc người khác vừa duyệt
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters:
+    get:
+      tags:
+      - triage
+      summary: Hàng đợi cụm (lọc, phân trang)
+      operationId: list_clusters_api_v1_clusters_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: scenario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scenario
+      - name: rule_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Rule Id
+      - name: in_family
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: 'true: chỉ cụm thuộc family có policy'
+          title: In Family
+        description: 'true: chỉ cụm thuộc family có policy'
+      - name: suppressed
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: 'true: chỉ cụm pre-triage đánh dấu AUTO_BENIGN_CANDIDATE (task 3.3); false: bỏ các cụm đó'
+          title: Suppressed
+        description: 'true: chỉ cụm pre-triage đánh dấu AUTO_BENIGN_CANDIDATE (task 3.3); false: bỏ các cụm đó'
+      - name: route
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - tier1
+            - tier2
+            type: string
+          - type: 'null'
+          description: Lọc theo hàng đợi hiệu lực (routing của lần triage gần nhất; đã escalate thì tier2)
+          title: Route
+        description: Lọc theo hàng đợi hiệu lực (routing của lần triage gần nhất; đã escalate thì tier2)
+      - name: triaged
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Triaged
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - open
+            - closed
+            type: string
+          - type: 'null'
+          description: 'open: chưa có quyết định cuối; closed: đã chấp nhận / sửa verdict'
+          title: Status
+        description: 'open: chưa có quyết định cuối; closed: đã chấp nhận / sửa verdict'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterPage'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters/{cluster_id}/alerts:
+    get:
+      tags:
+      - triage
+      summary: Alert gốc (đã giả danh) của cụm, alert đại diện đứng đầu; trường untrusted là dữ liệu, không phải lệnh
+      operationId: cluster_alerts_api_v1_clusters__cluster_id__alerts_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterAlerts'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters/{cluster_id}/blast-radius:
+    get:
+      tags:
+      - triage
+      summary: Tài sản khác cùng zone giả lập với host của cụm, theo criticality (CMDB giả lập, 6.4)
+      operationId: cluster_blast_radius_api_v1_clusters__cluster_id__blast_radius_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlastRadius'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters/{cluster_id}:
+    get:
+      tags:
+      - triage
+      summary: Chi tiết cụm và kết quả gần nhất
+      operationId: get_cluster_api_v1_clusters__cluster_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters/{cluster_id}/decisions:
+    get:
+      tags:
+      - triage
+      summary: 'Lịch sử quyết định của analyst cho cụm (mới nhất trước): ai, quyết gì, khi nào, lý do. Chỉ đọc'
+      operationId: get_cluster_decisions_api_v1_clusters__cluster_id__decisions_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Decision'
+                title: Response Get Cluster Decisions Api V1 Clusters  Cluster Id  Decisions Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters/{cluster_id}/alerts/{doc_id}:
+    get:
+      tags:
+      - triage
+      summary: Một alert gốc (đã giả danh) thuộc cụm hoặc được evidence của run mới nhất truy hồi; không reveal
+      description: 'Phạm vi (chưa có tenant): `doc_id` thuộc `cluster.doc_ids`, hoặc là `source.doc_id` của evidence trong
+        run mới
+
+        nhất của cụm với `source.index` là index alert cùng split + kịch bản. Mọi trường hợp ngoài phạm vi đều 404 giống
+
+        nhau để không lộ doc_id có tồn tại hay không. Trường trong `untrusted_fields` là dữ liệu, client hiện văn bản thuần.'
+      operationId: cluster_alert_api_v1_clusters__cluster_id__alerts__doc_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      - name: doc_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Doc Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClusterAlert'
+        '404':
+          description: Không có cụm, hoặc doc_id ngoài phạm vi cụm / run mới nhất / split + kịch bản
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters/{cluster_id}/investigation-summary:
+    get:
+      tags:
+      - triage
+      summary: 'Báo cáo điều tra chỉ đọc của lần triage mới nhất (D13): không đổi verdict / route, không lưu'
+      operationId: get_investigation_summary_api_v1_clusters__cluster_id__investigation_summary_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      - name: format
+        in: query
+        required: false
+        schema:
+          enum:
+          - json
+          - md
+          type: string
+          default: json
+          title: Format
+      - name: if-none-match
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          description: InvestigationSummary (contracts/investigation_summary.json), hoặc Markdown khi format=md. Body tất
+            định theo snapshot; giờ dựng nằm ở header X-Generated-At.
+          content:
+            application/json:
+              schema:
+                $ref: investigation_summary.json
+            text/markdown:
+              schema:
+                type: string
+          headers:
+            X-Generated-At:
+              description: Giờ dựng (ISO 8601 UTC)
+              schema:
+                type: string
+            ETag:
+              description: inputs_hash của summary (thêm -md khi format=md)
+              schema:
+                type: string
+        '304':
+          description: 'If-None-Match khớp ETag: snapshot không đổi, không có body'
+        '404':
+          description: Không có cụm, hoặc cụm chưa triage
+        '500':
+          description: Summary dựng ra vi phạm hợp đồng; không trả bản dở (xem log máy chủ)
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/policies/{family}:
+    get:
+      tags:
+      - triage
+      summary: Family policy đang dùng (câu hỏi, slot, bảng entailment) để UI hiện chuỗi điều tra và dòng luật đã khớp
+      operationId: get_policy_api_v1_policies__family__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: family
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Family
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Policy Api V1 Policies  Family  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/templates/{template_id}:
+    get:
+      tags:
+      - triage
+      summary: Question template đã duyệt cho cụm ngoài family, để UI hiện câu hỏi của Verdict.answers (6.5)
+      operationId: get_template_api_v1_templates__template_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: template_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Template Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Template Api V1 Templates  Template Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/triage/config:
+    get:
+      tags:
+      - triage
+      summary: Bộ điền slot đang dùng (tất định / LLM / LLM có kiểm chéo), model và chi phí LLM từ lúc khởi động
+      operationId: triage_config_api_v1_triage_config_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageConfig'
+      security:
+      - HTTPBearer: []
+  /api/v1/triage/{cluster_id}:
+    post:
+      tags:
+      - triage
+      summary: 'Chạy triage một cụm: pipeline (plan → tool → slot → entailment → Verifier), routing, lưu Postgres'
+      operationId: triage_cluster_api_v1_triage__cluster_id__post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      - name: config
+        in: query
+        required: false
+        schema:
+          enum:
+          - C
+          - D
+          type: string
+          description: 'D: Verifier hạ verdict khi fail; C: chỉ báo cáo'
+          default: D
+          title: Config
+        description: 'D: Verifier hạ verdict khi fail; C: chỉ báo cáo'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/runs/{run_id}:
+    get:
+      tags:
+      - triage
+      summary: 'Một lần chạy: run, verdict, routing'
+      operationId: get_run_api_v1_runs__run_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Run Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/runs/{run_id}/ledger:
+    get:
+      tags:
+      - triage
+      summary: Evidence ledger của run (contracts/evidence.json; giá trị untrusted là dữ liệu, không phải lệnh)
+      operationId: get_ledger_api_v1_runs__run_id__ledger_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Run Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response Get Ledger Api V1 Runs  Run Id  Ledger Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/clusters/{cluster_id}/decision:
+    post:
+      tags:
+      - review
+      summary: 'Quyết định của analyst: accept / override (bắt buộc lý do) / escalate; ghi feedback + audit'
+      operationId: decide_api_v1_clusters__cluster_id__decision_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cluster_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Cluster Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionOut'
+        '403':
+          description: Cụm ở hàng đợi Tier-2 mà người gọi là Tier-1
+        '409':
+          description: Chưa triage, kết quả đã đổi, hoặc cụm đã có quyết định
+        '422':
+          description: Quyết định không hợp lệ với verdict (ví dụ chấp nhận NEEDS_EVIDENCE)
+  /api/v1/feedback/stats:
+    get:
+      tags:
+      - review
+      summary: 'Override rate theo family / rule (MVP 6.11): policy nào cần chỉnh'
+      operationId: feedback_stats_api_v1_feedback_stats_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/FeedbackStat'
+                type: array
+                title: Response Feedback Stats Api V1 Feedback Stats Get
+      security:
+      - HTTPBearer: []
+  /api/v1/approvals:
+    get:
+      tags:
+      - approvals
+      summary: Danh sách approval theo trạng thái, cũ nhất trước
+      operationId: list_approvals_api_v1_approvals_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          enum:
+          - pending
+          - approved
+          - rejected
+          type: string
+          default: pending
+          title: Status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApprovalOut'
+                title: Response List Approvals Api V1 Approvals Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/approvals/{approval_id}/decision:
+    post:
+      tags:
+      - approvals
+      summary: Duyệt / từ chối hành động (từ chối bắt buộc lý do); có audit, không thực thi chặn / khoá
+      operationId: decide_api_v1_approvals__approval_id__decision_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: approval_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Approval Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecisionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalOut'
+        '403':
+          description: Approval cần Tier-2 (action:approve) mà người gọi không có quyền
+        '404':
+          description: Không có approval
+        '409':
+          description: Approval đã được quyết định
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/incidents:
+    get:
+      tags:
+      - incidents
+      summary: Danh sách sự cố, nhiều tactic trước
+      operationId: list_incidents_api_v1_incidents_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/IncidentSummary'
+                type: array
+                title: Response List Incidents Api V1 Incidents Get
+      security:
+      - HTTPBearer: []
+  /api/v1/incidents/{incident_id}:
+    get:
+      tags:
+      - incidents
+      summary: Chuỗi tactic của sự cố và các cụm theo từng bước
+      operationId: get_incident_api_v1_incidents__incident_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: incident_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Incident Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/audit:
+    get:
+      tags:
+      - audit
+      summary: Audit log mới nhất trước; chỉ trả trường cho phép của từng bảng
+      operationId: list_audit_api_v1_audit_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: entity_type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Lọc theo bảng: routing_decisions (triage), feedback, clusters, users, pseudonym_map (xem giá trị gốc)'
+          title: Entity Type
+        description: 'Lọc theo bảng: routing_decisions (triage), feedback, clusters, users, pseudonym_map (xem giá trị gốc)'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/stats/overview:
+    get:
+      tags:
+      - stats
+      summary: 'Tổng quan: lượng alert theo thời gian / level / rule / host, triage, hàng đợi'
+      operationId: overview_api_v1_stats_overview_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: scenario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Một kịch bản đã nạp; bỏ trống là mọi kịch bản
+          title: Scenario
+        description: Một kịch bản đã nạp; bỏ trống là mọi kịch bản
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/stats/coverage:
+    get:
+      tags:
+      - stats
+      summary: 'Độ phủ: mỗi cụm đi family / suppression / template hay chưa có đường điều tra'
+      operationId: coverage_api_v1_stats_coverage_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: scenario
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Một kịch bản đã nạp; bỏ trống là mọi kịch bản
+          title: Scenario
+        description: Một kịch bản đã nạp; bỏ trống là mọi kịch bản
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoverageReport'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/items:
+    get:
+      tags:
+      - context-registry
+      summary: Danh sách mục context (lọc; chỉ trả mục người gọi có authority đọc)
+      operationId: list_items_api_v1_context_items_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: environment
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Environment
+      - name: kind
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - asset_identity
+            - dns_resolver
+            - package_repository
+            - sensor_declaration
+            - known_application_behavior
+            type: string
+          - type: 'null'
+          title: Kind
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - CANDIDATE
+            - UNDER_REVIEW
+            - APPROVED
+            - NEEDS_REVIEW
+            - EXPIRED
+            - REVOKED
+            - SUPERSEDED
+            - REJECTED
+            type: string
+          - type: 'null'
+          title: Status
+      - name: host
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Host
+      - name: effective_at
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'ISO-8601: chỉ mục có hiệu lực thực tại thời điểm này'
+          title: Effective At
+        description: 'ISO-8601: chỉ mục có hiệu lực thực tại thời điểm này'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - context-registry
+      summary: Đề xuất mục mới hoặc phiên bản mới (luôn CANDIDATE)
+      operationId: propose_api_v1_context_items_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextItemOut'
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/context/items/{item_id}:
+    get:
+      tags:
+      - context-registry
+      summary: Chi tiết một phiên bản (kèm content_hash làm ETag)
+      operationId: get_item_api_v1_context_items__item_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: ISO-8601; mặc định bây giờ
+          title: As Of
+        description: ISO-8601; mặc định bây giờ
+      - name: host
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Cùng `observation_point`, `path` để tính hiệu lực thực
+          title: Host
+        description: Cùng `observation_point`, `path` để tính hiệu lực thực
+      - name: observation_point
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Observation Point
+      - name: path
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Path
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextItemOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+          description: Not Found
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/items/{item_id}/history:
+    get:
+      tags:
+      - context-registry
+      summary: Lịch sử sự kiện bất biến của một mục (audit theo mục)
+      operationId: item_history_api_v1_context_items__item_id__history_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response Item History Api V1 Context Items  Item Id  History Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/candidates:
+    get:
+      tags:
+      - context-registry
+      summary: Ứng viên do Candidate Generator gom, kèm tác động ước tính
+      operationId: list_candidates_api_v1_context_candidates_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: environment
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Environment
+      - name: kind
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - asset_identity
+            - dns_resolver
+            - package_repository
+            - sensor_declaration
+            - known_application_behavior
+            type: string
+          - type: 'null'
+          title: Kind
+      - name: identity_state
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - RESOLVED
+            - AMBIGUOUS
+            - UNKNOWN
+            - NOT_APPLICABLE
+            type: string
+          - type: 'null'
+          title: Identity State
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CandidateOut'
+                title: Response List Candidates Api V1 Context Candidates Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/queue:
+    get:
+      tags:
+      - context-registry
+      summary: 'Hàng đợi duyệt theo bó (bundle): mục, phụ thuộc, tác động ước tính chưa kiểm chứng'
+      operationId: approval_queue_api_v1_context_queue_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: environment
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Environment
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response Approval Queue Api V1 Context Queue Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/missing:
+    get:
+      tags:
+      - context-registry
+      summary: Context còn thiếu theo cụm (từ missing_context[] đã lưu)
+      operationId: missing_api_v1_context_missing_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: environment
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Environment
+      - name: cluster_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cluster Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response Missing Api V1 Context Missing Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/affected:
+    get:
+      tags:
+      - context-registry
+      summary: Cụm bị ảnh hưởng bởi một sự kiện Registry (dependency tracking)
+      operationId: affected_api_v1_context_affected_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: event_seq
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          title: Event Seq
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response Affected Api V1 Context Affected Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/identity/resolve:
+    get:
+      tags:
+      - context-registry
+      summary: 'Giải IP lưu lượng thành host: RESOLVED / AMBIGUOUS / UNKNOWN'
+      operationId: resolve_identity_api_v1_context_identity_resolve_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: environment
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Environment
+      - name: traffic_ip
+        in: query
+        required: true
+        schema:
+          type: string
+          description: IP lưu lượng; KHÔNG phải agent_ip
+          title: Traffic Ip
+        description: IP lưu lượng; KHÔNG phải agent_ip
+      - name: event_time
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Event Time
+      - name: observation_point
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Observation Point
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: As Of
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Resolve Identity Api V1 Context Identity Resolve Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/coverage:
+    get:
+      tags:
+      - context-registry
+      summary: Bằng chứng coverage (append-only) theo nguồn và khoảng thời gian
+      operationId: coverage_api_v1_context_coverage_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response Coverage Api V1 Context Coverage Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/snapshots/{snapshot_id}:
+    get:
+      tags:
+      - context-registry
+      summary: Manifest snapshot bất biến
+      operationId: get_snapshot_api_v1_context_snapshots__snapshot_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: snapshot_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Snapshot Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Snapshot Api V1 Context Snapshots  Snapshot Id  Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/schemas/{name}:
+    get:
+      tags:
+      - context-registry
+      summary: JSON Schema của hợp đồng (context_item, context_candidate...) cho form UI
+      operationId: get_schema_api_v1_context_schemas__name__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Name
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Schema Api V1 Context Schemas  Name  Get
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+          description: Not Found
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/audit:
+    get:
+      tags:
+      - context-registry
+      summary: Nhật ký audit của Registry (hash chain), lọc theo mục, người, loại sự kiện
+      operationId: audit_api_v1_context_audit_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Item Id
+      - name: actor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Actor
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Audit Api V1 Context Audit Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/context/items/{item_id}/submit:
+    post:
+      tags:
+      - context-registry
+      summary: Gửi duyệt (CANDIDATE hoặc NEEDS_REVIEW -> UNDER_REVIEW)
+      operationId: submit_api_v1_context_items__item_id__submit_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextItemOut'
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/context/items/{item_id}/approve:
+    post:
+      tags:
+      - context-registry
+      summary: Duyệt (cần authority; không tự duyệt; gắn content_hash; If-Match)
+      operationId: approve_api_v1_context_items__item_id__approve_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextItemOut'
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/context/items/{item_id}/reject:
+    post:
+      tags:
+      - context-registry
+      summary: Từ chối (bắt buộc lý do)
+      operationId: reject_api_v1_context_items__item_id__reject_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextItemOut'
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/context/items/{item_id}/revoke:
+    post:
+      tags:
+      - context-registry
+      summary: Thu hồi (emergency=true cần quyền riêng context:revoke_emergency)
+      operationId: revoke_api_v1_context_items__item_id__revoke_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextItemOut'
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/context/items/{item_id}/emergency-revoke:
+    post:
+      tags:
+      - context-registry
+      summary: 'Thu hồi khẩn của Admin: không kèm quyền duyệt, hậu kiểm bắt buộc'
+      operationId: emergency_revoke_api_v1_context_items__item_id__emergency_revoke_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Item Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextItemOut'
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/context/bundles/{bundle_id}/decisions:
+    post:
+      tags:
+      - context-registry
+      summary: 'Duyệt theo bó: quyết định từng mục, duyệt một phần được; một giao dịch, audit từng mục'
+      operationId: decide_bundle_api_v1_context_bundles__bundle_id__decisions_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: bundle_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Bundle Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BundleDecisionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Decide Bundle Api V1 Context Bundles  Bundle Id  Decisions Post
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/context/authority:
+    get:
+      tags:
+      - context-registry
+      summary: 'Bản ghi authority: ai duyệt/thu hồi được kind/scope nào ở environment nào'
+      operationId: list_authority_api_v1_context_authority_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: environment
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Environment
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response List Authority Api V1 Context Authority Get
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - context-registry
+      summary: Cấp authority (Admin không được tự cấp context:approve cho chính mình; có audit)
+      operationId: grant_authority_api_v1_context_authority_put
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorityIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Grant Authority Api V1 Context Authority Put
+        '403':
+          description: Thiếu quyền vai trò, hoặc không có authority trên (environment, kind, scope)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '409':
+          description: '`content_hash` / ETag lệch, hoặc trạng thái đã đổi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '422':
+          description: Vi phạm ràng buộc hợp đồng (`violations`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+        '501':
+          description: Hợp đồng đã chốt, chưa hiện thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemOut'
+  /api/v1/admin/system:
+    get:
+      tags:
+      - admin
+      summary: Tình trạng API, dữ liệu đã nạp, bộ điền slot, ngân sách LLM, tài khoản
+      operationId: system_api_v1_admin_system_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+      security:
+      - HTTPBearer: []
+  /api/v1/admin/routing:
+    get:
+      tags:
+      - admin
+      summary: Ngưỡng và thứ tự quy tắc routing đang chạy, phân bố cụm theo quy tắc
+      operationId: routing_api_v1_admin_routing_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutingOverview'
+      security:
+      - HTTPBearer: []
+  /api/v1/admin/suppression:
+    get:
+      tags:
+      - admin
+      summary: Quyết định suppression đã duyệt và số cụm mỗi quyết định đóng thẳng
+      operationId: suppression_api_v1_admin_suppression_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuppressionOverview'
+      security:
+      - HTTPBearer: []
+  /api/v1/admin/policies:
+    get:
+      tags:
+      - admin
+      summary: Phiên bản policy đang chạy theo family và số cụm cần triage lại
+      operationId: policies_api_v1_admin_policies_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyOverview'
+      security:
+      - HTTPBearer: []
+  /api/v1/admin/audit:
+    get:
+      tags:
+      - admin
+      summary: Lịch sử thay đổi tài khoản, policy, suppression (không có hoạt động triage)
+      operationId: admin_audit_api_v1_admin_audit_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: entity_type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: users | policy_versions | suppression_rules; bỏ trống là cả ba
+          title: Entity Type
+        description: users | policy_versions | suppression_rules; bỏ trống là cả ba
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAuditPage'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AdminAuditEntry:
+      properties:
+        id:
+          type: integer
+          title: Id
+        ts:
+          type: string
+          title: Ts
+        actor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Actor
+        actor_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Actor Role
+        action:
+          type: string
+          title: Action
+        entity_type:
+          type: string
+          title: Entity Type
+        entity_id:
+          type: string
+          title: Entity Id
+        before:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Before
+        after:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: After
+      type: object
+      required:
+      - id
+      - ts
+      - actor
+      - actor_role
+      - action
+      - entity_type
+      - entity_id
+      - before
+      - after
+      title: AdminAuditEntry
+    AdminAuditPage:
+      properties:
+        total:
+          type: integer
+          title: Total
+        items:
+          items:
+            $ref: '#/components/schemas/AdminAuditEntry'
+          type: array
+          title: Items
+      type: object
+      required:
+      - total
+      - items
+      title: AdminAuditPage
+    ApprovalDecisionIn:
+      properties:
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+          title: Decision
+        reason:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Reason
+          description: Bắt buộc khi reject
+      type: object
+      required:
+      - decision
+      title: ApprovalDecisionIn
+    ApprovalOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        cluster_id:
+          type: string
+          title: Cluster Id
+        verdict_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Verdict Id
+          description: Verdict đề xuất hành động; null khi người tự yêu cầu
+        action_type:
+          type: string
+          enum:
+          - close
+          - block_ip
+          - lock_account
+          - escalate
+          title: Action Type
+        target:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Target
+          description: Token giả danh của IP / tài khoản (không bao giờ là giá trị gốc)
+        required_tier:
+          type: string
+          enum:
+          - tier1
+          - tier2
+          title: Required Tier
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          title: Status
+        requested_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Requested By
+          description: Email người yêu cầu; null khi agent đề xuất
+        decided_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Decided By
+          description: Email người quyết định
+        decided_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Decided At
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        created_at:
+          type: string
+          title: Created At
+      type: object
+      required:
+      - id
+      - cluster_id
+      - verdict_id
+      - action_type
+      - target
+      - required_tier
+      - status
+      - requested_by
+      - decided_by
+      - decided_at
+      - reason
+      - created_at
+      title: ApprovalOut
+    ApproveIn:
+      properties:
+        content_hash:
+          type: string
+          title: Content Hash
+          description: Băm nội dung người duyệt đã xem
+        expires_at:
+          type: string
+          title: Expires At
+          description: ISO-8601; không vượt trần theo kind (mặc định 90 ngày; asset_identity, dns_resolver, sensor_declaration
+            180; PPA cá nhân 30)
+        reviewed_evidence_ids:
+          items:
+            type: string
+          type: array
+          minItems: 1
+          title: Reviewed Evidence Ids
+      type: object
+      required:
+      - content_hash
+      - expires_at
+      - reviewed_evidence_ids
+      title: ApproveIn
+    AuditEntry:
+      properties:
+        id:
+          type: integer
+          title: Id
+        ts:
+          type: string
+          title: Ts
+        actor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Actor
+          description: Email người thao tác; null khi hệ thống (script nạp dữ liệu)
+        actor_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Actor Role
+        action:
+          type: string
+          title: Action
+          description: INSERT | UPDATE | DELETE | REVEAL
+        entity_type:
+          type: string
+          title: Entity Type
+        entity_id:
+          type: string
+          title: Entity Id
+        request_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Request Id
+        before:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Before
+          description: Chỉ trường cho phép của bảng; UPDATE chỉ giữ trường đổi
+        after:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: After
+      type: object
+      required:
+      - id
+      - ts
+      - actor
+      - actor_role
+      - action
+      - entity_type
+      - entity_id
+      - request_id
+      - before
+      - after
+      title: AuditEntry
+    AuditPage:
+      properties:
+        total:
+          type: integer
+          title: Total
+        items:
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+          type: array
+          title: Items
+      type: object
+      required:
+      - total
+      - items
+      title: AuditPage
+    AuthorityIn:
+      properties:
+        user:
+          type: string
+          title: User
+        permission:
+          type: string
+          enum:
+          - context:approve
+          - context:revoke
+          - context:read
+          - context:propose
+          title: Permission
+        environment:
+          type: string
+          title: Environment
+        kinds:
+          items:
+            type: string
+            enum:
+            - asset_identity
+            - dns_resolver
+            - package_repository
+            - sensor_declaration
+            - known_application_behavior
+          type: array
+          title: Kinds
+          description: Rỗng = mọi kind
+        hosts:
+          items:
+            type: string
+          type: array
+          title: Hosts
+          description: Rỗng = mọi host; có giá trị = chỉ mục có scope.hosts nằm trong tập này
+      type: object
+      required:
+      - user
+      - permission
+      - environment
+      title: AuthorityIn
+    BlastRadius:
+      properties:
+        cluster_id:
+          type: string
+          title: Cluster Id
+        host:
+          type: string
+          title: Host
+          description: HOST token của cụm
+        zone:
+          type: string
+          title: Zone
+          description: Zone giả lập gán theo vai trò máy, không phải subnet đo được
+        peer_count:
+          type: integer
+          title: Peer Count
+          description: Số máy KHÁC cùng zone trong inventory của kịch bản
+        by_criticality:
+          additionalProperties:
+            type: integer
+          type: object
+          title: By Criticality
+        crown_jewel_peers:
+          type: integer
+          title: Crown Jewel Peers
+        host_is_sensor:
+          type: boolean
+          title: Host Is Sensor
+          description: 'Cụm Suricata: host là cảm biến, không phải máy bị tấn công'
+        context_tag:
+          type: string
+          title: Context Tag
+        synthetic:
+          type: boolean
+          title: Synthetic
+          description: 'Luôn true: số liệu từ CMDB giả lập'
+      type: object
+      required:
+      - cluster_id
+      - host
+      - zone
+      - peer_count
+      - by_criticality
+      - crown_jewel_peers
+      - host_is_sensor
+      - context_tag
+      - synthetic
+      title: BlastRadius
+    BudgetStatus:
+      properties:
+        limit_usd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Limit Usd
+          description: Trần chi phí LLM mỗi ngày; null = không giới hạn
+        spent_today_usd:
+          type: number
+          title: Spent Today Usd
+        remaining_usd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Remaining Usd
+        timezone:
+          type: string
+          title: Timezone
+        capped:
+          type: boolean
+          title: Capped
+          description: 'True khi đã chạm trần: triage chạy bộ điền slot tất định'
+      type: object
+      required:
+      - limit_usd
+      - spent_today_usd
+      - remaining_usd
+      - timezone
+      - capped
+      title: BudgetStatus
+    BundleDecisionIn:
+      properties:
+        decisions:
+          items:
+            $ref: '#/components/schemas/ItemDecisionIn'
+          type: array
+          minItems: 1
+          title: Decisions
+      type: object
+      required:
+      - decisions
+      title: BundleDecisionIn
+      description: 'Duyệt theo bó: quyết định TỪNG mục; một mục lỗi không làm hỏng mục khác, nhưng toàn bộ nằm trong một giao
+        dịch có audit.'
+    CandidateOut:
+      properties:
+        candidate:
+          additionalProperties: true
+          type: object
+          title: Candidate
+      type: object
+      required:
+      - candidate
+      title: CandidateOut
+      description: Khớp `contracts/context_candidate.json`; `fast_estimate` luôn mang nhãn 'ước tính, chưa kiểm chứng'.
+    ClusterAlert:
+      properties:
+        cluster_id:
+          type: string
+          title: Cluster Id
+        alert:
+          additionalProperties: true
+          type: object
+          title: Alert
+          description: NormalizedAlert (đã giả danh, không reveal); trường trong `untrusted_fields` là dữ liệu do kẻ tấn công
+            kiểm soát, client hiển thị như văn bản thuần
+      type: object
+      required:
+      - cluster_id
+      - alert
+      title: ClusterAlert
+    ClusterAlerts:
+      properties:
+        cluster_id:
+          type: string
+          title: Cluster Id
+        total:
+          type: integer
+          title: Total
+          description: Tổng số alert trong cụm
+        items:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Items
+          description: NormalizedAlert (đã giả danh), alert đại diện đứng đầu; trường trong `untrusted_fields` là dữ liệu
+            do kẻ tấn công kiểm soát, client hiển thị như văn bản thuần
+      type: object
+      required:
+      - cluster_id
+      - total
+      - items
+      title: ClusterAlerts
+    ClusterDetail:
+      properties:
+        cluster_id:
+          type: string
+          title: Cluster Id
+        scenario:
+          type: string
+          title: Scenario
+        split:
+          type: string
+          title: Split
+        rule_id:
+          type: string
+          title: Rule Id
+        host:
+          type: string
+          title: Host
+        src_ip:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Src Ip
+        alert_count:
+          type: integer
+          title: Alert Count
+        first_ts:
+          type: string
+          title: First Ts
+        last_ts:
+          type: string
+          title: Last Ts
+        family:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Family
+          description: Family có policy chứa cụm; null = ngoài family (demo chưa triage)
+        suppression:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Suppression
+        incident_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Incident Id
+          description: Sự cố chứa cụm (D2.1); null nếu cụm không thuộc sự cố nào
+        incident_tactics:
+          items:
+            type: string
+          type: array
+          title: Incident Tactics
+          description: Tactic ATT&CK của sự cố theo kill-chain; ≥ 2 thì routing Tier-2
+        latest:
+          anyOf:
+          - $ref: '#/components/schemas/LatestTriage'
+          - type: 'null'
+          description: Kết quả triage gần nhất; null nếu chưa triage
+        queue_status:
+          type: string
+          title: Queue Status
+          description: new | in_review | escalated | closed (C2.2); new nếu chưa triage
+        queue:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Queue
+          description: 'Hàng đợi hiệu lực: tier2 nếu đã escalate, ngược lại theo routing'
+        decision:
+          anyOf:
+          - $ref: '#/components/schemas/Decision'
+          - type: 'null'
+          description: Quyết định gần nhất của analyst; null nếu chưa có
+        cluster:
+          additionalProperties: true
+          type: object
+          title: Cluster
+          description: Bản ghi Cluster (contracts/cluster.json)
+        verdict:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Verdict
+          description: Verdict gần nhất (contracts/verdict.json)
+        routing:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Routing
+          description: RoutingDecision gần nhất (contracts/routing_decision.json)
+      type: object
+      required:
+      - cluster_id
+      - scenario
+      - split
+      - rule_id
+      - host
+      - src_ip
+      - alert_count
+      - first_ts
+      - last_ts
+      - family
+      - suppression
+      - incident_id
+      - incident_tactics
+      - latest
+      - queue_status
+      - queue
+      - decision
+      - cluster
+      - verdict
+      - routing
+      title: ClusterDetail
+    ClusterPage:
+      properties:
+        total:
+          type: integer
+          title: Total
+        items:
+          items:
+            $ref: '#/components/schemas/ClusterSummary'
+          type: array
+          title: Items
+      type: object
+      required:
+      - total
+      - items
+      title: ClusterPage
+    ClusterSummary:
+      properties:
+        cluster_id:
+          type: string
+          title: Cluster Id
+        scenario:
+          type: string
+          title: Scenario
+        split:
+          type: string
+          title: Split
+        rule_id:
+          type: string
+          title: Rule Id
+        host:
+          type: string
+          title: Host
+        src_ip:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Src Ip
+        alert_count:
+          type: integer
+          title: Alert Count
+        first_ts:
+          type: string
+          title: First Ts
+        last_ts:
+          type: string
+          title: Last Ts
+        family:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Family
+          description: Family có policy chứa cụm; null = ngoài family (demo chưa triage)
+        suppression:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Suppression
+        incident_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Incident Id
+          description: Sự cố chứa cụm (D2.1); null nếu cụm không thuộc sự cố nào
+        incident_tactics:
+          items:
+            type: string
+          type: array
+          title: Incident Tactics
+          description: Tactic ATT&CK của sự cố theo kill-chain; ≥ 2 thì routing Tier-2
+        latest:
+          anyOf:
+          - $ref: '#/components/schemas/LatestTriage'
+          - type: 'null'
+          description: Kết quả triage gần nhất; null nếu chưa triage
+        queue_status:
+          type: string
+          title: Queue Status
+          description: new | in_review | escalated | closed (C2.2); new nếu chưa triage
+        queue:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Queue
+          description: 'Hàng đợi hiệu lực: tier2 nếu đã escalate, ngược lại theo routing'
+        decision:
+          anyOf:
+          - $ref: '#/components/schemas/Decision'
+          - type: 'null'
+          description: Quyết định gần nhất của analyst; null nếu chưa có
+      type: object
+      required:
+      - cluster_id
+      - scenario
+      - split
+      - rule_id
+      - host
+      - src_ip
+      - alert_count
+      - first_ts
+      - last_ts
+      - family
+      - suppression
+      - incident_id
+      - incident_tactics
+      - latest
+      - queue_status
+      - queue
+      - decision
+      title: ClusterSummary
+    ContextItemOut:
+      properties:
+        item:
+          additionalProperties: true
+          type: object
+          title: Item
+          description: Đúng `contracts/context_item.json`, `status` là trạng thái GHI
+        content_hash:
+          type: string
+          title: Content Hash
+          description: Băm claim + scope + evidence; gửi lại khi duyệt (409 nếu lệch). Cũng là ETag
+        effective_authorization:
+          anyOf:
+          - $ref: '#/components/schemas/EffectiveOut'
+          - type: 'null'
+          description: Chỉ có khi truyền `as_of` và đủ tham số yêu cầu
+      type: object
+      required:
+      - item
+      - content_hash
+      title: ContextItemOut
+      description: Một phiên bản mục context; khớp `contracts/context_item.json` (+ hai trường tính toán).
+    Coverage:
+      properties:
+        families:
+          items:
+            type: string
+          type: array
+          title: Families
+        in_family_clusters:
+          type: integer
+          title: In Family Clusters
+        in_family_alerts:
+          type: integer
+          title: In Family Alerts
+      type: object
+      required:
+      - families
+      - in_family_clusters
+      - in_family_alerts
+      title: Coverage
+    CoveragePath:
+      properties:
+        path:
+          type: string
+          title: Path
+          description: suppression / family / template / none
+        clusters:
+          type: integer
+          title: Clusters
+        alerts:
+          type: integer
+          title: Alerts
+      type: object
+      required:
+      - path
+      - clusters
+      - alerts
+      title: CoveragePath
+    CoverageReport:
+      properties:
+        scenario:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scenario
+        total:
+          $ref: '#/components/schemas/CoverageTotal'
+        paths:
+          items:
+            $ref: '#/components/schemas/CoveragePath'
+          type: array
+          title: Paths
+          description: 'Đủ 4 đường, theo thứ tự xét: suppression, family, template, none'
+        families:
+          items:
+            type: string
+          type: array
+          title: Families
+          description: Family có policy đã duyệt đang nạp
+        templates:
+          items:
+            type: string
+          type: array
+          title: Templates
+          description: Template đã duyệt đang nạp
+        suppression_rules:
+          items:
+            type: string
+          type: array
+          title: Suppression Rules
+          description: Quyết định suppression đã duyệt (config/suppression.yaml)
+        suppression_held:
+          type: integer
+          title: Suppression Held
+          description: Cụm có rule trong danh sách suppression nhưng bị rào chắn giữ lại, đi đường khác
+        rules:
+          items:
+            $ref: '#/components/schemas/CoverageRule'
+          type: array
+          title: Rules
+          description: Mọi rule trong dữ liệu đã nạp, nhiều alert trước
+      type: object
+      required:
+      - scenario
+      - total
+      - paths
+      - families
+      - templates
+      - suppression_rules
+      - suppression_held
+      - rules
+      title: CoverageReport
+    CoverageRule:
+      properties:
+        rule_id:
+          type: string
+          title: Rule Id
+        description:
+          type: string
+          title: Description
+        path:
+          type: string
+          title: Path
+          description: Đường của đa số cụm thuộc rule này
+        target:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Target
+          description: Tên family, id suppression hoặc template_id; none thì null
+        clusters:
+          type: integer
+          title: Clusters
+        alerts:
+          type: integer
+          title: Alerts
+        mixed_paths:
+          type: boolean
+          title: Mixed Paths
+          description: Các cụm của rule đi nhiều đường (vd 86601 theo chữ ký)
+        by_path:
+          items:
+            $ref: '#/components/schemas/CoverageRulePath'
+          type: array
+          title: By Path
+          description: Cụm và alert của rule theo từng đường, nhiều cụm trước
+      type: object
+      required:
+      - rule_id
+      - description
+      - path
+      - target
+      - clusters
+      - alerts
+      - mixed_paths
+      - by_path
+      title: CoverageRule
+    CoverageRulePath:
+      properties:
+        path:
+          type: string
+          title: Path
+          description: suppression / family / template / none
+        target:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Target
+          description: Tên family, id suppression hoặc template_id; none thì null
+        clusters:
+          type: integer
+          title: Clusters
+        alerts:
+          type: integer
+          title: Alerts
+      type: object
+      required:
+      - path
+      - target
+      - clusters
+      - alerts
+      title: CoverageRulePath
+    CoverageTotal:
+      properties:
+        clusters:
+          type: integer
+          title: Clusters
+        alerts:
+          type: integer
+          title: Alerts
+        rules:
+          type: integer
+          title: Rules
+      type: object
+      required:
+      - clusters
+      - alerts
+      - rules
+      title: CoverageTotal
+    DataStatus:
+      properties:
+        clusters:
+          type: integer
+          title: Clusters
+        triaged:
+          type: integer
+          title: Triaged
+          description: Cụm đã có ít nhất một lần triage
+        last_triage_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last Triage At
+          description: Lần triage gần nhất (giờ UTC)
+        scenarios:
+          items:
+            $ref: '#/components/schemas/ScenarioData'
+          type: array
+          title: Scenarios
+      type: object
+      required:
+      - clusters
+      - triaged
+      - last_triage_at
+      - scenarios
+      title: DataStatus
+    Decision:
+      properties:
+        action:
+          type: string
+          title: Action
+        label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Label
+        priority:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Priority
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        decided_at:
+          type: string
+          title: Decided At
+        decided_by:
+          type: string
+          title: Decided By
+          description: Email người quyết định
+        run_id:
+          type: string
+          title: Run Id
+          description: Run của verdict được quyết định
+      type: object
+      required:
+      - action
+      - label
+      - priority
+      - reason
+      - decided_at
+      - decided_by
+      - run_id
+      title: Decision
+    DecisionIn:
+      properties:
+        run_id:
+          type: string
+          title: Run Id
+          description: run_id của kết quả triage analyst đang xem; khác run mới nhất thì 409 (tải lại)
+        action:
+          type: string
+          enum:
+          - accept
+          - override
+          - escalate
+          title: Action
+          description: 'accept: chấp nhận verdict (cả đóng một click); override: sửa nhãn, bắt buộc lý do; escalate: lên Tier-2'
+        label:
+          anyOf:
+          - type: string
+            enum:
+            - TP
+            - FP
+            - BTP
+          - type: 'null'
+          title: Label
+          description: Nhãn người sửa (chỉ override)
+        priority:
+          anyOf:
+          - type: string
+            enum:
+            - CRITICAL
+            - HIGH
+            - LOW
+          - type: 'null'
+          title: Priority
+          description: Bắt buộc khi nhãn TP
+        reason:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Reason
+          description: Bắt buộc khi override; lưu làm feedback cho policy
+      type: object
+      required:
+      - run_id
+      - action
+      title: DecisionIn
+    DecisionOut:
+      properties:
+        cluster_id:
+          type: string
+          title: Cluster Id
+        queue_status:
+          type: string
+          title: Queue Status
+        queue:
+          type: string
+          title: Queue
+          description: 'Hàng đợi hiệu lực: tier2 nếu đã escalate, ngược lại theo routing'
+        decision:
+          $ref: '#/components/schemas/Decision'
+      type: object
+      required:
+      - cluster_id
+      - queue_status
+      - queue
+      - decision
+      title: DecisionOut
+    EffectiveOut:
+      properties:
+        authorized:
+          type: boolean
+          title: Authorized
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+        as_of:
+          type: string
+          title: As Of
+      type: object
+      required:
+      - authorized
+      - reasons
+      - as_of
+      title: EffectiveOut
+    FeedbackStat:
+      properties:
+        family:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Family
+          description: 'null: rule ngoài family'
+        rule_id:
+          type: string
+          title: Rule Id
+        accept:
+          type: integer
+          title: Accept
+        override:
+          type: integer
+          title: Override
+        escalate:
+          type: integer
+          title: Escalate
+        override_rate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Override Rate
+          description: override / (accept + override); null khi chưa có quyết định cuối
+      type: object
+      required:
+      - family
+      - rule_id
+      - accept
+      - override
+      - escalate
+      - override_rate
+      title: FeedbackStat
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HostCount:
+      properties:
+        host:
+          type: string
+          title: Host
+        alerts:
+          type: integer
+          title: Alerts
+        clusters:
+          type: integer
+          title: Clusters
+      type: object
+      required:
+      - host
+      - alerts
+      - clusters
+      title: HostCount
+    IncidentCluster:
+      properties:
+        cluster_id:
+          type: string
+          title: Cluster Id
+        scenario:
+          type: string
+          title: Scenario
+        split:
+          type: string
+          title: Split
+        rule_id:
+          type: string
+          title: Rule Id
+        host:
+          type: string
+          title: Host
+        src_ip:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Src Ip
+        alert_count:
+          type: integer
+          title: Alert Count
+        first_ts:
+          type: string
+          title: First Ts
+        last_ts:
+          type: string
+          title: Last Ts
+        family:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Family
+          description: Family có policy chứa cụm; null = ngoài family (demo chưa triage)
+        suppression:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Suppression
+        incident_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Incident Id
+          description: Sự cố chứa cụm (D2.1); null nếu cụm không thuộc sự cố nào
+        incident_tactics:
+          items:
+            type: string
+          type: array
+          title: Incident Tactics
+          description: Tactic ATT&CK của sự cố theo kill-chain; ≥ 2 thì routing Tier-2
+        latest:
+          anyOf:
+          - $ref: '#/components/schemas/LatestTriage'
+          - type: 'null'
+          description: Kết quả triage gần nhất; null nếu chưa triage
+        queue_status:
+          type: string
+          title: Queue Status
+          description: new | in_review | escalated | closed (C2.2); new nếu chưa triage
+        queue:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Queue
+          description: 'Hàng đợi hiệu lực: tier2 nếu đã escalate, ngược lại theo routing'
+        decision:
+          anyOf:
+          - $ref: '#/components/schemas/Decision'
+          - type: 'null'
+          description: Quyết định gần nhất của analyst; null nếu chưa có
+        tactics:
+          items:
+            type: string
+          type: array
+          title: Tactics
+          description: Tactic của riêng cụm này
+      type: object
+      required:
+      - cluster_id
+      - scenario
+      - split
+      - rule_id
+      - host
+      - src_ip
+      - alert_count
+      - first_ts
+      - last_ts
+      - family
+      - suppression
+      - incident_id
+      - incident_tactics
+      - latest
+      - queue_status
+      - queue
+      - decision
+      - tactics
+      title: IncidentCluster
+    IncidentDetail:
+      properties:
+        incident_id:
+          type: string
+          title: Incident Id
+        scenario:
+          type: string
+          title: Scenario
+        first_ts:
+          type: string
+          title: First Ts
+        last_ts:
+          type: string
+          title: Last Ts
+        tactics:
+          items:
+            type: string
+          type: array
+          title: Tactics
+          description: Tactic ATT&CK theo kill-chain; ≥ 2 thì routing đưa Tier-2
+        hosts:
+          items:
+            type: string
+          type: array
+          title: Hosts
+        signal_count:
+          type: integer
+          title: Signal Count
+          description: Số cụm có tín hiệu tấn công (nối thành sự cố)
+        attached_count:
+          type: integer
+          title: Attached Count
+          description: Số cụm nhiễu gắn vào (không bắc cầu, không kéo dài sự cố)
+        triaged:
+          type: integer
+          title: Triaged
+          description: Số cụm của sự cố đã triage
+        steps:
+          items:
+            $ref: '#/components/schemas/IncidentStep'
+          type: array
+          title: Steps
+          description: Từng tactic theo kill-chain và các cụm tín hiệu mang tactic đó
+        attached:
+          items:
+            $ref: '#/components/schemas/ClusterSummary'
+          type: array
+          title: Attached
+      type: object
+      required:
+      - incident_id
+      - scenario
+      - first_ts
+      - last_ts
+      - tactics
+      - hosts
+      - signal_count
+      - attached_count
+      - triaged
+      - steps
+      - attached
+      title: IncidentDetail
+    IncidentStep:
+      properties:
+        tactic:
+          type: string
+          title: Tactic
+        clusters:
+          items:
+            $ref: '#/components/schemas/IncidentCluster'
+          type: array
+          title: Clusters
+      type: object
+      required:
+      - tactic
+      - clusters
+      title: IncidentStep
+    IncidentSummary:
+      properties:
+        incident_id:
+          type: string
+          title: Incident Id
+        scenario:
+          type: string
+          title: Scenario
+        first_ts:
+          type: string
+          title: First Ts
+        last_ts:
+          type: string
+          title: Last Ts
+        tactics:
+          items:
+            type: string
+          type: array
+          title: Tactics
+          description: Tactic ATT&CK theo kill-chain; ≥ 2 thì routing đưa Tier-2
+        hosts:
+          items:
+            type: string
+          type: array
+          title: Hosts
+        signal_count:
+          type: integer
+          title: Signal Count
+          description: Số cụm có tín hiệu tấn công (nối thành sự cố)
+        attached_count:
+          type: integer
+          title: Attached Count
+          description: Số cụm nhiễu gắn vào (không bắc cầu, không kéo dài sự cố)
+        triaged:
+          type: integer
+          title: Triaged
+          description: Số cụm của sự cố đã triage
+      type: object
+      required:
+      - incident_id
+      - scenario
+      - first_ts
+      - last_ts
+      - tactics
+      - hosts
+      - signal_count
+      - attached_count
+      - triaged
+      title: IncidentSummary
+    ItemDecisionIn:
+      properties:
+        item_id:
+          type: string
+          title: Item Id
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+          title: Decision
+        content_hash:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Content Hash
+        expires_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expires At
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+      type: object
+      required:
+      - item_id
+      - decision
+      title: ItemDecisionIn
+    LatestNeReason:
+      properties:
+        code:
+          type: string
+          title: Code
+        attention:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Attention
+          description: HIGH / ROUTINE; null = chưa phân tầng, coi như HIGH (verdict.json)
+        retriage_after:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Retriage After
+        slots:
+          items:
+            type: string
+          type: array
+          title: Slots
+          description: Slot gây ra lý do (verdict.ne_reason.slots)
+      type: object
+      required:
+      - code
+      - attention
+      - retriage_after
+      title: LatestNeReason
+      description: Chép từ `verdict.ne_reason` để hàng đợi sắp / lọc NEEDS_EVIDENCE (D13, Việc 3). Chỉ để hiển thị, không
+        đổi route.
+    LatestTriage:
+      properties:
+        run_id:
+          type: string
+          title: Run Id
+        label:
+          type: string
+          title: Label
+        priority:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Priority
+        route:
+          type: string
+          title: Route
+        rule_applied:
+          type: string
+          title: Rule Applied
+        close_suggestion:
+          type: boolean
+          title: Close Suggestion
+          description: 'True khi routing là close_suggestion: UI hiện nút xác nhận đóng'
+        ne_reason:
+          anyOf:
+          - $ref: '#/components/schemas/LatestNeReason'
+          - type: 'null'
+        policy_version:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Policy Version
+          description: Phiên bản policy family mà verdict đã dùng; null với cụm ngoài family
+        policy_outdated:
+          type: boolean
+          title: Policy Outdated
+          description: 'True khi verdict family chạy với policy khác bản đang chạy: dòng luật đã khớp có thể đã bị sửa / gỡ,
+            nên triage lại trước khi chấp nhận (UI không mời đóng một click). Không đổi route đã lưu.'
+          default: false
+      type: object
+      required:
+      - run_id
+      - label
+      - priority
+      - route
+      - rule_applied
+      - close_suggestion
+      title: LatestTriage
+    ListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ContextItemOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: ListOut
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 3
+          title: Email
+        password:
+          type: string
+          maxLength: 1024
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginRequest
+    MeOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        email:
+          type: string
+          title: Email
+        display_name:
+          type: string
+          title: Display Name
+        role:
+          $ref: '#/components/schemas/Role'
+        active:
+          type: boolean
+          title: Active
+        permissions:
+          items:
+            type: string
+          type: array
+          title: Permissions
+      type: object
+      required:
+      - id
+      - email
+      - display_name
+      - role
+      - active
+      - permissions
+      title: MeOut
+    Overview:
+      properties:
+        scenario:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scenario
+        scenarios:
+          items:
+            $ref: '#/components/schemas/ScenarioWindow'
+          type: array
+          title: Scenarios
+        window:
+          $ref: '#/components/schemas/Window'
+        volume:
+          $ref: '#/components/schemas/Volume'
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+        timeline:
+          $ref: '#/components/schemas/Timeline'
+        severity:
+          items:
+            $ref: '#/components/schemas/SeverityBand'
+          type: array
+          title: Severity
+        top_rules:
+          items:
+            $ref: '#/components/schemas/RuleCount'
+          type: array
+          title: Top Rules
+        other_rules_alerts:
+          type: integer
+          title: Other Rules Alerts
+        top_hosts:
+          items:
+            $ref: '#/components/schemas/HostCount'
+          type: array
+          title: Top Hosts
+        other_hosts_alerts:
+          type: integer
+          title: Other Hosts Alerts
+        tactics:
+          items:
+            $ref: '#/components/schemas/TacticCount'
+          type: array
+          title: Tactics
+        triage:
+          $ref: '#/components/schemas/TriageStats'
+        queue:
+          $ref: '#/components/schemas/QueueStats'
+        decisions:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Decisions
+          description: 'Quyết định gần nhất của mỗi cụm: accept / override / escalate'
+      type: object
+      required:
+      - scenario
+      - scenarios
+      - window
+      - volume
+      - coverage
+      - timeline
+      - severity
+      - top_rules
+      - other_rules_alerts
+      - top_hosts
+      - other_hosts_alerts
+      - tactics
+      - triage
+      - queue
+      - decisions
+      title: Overview
+    PolicyApproveIn:
+      properties:
+        policy_version:
+          type: integer
+          minimum: 1.0
+          title: Policy Version
+          description: Version người duyệt đang xem; lệch bản đang chạy thì 409
+      type: object
+      required:
+      - policy_version
+      title: PolicyApproveIn
+    PolicyApproveOut:
+      properties:
+        family:
+          type: string
+          title: Family
+        version:
+          type: integer
+          title: Version
+        previous_version:
+          type: integer
+          title: Previous Version
+        suggestion_id:
+          type: string
+          title: Suggestion Id
+      type: object
+      required:
+      - family
+      - version
+      - previous_version
+      - suggestion_id
+      title: PolicyApproveOut
+    PolicyCell:
+      properties:
+        question_id:
+          type: string
+          title: Question Id
+        text:
+          type: string
+          title: Text
+        rules:
+          items:
+            type: string
+          type: array
+          title: Rules
+          description: Rule mà câu được hỏi; không khai thì mọi rule của family
+        approved_for_rules:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Approved For Rules
+        approved_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Approved By
+      type: object
+      required:
+      - question_id
+      - text
+      - rules
+      - approved_for_rules
+      - approved_by
+      title: PolicyCell
+    PolicyInfo:
+      properties:
+        family:
+          type: string
+          title: Family
+        version:
+          type: integer
+          title: Version
+        source:
+          type: string
+          title: Source
+          description: 'file: bản trong repo; approved: bản Lead đã duyệt trong DB'
+        file_version:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: File Version
+          description: Phiên bản trong repo, để so với bản đang chạy
+        in_family_clusters:
+          type: integer
+          title: In Family Clusters
+        triaged:
+          type: integer
+          title: Triaged
+        outdated:
+          type: integer
+          title: Outdated
+          description: 'Cụm có verdict mới nhất chạy với phiên bản cũ hơn: cần triage lại'
+      type: object
+      required:
+      - family
+      - version
+      - source
+      - file_version
+      - in_family_clusters
+      - triaged
+      - outdated
+      title: PolicyInfo
+    PolicyOverview:
+      properties:
+        policies:
+          items:
+            $ref: '#/components/schemas/PolicyInfo'
+          type: array
+          title: Policies
+        outdated_total:
+          type: integer
+          title: Outdated Total
+      type: object
+      required:
+      - policies
+      - outdated_total
+      title: PolicyOverview
+    PolicyReview:
+      properties:
+        family:
+          type: string
+          title: Family
+        description:
+          type: string
+          title: Description
+        version:
+          type: integer
+          title: Version
+          description: Version đang chạy
+        source:
+          type: string
+          enum:
+          - file
+          - db
+          title: Source
+        file_version:
+          type: integer
+          title: File Version
+        db_version:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Db Version
+          description: Bản approved trong policy_versions; null khi chưa có
+        db_status:
+          anyOf:
+          - type: string
+            enum:
+            - active
+            - stale
+            - broken
+          - type: 'null'
+          title: Db Status
+          description: 'active: đang chạy; stale: file bằng hoặc mới hơn nên file thắng; broken: không qua kiểm tra, dùng
+            file'
+        db_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Db Error
+        suggestions:
+          items:
+            $ref: '#/components/schemas/PolicySuggestion'
+          type: array
+          title: Suggestions
+        ignored_feedback:
+          type: integer
+          title: Ignored Feedback
+          description: Feedback bỏ vì không rõ thuộc bản DB hay file (trùng số version, khác nội dung)
+        questions:
+          items:
+            $ref: '#/components/schemas/PolicyCell'
+          type: array
+          title: Questions
+        history:
+          items:
+            $ref: '#/components/schemas/PolicyVersionOut'
+          type: array
+          title: History
+      type: object
+      required:
+      - family
+      - description
+      - version
+      - source
+      - file_version
+      - db_version
+      - db_status
+      - db_error
+      - suggestions
+      - ignored_feedback
+      - questions
+      - history
+      title: PolicyReview
+    PolicySuggestion:
+      properties:
+        suggestion_id:
+          type: string
+          title: Suggestion Id
+        policy_version:
+          type: integer
+          title: Policy Version
+          description: Version mà gợi ý viết cho; gửi lại khi duyệt
+        kind:
+          type: string
+          title: Kind
+        row:
+          type: integer
+          title: Row
+          description: Dòng entailment, đếm từ 1
+        before:
+          additionalProperties: true
+          type: object
+          title: Before
+        after:
+          additionalProperties: true
+          type: object
+          title: After
+        override_count:
+          type: integer
+          title: Override Count
+        decisions:
+          type: integer
+          title: Decisions
+          description: Số quyết định cuối (chấp nhận + sửa) trên dòng này
+        evidence_feedback_ids:
+          items:
+            type: integer
+          type: array
+          title: Evidence Feedback Ids
+      type: object
+      required:
+      - suggestion_id
+      - policy_version
+      - kind
+      - row
+      - before
+      - after
+      - override_count
+      - decisions
+      - evidence_feedback_ids
+      title: PolicySuggestion
+    PolicyVersionOut:
+      properties:
+        version:
+          type: integer
+          title: Version
+        status:
+          type: string
+          enum:
+          - draft
+          - approved
+          - retired
+          title: Status
+        source:
+          type: string
+          enum:
+          - manual
+          - suggested
+          title: Source
+        sha256:
+          type: string
+          title: Sha256
+        created_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Created By
+        approved_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Approved By
+        approved_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Approved At
+        created_at:
+          type: string
+          title: Created At
+      type: object
+      required:
+      - version
+      - status
+      - source
+      - sha256
+      - created_by
+      - approved_by
+      - approved_at
+      - created_at
+      title: PolicyVersionOut
+    ProblemOut:
+      properties:
+        detail:
+          type: string
+          title: Detail
+        violations:
+          items:
+            type: string
+          type: array
+          title: Violations
+          description: '422: danh sách quy tắc `check_context_item` bị vi phạm'
+      type: object
+      required:
+      - detail
+      title: ProblemOut
+    ProposeIn:
+      properties:
+        kind:
+          type: string
+          enum:
+          - asset_identity
+          - dns_resolver
+          - package_repository
+          - sensor_declaration
+          - known_application_behavior
+          title: Kind
+        environment:
+          type: string
+          title: Environment
+        claim:
+          additionalProperties: true
+          type: object
+          title: Claim
+        scope:
+          $ref: '#/components/schemas/Scope'
+        evidence:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          minItems: 1
+          title: Evidence
+        config_fingerprint:
+          additionalProperties:
+            type: string
+          type: object
+          minProperties: 1
+          title: Config Fingerprint
+        lineage_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lineage Id
+          description: Có = phiên bản mới của mục cũ (sửa claim/scope/evidence đã duyệt không bao giờ tại chỗ)
+        requires:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Requires
+        bundle_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bundle Id
+      type: object
+      required:
+      - kind
+      - environment
+      - claim
+      - scope
+      - evidence
+      - config_fingerprint
+      title: ProposeIn
+    QueueStats:
+      properties:
+        tier1_open:
+          type: integer
+          title: Tier1 Open
+        tier2_open:
+          type: integer
+          title: Tier2 Open
+        closed:
+          type: integer
+          title: Closed
+        close_suggestions:
+          type: integer
+          title: Close Suggestions
+          description: Cụm mở đang chờ xác nhận đóng một click
+      type: object
+      required:
+      - tier1_open
+      - tier2_open
+      - closed
+      - close_suggestions
+      title: QueueStats
+    RejectIn:
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Reason
+      type: object
+      required:
+      - reason
+      title: RejectIn
+    RevealOut:
+      properties:
+        token:
+          type: string
+          title: Token
+        kind:
+          type: string
+          title: Kind
+        original:
+          type: string
+          title: Original
+      type: object
+      required:
+      - token
+      - kind
+      - original
+      title: RevealOut
+    RevokeIn:
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Reason
+        emergency:
+          type: boolean
+          title: Emergency
+          description: True cần quyền riêng `context:revoke_emergency` và kéo theo hậu kiểm bắt buộc
+          default: false
+      type: object
+      required:
+      - reason
+      title: RevokeIn
+    Role:
+      type: string
+      enum:
+      - tier1
+      - tier2
+      - admin
+      title: Role
+    RoutingOverview:
+      properties:
+        thresholds:
+          additionalProperties:
+            anyOf:
+            - type: integer
+            - type: number
+          type: object
+          title: Thresholds
+          description: Ngưỡng đang chạy (src/routing/engine.py)
+        rules:
+          items:
+            $ref: '#/components/schemas/RoutingRuleInfo'
+          type: array
+          title: Rules
+        routed:
+          type: integer
+          title: Routed
+          description: Cụm đã có quyết định routing
+        by_route:
+          additionalProperties:
+            type: integer
+          type: object
+          title: By Route
+        stale_thresholds:
+          type: integer
+          title: Stale Thresholds
+          description: Cụm được định tuyến với bộ ngưỡng khác bộ đang chạy
+      type: object
+      required:
+      - thresholds
+      - rules
+      - routed
+      - by_route
+      - stale_thresholds
+      title: RoutingOverview
+    RoutingRuleInfo:
+      properties:
+        order:
+          type: integer
+          title: Order
+          description: Thứ tự xét; khớp quy tắc đầu tiên thì dừng
+        rule:
+          type: string
+          title: Rule
+        route:
+          type: string
+          title: Route
+        clusters:
+          type: integer
+          title: Clusters
+          description: Cụm có lần triage gần nhất rơi vào quy tắc này
+      type: object
+      required:
+      - order
+      - rule
+      - route
+      - clusters
+      title: RoutingRuleInfo
+    RuleCount:
+      properties:
+        rule_id:
+          type: string
+          title: Rule Id
+        description:
+          type: string
+          title: Description
+        level:
+          type: integer
+          title: Level
+        alerts:
+          type: integer
+          title: Alerts
+        clusters:
+          type: integer
+          title: Clusters
+        family:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Family
+      type: object
+      required:
+      - rule_id
+      - description
+      - level
+      - alerts
+      - clusters
+      - family
+      title: RuleCount
+    RunOut:
+      properties:
+        run:
+          additionalProperties: true
+          type: object
+          title: Run
+          description: contracts/run.json
+        verdicts:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Verdicts
+        routing:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Routing
+      type: object
+      required:
+      - run
+      - verdicts
+      - routing
+      title: RunOut
+    ScenarioData:
+      properties:
+        scenario:
+          type: string
+          title: Scenario
+        split:
+          type: string
+          title: Split
+        clusters:
+          type: integer
+          title: Clusters
+        first_ts:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: First Ts
+          description: Cụm sớm nhất của kịch bản
+        last_ts:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last Ts
+          description: Cụm muộn nhất của kịch bản
+      type: object
+      required:
+      - scenario
+      - split
+      - clusters
+      - first_ts
+      - last_ts
+      title: ScenarioData
+    ScenarioWindow:
+      properties:
+        scenario:
+          type: string
+          title: Scenario
+        split:
+          type: string
+          title: Split
+        first_ts:
+          type: string
+          title: First Ts
+        last_ts:
+          type: string
+          title: Last Ts
+        alerts:
+          type: integer
+          title: Alerts
+        clusters:
+          type: integer
+          title: Clusters
+      type: object
+      required:
+      - scenario
+      - split
+      - first_ts
+      - last_ts
+      - alerts
+      - clusters
+      title: ScenarioWindow
+    Scope:
+      properties:
+        hosts:
+          anyOf:
+          - items:
+              type: string
+            type: array
+            minItems: 1
+          - type: 'null'
+          title: Hosts
+        observation_points:
+          anyOf:
+          - items:
+              type: string
+            type: array
+            minItems: 1
+          - type: 'null'
+          title: Observation Points
+        paths:
+          anyOf:
+          - items:
+              type: string
+            type: array
+            minItems: 1
+          - type: 'null'
+          title: Paths
+        zones:
+          anyOf:
+          - items:
+              type: string
+            type: array
+            minItems: 1
+          - type: 'null'
+          title: Zones
+      type: object
+      title: Scope
+    SeverityBand:
+      properties:
+        band:
+          type: string
+          title: Band
+        min_level:
+          type: integer
+          title: Min Level
+        max_level:
+          type: integer
+          title: Max Level
+        alerts:
+          type: integer
+          title: Alerts
+      type: object
+      required:
+      - band
+      - min_level
+      - max_level
+      - alerts
+      title: SeverityBand
+    SuppressionOverview:
+      properties:
+        source:
+          type: string
+          title: Source
+          description: File cấu hình đọc lúc gọi
+        rules:
+          items:
+            $ref: '#/components/schemas/SuppressionRuleInfo'
+          type: array
+          title: Rules
+        total_suppressed:
+          type: integer
+          title: Total Suppressed
+      type: object
+      required:
+      - source
+      - rules
+      - total_suppressed
+      title: SuppressionOverview
+    SuppressionRuleInfo:
+      properties:
+        id:
+          type: string
+          title: Id
+        rule_ids:
+          items:
+            type: string
+          type: array
+          title: Rule Ids
+        why:
+          type: string
+          title: Why
+        suppressed_clusters:
+          type: integer
+          title: Suppressed Clusters
+          description: Cụm đã được đóng thẳng theo quyết định này
+        suppressed_alerts:
+          type: integer
+          title: Suppressed Alerts
+        held_clusters:
+          type: integer
+          title: Held Clusters
+          description: Cụm cùng rule nhưng bị rào chắn giữ lại, vẫn đi pipeline
+      type: object
+      required:
+      - id
+      - rule_ids
+      - why
+      - suppressed_clusters
+      - suppressed_alerts
+      - held_clusters
+      title: SuppressionRuleInfo
+    SystemStatus:
+      properties:
+        env:
+          type: string
+          title: Env
+        uptime_seconds:
+          type: integer
+          title: Uptime Seconds
+          description: Thời gian API chạy từ lần khởi động gần nhất
+        data:
+          $ref: '#/components/schemas/DataStatus'
+        extractor:
+          $ref: '#/components/schemas/TriageConfig'
+        budget:
+          $ref: '#/components/schemas/BudgetStatus'
+        users:
+          $ref: '#/components/schemas/UserCounts'
+      type: object
+      required:
+      - env
+      - uptime_seconds
+      - data
+      - extractor
+      - budget
+      - users
+      title: SystemStatus
+    TacticCount:
+      properties:
+        tactic:
+          type: string
+          title: Tactic
+        incidents:
+          type: integer
+          title: Incidents
+      type: object
+      required:
+      - tactic
+      - incidents
+      title: TacticCount
+    Timeline:
+      properties:
+        series:
+          items:
+            type: string
+          type: array
+          title: Series
+        points:
+          items:
+            $ref: '#/components/schemas/TimelinePoint'
+          type: array
+          title: Points
+      type: object
+      required:
+      - series
+      - points
+      title: Timeline
+    TimelinePoint:
+      properties:
+        ts:
+          type: string
+          title: Ts
+          description: Đầu khối (UTC)
+        counts:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Counts
+          description: Số alert theo series (family hoặc out_of_family)
+        levels:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Levels
+          description: Cùng số alert, chia theo dải level Wazuh (low / medium / high / critical)
+      type: object
+      required:
+      - ts
+      - counts
+      - levels
+      title: TimelinePoint
+    TokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        expires_in:
+          type: integer
+          title: Expires In
+          description: Số giây token còn hiệu lực
+        role:
+          $ref: '#/components/schemas/Role'
+      type: object
+      required:
+      - access_token
+      - expires_in
+      - role
+      title: TokenResponse
+    TriageConfig:
+      properties:
+        mode:
+          type: string
+          title: Mode
+          description: deterministic (không gọi LLM) | llm | llm-checked (lệch bộ tất định thì UNRESOLVED)
+        provider:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider
+          description: anthropic | openai; null khi tất định
+        model:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model
+        effort:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Effort
+        llm_calls:
+          type: integer
+          title: Llm Calls
+          description: Số lời gọi LLM từ lúc khởi động API
+        failed_calls:
+          type: integer
+          title: Failed Calls
+        cost_usd:
+          type: number
+          title: Cost Usd
+          description: Chi phí LLM từ lúc khởi động API (USD)
+        disagreements:
+          type: integer
+          title: Disagreements
+          description: Số slot LLM khác bộ tất định
+      type: object
+      required:
+      - mode
+      - provider
+      - model
+      - effort
+      - llm_calls
+      - failed_calls
+      - cost_usd
+      - disagreements
+      title: TriageConfig
+    TriageOut:
+      properties:
+        run_id:
+          type: string
+          title: Run Id
+        verdict:
+          additionalProperties: true
+          type: object
+          title: Verdict
+          description: contracts/verdict.json
+        routing:
+          additionalProperties: true
+          type: object
+          title: Routing
+          description: contracts/routing_decision.json
+        ledger:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Ledger
+          description: Evidence ledger của run (contracts/evidence.json); giá trị untrusted là dữ liệu, không phải lệnh
+      type: object
+      required:
+      - run_id
+      - verdict
+      - routing
+      - ledger
+      title: TriageOut
+    TriageStats:
+      properties:
+        triaged:
+          type: integer
+          title: Triaged
+        untriaged_in_family:
+          type: integer
+          title: Untriaged In Family
+        labels:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Labels
+        priorities:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Priorities
+          description: CRITICAL / HIGH / LOW / NONE (verdict không có priority)
+        verifier_fail:
+          type: integer
+          title: Verifier Fail
+      type: object
+      required:
+      - triaged
+      - untriaged_in_family
+      - labels
+      - priorities
+      - verifier_fail
+      title: TriageStats
+    UserCounts:
+      properties:
+        total:
+          type: integer
+          title: Total
+        active:
+          type: integer
+          title: Active
+        by_role:
+          additionalProperties:
+            type: integer
+          type: object
+          title: By Role
+          description: Chỉ tài khoản đang hoạt động
+      type: object
+      required:
+      - total
+      - active
+      - by_role
+      title: UserCounts
+    UserCreate:
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 3
+          title: Email
+        display_name:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Display Name
+        role:
+          $ref: '#/components/schemas/Role'
+        password:
+          type: string
+          maxLength: 1024
+          minLength: 12
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - display_name
+      - role
+      - password
+      title: UserCreate
+    UserOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        email:
+          type: string
+          title: Email
+        display_name:
+          type: string
+          title: Display Name
+        role:
+          $ref: '#/components/schemas/Role'
+        active:
+          type: boolean
+          title: Active
+      type: object
+      required:
+      - id
+      - email
+      - display_name
+      - role
+      - active
+      title: UserOut
+    UserUpdate:
+      properties:
+        role:
+          anyOf:
+          - $ref: '#/components/schemas/Role'
+          - type: 'null'
+        active:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Active
+      additionalProperties: false
+      type: object
+      title: UserUpdate
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    Volume:
+      properties:
+        alerts:
+          type: integer
+          title: Alerts
+        clusters:
+          type: integer
+          title: Clusters
+        rules:
+          type: integer
+          title: Rules
+        hosts:
+          type: integer
+          title: Hosts
+        incidents:
+          type: integer
+          title: Incidents
+        chain_incidents:
+          type: integer
+          title: Chain Incidents
+          description: Sự cố có từ 2 tactic ATT&CK trở lên
+      type: object
+      required:
+      - alerts
+      - clusters
+      - rules
+      - hosts
+      - incidents
+      - chain_incidents
+      title: Volume
+    Window:
+      properties:
+        first_ts:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: First Ts
+        last_ts:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last Ts
+        bucket_hours:
+          type: integer
+          title: Bucket Hours
+          description: Độ rộng một khối của timeline (giờ, UTC)
+      type: object
+      required:
+      - first_ts
+      - last_ts
+      - bucket_hours
+      title: Window
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer

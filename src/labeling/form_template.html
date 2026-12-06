@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' file: *; img-src data:">
+<title>Phiếu gán nhãn</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f5; --text: #1b1f24; --muted: #5d6673;
+  --border: #d9dde3; --accent: #2457c5; --accent-text: #ffffff; --ok: #1f7a46; --warn: #9a6200; --err: #b42318;
+  --ok-bg: #e7f5ec; --warn-bg: #fdf3e1; --err-bg: #fdeceb; --focus: #2457c5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171b; --surface: #1c2026; --surface-2: #252a31; --text: #e7eaee; --muted: #a0a8b3;
+    --border: #353b44; --accent: #7aa2ff; --accent-text: #0e1420; --ok: #6fcf97; --warn: #f2c14e; --err: #ff8a80;
+    --ok-bg: #1d3226; --warn-bg: #3a3020; --err-bg: #3d2222; --focus: #7aa2ff;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+header h1 { font-size: 16px; margin: 0; }
+header .progress { color: var(--muted); }
+header .spacer { flex: 1; }
+.btn { border: 1px solid var(--border); background: var(--surface); padding: 7px 14px; border-radius: 12px; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn.small { padding: 3px 8px; border-radius: 6px; font-size: 13px; }
+main { display: grid; grid-template-columns: 240px minmax(0, 1fr) 440px; height: calc(100% - 56px); }
+#list { overflow: auto; border-right: 1px solid var(--border); background: var(--surface); }
+#list button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 8px 12px; }
+#list button[aria-current="true"] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+#list .st { display: inline-block; width: 1.3em; font-weight: 700; }
+#list .sub { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-ok { color: var(--ok); } .st-warn { color: var(--warn); } .st-err { color: var(--err); } .st-none { color: var(--muted); }
+#cardpane { display: flex; flex-direction: column; min-width: 0; }
+#cardpane .bar { display: flex; gap: 8px; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+#cardpane iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+#panel { overflow: auto; padding: 12px 14px 40px; border-left: 1px solid var(--border); background: var(--surface); }
+.meta { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.meta .id { font-weight: 700; }
+.meta div { overflow-wrap: anywhere; }
+fieldset { border: 1px solid var(--border); border-radius: 12px; margin: 0 0 12px; padding: 10px 12px; }
+legend { font-weight: 700; padding: 0 4px; }
+.hint { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
+.opt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 4px; border-radius: 6px; }
+.opt:hover { background: var(--surface-2); }
+.opt input { margin-top: 3px; }
+.opt small { display: block; color: var(--muted); }
+.badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--border); margin-left: 4px; }
+.tactics { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+input[type=text], input[type=number], textarea, select { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--surface); }
+textarea { min-height: 64px; resize: vertical; }
+.row { display: flex; gap: 8px; align-items: center; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+.issues { border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; }
+.issues.err { background: var(--err-bg); color: var(--err); }
+.issues.warn { background: var(--warn-bg); color: var(--warn); }
+.issues.ok { background: var(--ok-bg); color: var(--ok); }
+.issues ul { margin: 4px 0 0; padding-left: 18px; }
+.nav { display: flex; justify-content: space-between; gap: 8px; }
+.hidden { display: none !important; }
+dialog { max-width: 760px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); padding: 0; }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog .body { padding: 16px 20px; max-height: 75vh; overflow: auto; }
+dialog .foot { padding: 10px 20px; border-top: 1px solid var(--border); text-align: right; }
+dialog dt { font-weight: 700; margin-top: 8px; }
+dialog dd { margin: 2px 0 0 0; color: var(--muted); }
+code { background: var(--surface-2); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+#toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; max-width: calc(100% - 32px); }
+@media (max-width: 1100px) {
+  main { grid-template-columns: 200px minmax(0, 1fr); height: auto; }
+  #panel { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); }
+  #cardpane iframe { min-height: 70vh; }
+}
+@media (max-width: 700px) {
+  main { grid-template-columns: 1fr; }
+  #list { max-height: 30vh; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Phiếu gán nhãn</h1>
+  <span class="progress" id="progress"></span>
+  <span class="spacer"></span>
+  <button class="btn" id="btn-help" type="button">Hướng dẫn</button>
+  <label class="btn" for="file-import">Nhập phiếu CSV</label>
+  <input type="file" id="file-import" accept=".csv,text/csv" class="hidden">
+  <button class="btn primary" id="btn-export" type="button">Xuất phiếu CSV</button>
+</header>
+<main>
+  <nav id="list" aria-label="Danh sách cụm"></nav>
+  <section id="cardpane" aria-label="Thẻ cụm">
+    <div class="bar"><strong>Thẻ cụm</strong><span class="spacer" style="flex:1"></span><a id="card-open" target="_blank" rel="noopener">Mở thẻ ở tab mới</a></div>
+    <iframe id="card" title="Thẻ cụm" sandbox=""></iframe>
+  </section>
+  <section id="panel" aria-label="Điền nhãn">
+    <div class="meta" id="meta"></div>
+
+    <fieldset>
+      <legend>1. Sau khi đọc thẻ, cụm này là gì?</legend>
+      <p class="hint">Đọc phần 1–2 của thẻ (nội dung alert). Chỉ trùng giờ tấn công là chưa đủ. Không dựa vào rule.level.</p>
+      <label class="opt"><input type="radio" name="verdict" value="mal"><span><b>Có tấn công</b> (MALICIOUS)<small>Có ít nhất một alert do kẻ tấn công gây ra, kể cả quét / trinh sát không thành công.</small></span></label>
+      <label class="opt"><input type="radio" name="verdict" value="btp"><span><b>Hành vi có thật, nhưng hợp lệ</b> (BENIGN / BTP)<small>Điều rule mô tả đã xảy ra thật, do người dùng / hệ thống bình thường: đăng nhập, cập nhật, admin dùng sudo…</small></span></label>
+      <label class="opt"><input type="radio" name="verdict" value="fp"><span><b>Rule bắt nhầm</b> (BENIGN / FP)<small>Điều rule mô tả KHÔNG xảy ra: chữ ký khớp nhầm vào nội dung bình thường.</small></span></label>
+      <label class="opt"><input type="radio" name="verdict" value="unc"><span><b>Chưa quyết được</b> (UNCERTAIN)<small>Dùng ít thôi (trần 3%). Bắt buộc ghi lý do và dữ liệu còn thiếu ở mục Ghi chú.</small></span></label>
+    </fieldset>
+
+    <div id="mal-block" class="hidden">
+      <fieldset>
+        <legend>2. Cụm này là bước tấn công nào?</legend>
+        <p class="hint">Chọn bước khớp với nội dung alert của cụm. Có thể chọn nhiều.</p>
+        <div id="steps"></div>
+        <label class="hint" for="steps-other">Bước khác (không có trong danh sách, cách nhau bằng dấu ;)</label>
+        <input type="text" id="steps-other" placeholder="ví dụ: online_cracking">
+      </fieldset>
+      <fieldset>
+        <legend>3. Mức ưu tiên (priority)</legend>
+        <p class="hint">Mức cao nhất trong bước của cụm và các bước tấn công thấy ở <b>phần 3 của thẻ</b> (1 giờ trước last_ts). Bước xảy ra sau cụm không tính.</p>
+        <p class="hint" id="prio-suggest"></p>
+        <select id="priority" aria-label="Priority">
+          <option value="">(chưa chọn)</option>
+          <option value="CRITICAL">CRITICAL: đã xâm nhập / leo thang thành công / rút dữ liệu</option>
+          <option value="HIGH">HIGH: tấn công chủ động vào dịch vụ (quét web, thử khai thác, dò mật khẩu)</option>
+          <option value="LOW">LOW: chỉ trinh sát (quét mạng, quét cổng, quét dịch vụ)</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>4. Tactic MITRE ATT&amp;CK</legend>
+        <p class="hint">Tự điền theo bước đã chọn; sửa nếu thấy chưa đúng.</p>
+        <div class="tactics" id="tactics"></div>
+      </fieldset>
+      <fieldset>
+        <legend>5. Trong cụm có alert nào KHÔNG liên quan tấn công không?</legend>
+        <label class="opt"><input type="radio" name="mixed" value="no"><span>Không, mọi alert đều do tấn công</span></label>
+        <label class="opt"><input type="radio" name="mixed" value="yes"><span>Có, cụm lẫn cả alert thường lệ (mixed)</span></label>
+      </fieldset>
+    </div>
+
+    <fieldset>
+      <legend>Bằng chứng</legend>
+      <p class="hint">Nên ghi khi chọn MALICIOUS: dán doc_id hoặc đoạn log cho thấy hành vi.</p>
+      <textarea id="evidence"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>Mức chắc chắn</legend>
+      <label class="opt"><input type="radio" name="certainty" value="high"><span>Chắc chắn (high)</span></label>
+      <label class="opt"><input type="radio" name="certainty" value="medium"><span>Khá chắc (medium)</span></label>
+      <label class="opt"><input type="radio" name="certainty" value="low"><span>Gần như đoán (low)</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Ghi chú</legend>
+      <p class="hint" id="note-hint">Không bắt buộc. Ví dụ: "host từng bị xâm nhập".</p>
+      <textarea id="note"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>Thời gian cho cụm này</legend>
+      <div class="row"><span class="timer" id="timer">0:00</span><button class="btn small" id="btn-pause" type="button">Tạm dừng</button>
+        <label for="seconds" class="hint" style="margin:0 0 0 8px">giây</label><input type="number" id="seconds" min="0" step="1" style="width:110px"></div>
+      <p class="hint">Đồng hồ tự chạy khi đang mở cụm này và cửa sổ đang hiện. Sửa số giây nếu cần.</p>
+    </fieldset>
+
+    <div id="issues" class="issues"></div>
+    <div class="nav"><button class="btn" id="btn-prev" type="button">← Cụm trước</button><button class="btn primary" id="btn-next" type="button">Cụm tiếp →</button></div>
+  </section>
+</main>
+
+<dialog id="help">
+  <div class="body" id="help-body"></div>
+  <div class="foot"><button class="btn primary" id="btn-help-close" type="button">Đã hiểu</button></div>
+</dialog>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+"use strict";
+const DATA = /*__FORM_DATA__*/null;
+
+// <check>
+// Cùng quy tắc với src/labeling/schema.py::check_row. Đổi một bên thì đổi bên kia (test so sánh hai bên).
+const SURICATA_ANOMALY = /^SURICATA\b.*\binvalid\b/i;
+function splitList(v) { return String(v || "").split(/[;,\s]+/).filter(Boolean).map(s => s.toLowerCase()); }
+function normalizeRow(raw) {
+  const g = k => String(raw[k] || "").trim();
+  return {
+    primary: g("primary_label").toUpperCase(), sub: g("sub_label").toUpperCase(), priority: g("priority").toUpperCase(),
+    steps: splitList(g("attack_steps")), mixed: g("mixed").toLowerCase(), note: g("note"), tactic: splitList(g("tactic")),
+    certainty: g("certainty").toLowerCase(), evidence: g("evidence"), seconds: g("seconds_spent"), desc: g("rule_description"),
+  };
+}
+function expectedPriority(steps, stepPriority, rank) {
+  const known = steps.filter(s => s in stepPriority).map(s => stepPriority[s]);
+  return known.length ? known.reduce((a, b) => (rank[b] > rank[a] ? b : a)) : null;
+}
+function checkRow(raw, S) {
+  const r = normalizeRow(raw), errors = [], warnings = [];
+  const filled = r.sub || r.priority || r.steps.length || r.mixed || r.note || r.tactic.length || r.certainty || r.evidence || r.seconds;
+  if (!r.primary) { if (filled) errors.push("Đã điền cột khác nhưng chưa chọn câu 1"); return { errors, warnings }; }
+  if (!S.primaryLabels.includes(r.primary)) { errors.push("Nhãn chính " + r.primary + " không hợp lệ"); return { errors, warnings }; }
+  if (!["", "yes", "no"].includes(r.mixed)) errors.push("mixed phải là yes / no");
+  if (r.priority && !S.priorities.includes(r.priority)) errors.push("priority không hợp lệ");
+  if (r.certainty && !S.certainty.includes(r.certainty)) errors.push("certainty phải là high / medium / low");
+  if (r.seconds) { if (!/^\d+$/.test(r.seconds)) errors.push("Số giây phải là số nguyên ≥ 0"); }
+  else warnings.push("Chưa có số giây (seconds_spent)");
+  const unknown = r.steps.filter(s => !(s in S.stepPriority));
+  if (unknown.length) warnings.push("Bước chưa có trong danh sách: " + unknown.join(", ") + " (kiểm chính tả)");
+  const unknownT = r.tactic.filter(t => !S.tactics.includes(t));
+  if (unknownT.length) warnings.push("Tactic chưa có trong danh sách: " + unknownT.join(", "));
+  if (r.primary === "MALICIOUS") {
+    if (!["", "TP"].includes(r.sub)) errors.push("MALICIOUS thì sub_label là TP");
+    if (!r.priority) errors.push("MALICIOUS bắt buộc chọn priority (câu 3)");
+    if (!r.steps.length) errors.push("MALICIOUS bắt buộc chọn bước tấn công (câu 2)");
+    if (!r.evidence) warnings.push("Nên ghi bằng chứng (doc_id hoặc dòng log)");
+    const exp = expectedPriority(r.steps, S.stepPriority, S.priorityRank);
+    if (exp && S.priorities.includes(r.priority) && r.priority !== exp)
+      warnings.push("Priority " + r.priority + " khác mức cao nhất của các bước đã chọn (" + exp + "): kiểm lại phần 3 của thẻ (C6)");
+  } else if (r.primary === "BENIGN") {
+    if (!["FP", "BTP"].includes(r.sub)) errors.push("BENIGN cần chọn FP hoặc BTP");
+    if (r.priority) errors.push("BENIGN thì để trống priority");
+    if (r.steps.length) errors.push("BENIGN thì để trống bước tấn công");
+    if (r.tactic.length) errors.push("BENIGN thì để trống tactic");
+    if (r.mixed === "yes") errors.push("mixed = yes nghĩa là có alert tấn công, khi đó phải chọn MALICIOUS");
+    if (r.sub === "FP" && SURICATA_ANOMALY.test(r.desc))
+      warnings.push("Chữ ký SURICATA … invalid mà chọn FP: mặc định là BTP vì gói lỗi có thật (C10)");
+  } else {
+    if (!r.note) errors.push("UNCERTAIN bắt buộc ghi lý do ở mục Ghi chú");
+    if (r.sub || r.priority) errors.push("UNCERTAIN thì để trống sub_label và priority");
+  }
+  return { errors, warnings };
+}
+// </check>
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(DATA.storageKey) || "null"); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(DATA.storageKey, JSON.stringify(v)); return true; } catch (e) { return false; } },
+};
+
+const rows = DATA.rows.map(r => ({ ...r }));
+const meta = {};  // cluster_id -> {secs, tacticManual, priorityManual}
+for (const r of rows) meta[r.cluster_id] = { secs: /^\d+$/.test(r.seconds_spent) ? +r.seconds_spent : 0, tacticManual: false, priorityManual: false };
+let cur = 0, paused = false;
+
+function loadSaved() {
+  const saved = store.get();
+  if (!saved || !saved.rows) return false;
+  for (const r of rows) {
+    const s = saved.rows[r.cluster_id];
+    if (s) for (const c of DATA.fillColumns) r[c] = s[c] || "";
+    if (saved.meta && saved.meta[r.cluster_id]) Object.assign(meta[r.cluster_id], saved.meta[r.cluster_id]);
+  }
+  if (Number.isInteger(saved.cur) && saved.cur < rows.length) cur = saved.cur;
+  return true;
+}
+function save() {
+  const out = { rows: {}, meta, cur };
+  for (const r of rows) { out.rows[r.cluster_id] = {}; for (const c of DATA.fillColumns) out.rows[r.cluster_id][c] = r[c]; }
+  store.set(out);
+}
+
+function status(r) {
+  if (!r.primary_label) return { cls: "st-none", sym: "○", text: "chưa gán" };
+  const c = checkRow(r, DATA);
+  if (c.errors.length) return { cls: "st-err", sym: "✕", text: "có lỗi" };
+  if (c.warnings.length) return { cls: "st-warn", sym: "!", text: "có cảnh báo" };
+  return { cls: "st-ok", sym: "✓", text: "xong" };
+}
+function renderList() {
+  const list = $("list"); list.replaceChildren();
+  let done = 0, bad = 0;
+  rows.forEach((r, i) => {
+    const st = status(r);
+    if (r.primary_label) done++;
+    if (st.cls === "st-err") bad++;
+    const b = el("button", { type: "button", "aria-current": String(i === cur), title: st.text },
+      el("span", { class: "st " + st.cls, text: st.sym, "aria-label": st.text }),
+      el("b", { text: (i + 1) + ". " }), r.rule_id || "",
+      el("span", { class: "sub", text: (r.rule_description || r.cluster_id) }));
+    b.addEventListener("click", () => go(i));
+    list.append(b);
+  });
+  $("progress").textContent = done + "/" + rows.length + " đã gán" + (bad ? " · " + bad + " có lỗi" : "");
+}
+
+function verdictOf(r) {
+  const p = (r.primary_label || "").toUpperCase(), s = (r.sub_label || "").toUpperCase();
+  if (p === "MALICIOUS") return "mal";
+  if (p === "UNCERTAIN") return "unc";
+  if (p === "BENIGN") return s === "FP" ? "fp" : s === "BTP" ? "btp" : "";
+  return "";
+}
+function setRadio(name, value) { document.querySelectorAll('input[name="' + name + '"]').forEach(x => { x.checked = x.value === value; }); }
+function fmtTime(s) { const m = Math.floor(s / 60), r = s % 60; return m + ":" + String(r).padStart(2, "0"); }
+
+function renderSteps(r) {
+  const chosen = new Set(splitList(r.attack_steps));
+  const box = $("steps"); box.replaceChildren();
+  for (const s of DATA.steps) {
+    const cb = el("input", { type: "checkbox", value: s.id });
+    cb.checked = chosen.has(s.id);
+    cb.addEventListener("change", onStepsChange);
+    box.append(el("label", { class: "opt" }, cb, el("span", {},
+      el("b", { text: s.id }), el("span", { class: "badge", text: s.priority }), el("small", { text: s.help }))));
+  }
+  $("steps-other").value = [...chosen].filter(x => !DATA.steps.some(s => s.id === x)).join("; ");
+}
+function renderTactics(r) {
+  const chosen = new Set(splitList(r.tactic));
+  const box = $("tactics"); box.replaceChildren();
+  for (const t of DATA.tactics) {
+    const cb = el("input", { type: "checkbox", value: t });
+    cb.checked = chosen.has(t);
+    cb.addEventListener("change", () => { meta[rows[cur].cluster_id].tacticManual = true; readTactics(); });
+    box.append(el("label", { class: "opt" }, cb, el("span", { text: t })));
+  }
+}
+function selectedSteps() {
+  const ids = [...document.querySelectorAll("#steps input:checked")].map(x => x.value);
+  return ids.concat(splitList($("steps-other").value));
+}
+function onStepsChange() {
+  const r = rows[cur], m = meta[r.cluster_id], steps = selectedSteps();
+  r.attack_steps = steps.join("; ");
+  if (!m.tacticManual) {
+    const ts = [...new Set(steps.map(s => (DATA.steps.find(x => x.id === s) || {}).tactic).filter(Boolean))];
+    r.tactic = ts.join("; "); renderTactics(r);
+  }
+  if (!m.priorityManual) { r.priority = expectedPriority(steps, DATA.stepPriority, DATA.priorityRank) || ""; $("priority").value = r.priority; }
+  changed();
+}
+function readTactics() { rows[cur].tactic = [...document.querySelectorAll("#tactics input:checked")].map(x => x.value).join("; "); changed(); }
+
+function renderPanel() {
+  const r = rows[cur], m = meta[r.cluster_id];
+  const href = DATA.cardHref[r.cluster_id] || "";
+  $("card").src = href || "about:blank";
+  $("card-open").href = href || "#";
+  const meta1 = $("meta"); meta1.replaceChildren(
+    el("div", { class: "id", text: (cur + 1) + "/" + rows.length + " · " + r.cluster_id }),
+    el("div", { text: [r.scenario, r.split].filter(Boolean).join(" · ") }),
+    el("div", { text: "Rule " + (r.rule_id || "?") + ": " + (r.rule_description || "") }),
+    el("div", { text: "host " + (r.host || "—") + " · src_ip " + (r.src_ip || "—") + " · " + (r.alert_count || "?") + " alert" }),
+    el("div", { text: (r.first_ts || "") + " → " + (r.last_ts || "") }));
+  if (!href) meta1.append(el("div", { class: "hint", text: "Phiếu không có đường dẫn thẻ: chạy lệnh cards trước." }));
+  const v = verdictOf(r);
+  setRadio("verdict", v);
+  $("mal-block").classList.toggle("hidden", v !== "mal");
+  renderSteps(r); renderTactics(r);
+  $("priority").value = (r.priority || "").toUpperCase();
+  setRadio("mixed", (r.mixed || "").toLowerCase());
+  setRadio("certainty", (r.certainty || "").toLowerCase());
+  $("evidence").value = r.evidence || "";
+  $("note").value = r.note || "";
+  $("note-hint").textContent = v === "unc" ? "BẮT BUỘC: vì sao chưa quyết được, cần thêm dữ liệu gì." : "Không bắt buộc. Ví dụ: \"host từng bị xâm nhập\".";
+  $("seconds").value = m.secs;
+  $("timer").textContent = fmtTime(m.secs);
+  $("btn-prev").disabled = cur === 0;
+  $("btn-next").textContent = cur === rows.length - 1 ? "Xong, xuất phiếu" : "Cụm tiếp →";
+  renderSuggest(); renderIssues();
+}
+function renderSuggest() {
+  const exp = expectedPriority(splitList(rows[cur].attack_steps), DATA.stepPriority, DATA.priorityRank);
+  $("prio-suggest").textContent = exp ? "Gợi ý theo bước đã chọn: " + exp + ". Nâng lên nếu phần 3 của thẻ có bước mức cao hơn." : "";
+}
+function renderIssues() {
+  const r = rows[cur], box = $("issues");
+  if (!r.primary_label) { box.className = "issues hidden"; return; }
+  const c = checkRow(r, DATA);
+  box.className = "issues " + (c.errors.length ? "err" : c.warnings.length ? "warn" : "ok");
+  const items = [...c.errors.map(x => "Lỗi: " + x), ...c.warnings.map(x => "Lưu ý: " + x)];
+  const head = el("b", { text: c.errors.length ? "Cần sửa trước khi xuất" : c.warnings.length ? "Hợp lệ, có lưu ý" : "Hợp lệ" });
+  box.replaceChildren(head, ...(items.length ? [el("ul", {}, ...items.map(t => el("li", { text: t })))] : []));
+}
+function changed() {
+  const r = rows[cur];
+  r.seconds_spent = r.primary_label ? String(meta[r.cluster_id].secs) : "";
+  save(); renderSuggest(); renderIssues(); renderList();
+}
+
+function onVerdict(v) {
+  const r = rows[cur];
+  const map = { mal: ["MALICIOUS", "TP"], btp: ["BENIGN", "BTP"], fp: ["BENIGN", "FP"], unc: ["UNCERTAIN", ""] };
+  [r.primary_label, r.sub_label] = map[v];
+  if (v !== "mal") {
+    r.priority = ""; r.attack_steps = ""; r.tactic = "";
+    r.mixed = v === "unc" ? "" : "no";
+    Object.assign(meta[r.cluster_id], { tacticManual: false, priorityManual: false });
+  }
+  changed(); renderPanel();
+}
+
+function go(i) {
+  if (i < 0 || i >= rows.length) return;
+  cur = i; save(); renderList(); renderPanel();
+  $("panel").scrollTop = 0;
+}
+
+function csvCell(v) { v = String(v == null ? "" : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function exportCsv() {
+  const bad = rows.filter(r => r.primary_label && checkRow(r, DATA).errors.length).length;
+  const lines = [DATA.columns.map(csvCell).join(",")];
+  for (const r of rows) lines.push(DATA.columns.map(c => csvCell(r[c])).join(","));
+  const blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: DATA.sheetName });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const done = rows.filter(r => r.primary_label).length;
+  toast("Đã xuất " + DATA.sheetName + " (" + done + "/" + rows.length + " cụm" + (bad ? ", " + bad + " cụm còn lỗi" : "") +
+    ") vào thư mục Tải về. Chép đè vào " + DATA.sheetPath + " rồi chạy: python -m src.labeling check " + DATA.sheetPath, 12000);
+}
+function parseCsv(text) {
+  const out = []; let row = [], cell = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); out.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  return out.filter(r => r.some(Boolean));
+}
+function importCsv(file) {
+  file.text().then(text => {
+    const [head, ...body] = parseCsv(text);
+    const idx = Object.fromEntries(head.map((h, i) => [h.trim(), i]));
+    if (!("cluster_id" in idx)) { toast("File không có cột cluster_id", 6000); return; }
+    let n = 0;
+    for (const line of body) {
+      const r = rows.find(x => x.cluster_id === line[idx.cluster_id]);
+      if (!r) continue;
+      for (const c of DATA.fillColumns) if (c in idx) r[c] = line[idx[c]] || "";
+      if (/^\d+$/.test(r.seconds_spent)) meta[r.cluster_id].secs = +r.seconds_spent;
+      n++;
+    }
+    save(); renderList(); renderPanel();
+    toast("Đã nhập " + n + " dòng từ " + file.name, 5000);
+  });
+}
+
+function toast(text, ms) {
+  const t = $("toast"); t.textContent = text; t.classList.remove("hidden");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add("hidden"), ms || 4000);
+}
+
+function renderHelp() {
+  const b = $("help-body");
+  const steps = [
+    "Đọc thẻ bên giữa: phần 1 tóm tắt, phần 2 các alert mẫu (đọc full_log), phần 3 alert cùng cặp IP / cùng máy trong 1 giờ trước khi cụm kết thúc, phần 4 bối cảnh thêm.",
+    "Trả lời câu 1. Câu hỏi then chốt: nội dung alert có cho thấy hành vi của kẻ tấn công không? Trùng giờ thôi thì chưa đủ.",
+    "Nếu có tấn công: chọn bước, kiểm priority gợi ý theo phần 3 của thẻ, xem lại tactic, trả lời cụm có lẫn alert thường lệ không, dán bằng chứng.",
+    "Chọn mức chắc chắn. Đồng hồ tự ghi số giây, không cần bấm.",
+    "Bấm Cụm tiếp. Bài làm tự lưu trong trình duyệt; đóng trang mở lại vẫn còn.",
+    "Gán xong cả phiếu: bấm Xuất phiếu CSV, chép file từ thư mục Tải về đè lên " + DATA.sheetPath + ", rồi chạy python -m src.labeling check " + DATA.sheetPath + ".",
+  ];
+  b.replaceChildren(
+    el("h2", { text: "Cách gán một cụm" }), el("ol", {}, ...steps.map(s => el("li", { text: s }))),
+    el("h2", { text: "Quy tắc gán mù" }),
+    el("ul", {}, el("li", { text: "Không mở nhãn L1 (labels/*/l1.csv) hay phiếu của người kia cho tới khi cả hai nộp." }),
+      el("li", { text: "Không bàn đáp án với nhau trong lúc gán." })),
+    el("h2", { text: "Thuật ngữ trên thẻ" }),
+    el("dl", {}, ...DATA.glossary.flatMap(g => [el("dt", { text: g.term }), el("dd", { text: g.text })])),
+    el("p", { class: "hint", text: "Đầy đủ: docs/label_definitions.md mục 1, 2, 4." }));
+}
+
+// ---- khởi động ----
+document.title = "Phiếu gán nhãn " + (DATA.labeler || "") + " · " + DATA.sheetName;
+$("title").textContent = "Phiếu gán nhãn" + (DATA.labeler ? " · người gán " + DATA.labeler : "") + " · " + DATA.sheetName;
+const hadSaved = loadSaved();
+renderHelp(); renderList(); renderPanel();
+if (!hadSaved) $("help").showModal();
+else toast("Đã mở lại bài đang làm (lưu trong trình duyệt).", 4000);
+
+document.querySelectorAll('input[name="verdict"]').forEach(x => x.addEventListener("change", () => onVerdict(x.value)));
+document.querySelectorAll('input[name="mixed"]').forEach(x => x.addEventListener("change", () => { rows[cur].mixed = x.value; changed(); }));
+document.querySelectorAll('input[name="certainty"]').forEach(x => x.addEventListener("change", () => { rows[cur].certainty = x.value; changed(); }));
+$("steps-other").addEventListener("input", onStepsChange);
+$("priority").addEventListener("change", e => { rows[cur].priority = e.target.value; meta[rows[cur].cluster_id].priorityManual = true; changed(); });
+$("evidence").addEventListener("input", e => { rows[cur].evidence = e.target.value; changed(); });
+$("note").addEventListener("input", e => { rows[cur].note = e.target.value; changed(); });
+$("seconds").addEventListener("change", e => { const v = parseInt(e.target.value, 10); meta[rows[cur].cluster_id].secs = v >= 0 ? v : 0; $("timer").textContent = fmtTime(meta[rows[cur].cluster_id].secs); changed(); });
+$("btn-pause").addEventListener("click", () => { paused = !paused; $("btn-pause").textContent = paused ? "Chạy tiếp" : "Tạm dừng"; });
+$("btn-prev").addEventListener("click", () => go(cur - 1));
+$("btn-next").addEventListener("click", () => (cur === rows.length - 1 ? exportCsv() : go(cur + 1)));
+$("btn-export").addEventListener("click", exportCsv);
+$("btn-help").addEventListener("click", () => $("help").showModal());
+$("btn-help-close").addEventListener("click", () => $("help").close());
+$("file-import").addEventListener("change", e => { if (e.target.files[0]) importCsv(e.target.files[0]); e.target.value = ""; });
+
+setInterval(() => {
+  if (paused || document.visibilityState !== "visible" || $("help").open) return;
+  const r = rows[cur], m = meta[r.cluster_id];
+  m.secs++;
+  $("timer").textContent = fmtTime(m.secs);
+  if (document.activeElement !== $("seconds")) $("seconds").value = m.secs;
+  if (r.primary_label) r.seconds_spent = String(m.secs);
+  if (m.secs % 5 === 0) save();
+}, 1000);
+window.addEventListener("beforeunload", save);
+</script>
+</body>
+</html>

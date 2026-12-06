@@ -1,0 +1,28 @@
+{
+  "name": "ne_window_not_fully_observed",
+  "description": "Cửa sổ ±6 giờ vượt ra ngoài khoảng dữ liệu đã thu thập: tool ném lỗi nên slot UNRESOLVED và cụm KHÔNG được đóng — 'không thấy gì' ở đây là do thiếu dữ liệu, không phải do IP sạch. 100 cụm dev ở hai đầu kịch bản",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "UNRESOLVED",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "UNRESOLVED",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-22",
+    "cl-russellmitchell-24",
+    "cl-russellmitchell-25",
+    "cl-russellmitchell-26"
+  ]
+}

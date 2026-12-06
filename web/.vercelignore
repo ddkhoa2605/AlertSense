@@ -1,0 +1,6 @@
+node_modules
+.next
+.next-verify
+.vercel
+*.tsbuildinfo
+.env*.local

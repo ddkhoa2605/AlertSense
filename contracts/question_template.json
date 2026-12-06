@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/question_template.json",
+  "title": "QuestionTemplate",
+  "description": "Một file trong templates/: bộ câu hỏi điều tra cho một rule hoặc nhóm rule NGOÀI family (A2.1). Câu hỏi trong family nằm ở policies/<family>.yaml và dùng $defs/family_question. Quyết định: docs/contracts_decisions.md D4, D5, D6, D12.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "template_id", "version", "status", "applies_to", "questions"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "template_id": {"$ref": "#/$defs/owner_id"},
+    "description": {"type": "string"},
+    "version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["draft", "approved", "retired"]},
+    "priority": {
+      "description": "Thứ tự ưu tiên khi nhiều template cùng mức khớp MỘT cụm (R23): số nhỏ thắng, hòa thì template_id nhỏ hơn thắng. Mặc định 100. Cần cho cụm lẫn nhiều chữ ký Suricata (97% cụm 86601 trên dev có từ 2 chữ ký).",
+      "type": "integer", "minimum": 1, "maximum": 1000, "default": 100
+    },
+    "applies_to": {"$ref": "#/$defs/applies_to"},
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {"$ref": "#/$defs/open_question"}
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "File đã duyệt thì mọi câu hỏi phải có người duyệt.",
+      "if": {"properties": {"status": {"const": "approved"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "questions": {"items": {"required": ["approved_by"], "properties": {"approved_by": {"type": "string", "minLength": 1}}}}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "owner_id": {
+      "description": "ID của file template hoặc tên family. Không chứa '#', vì '#' dùng để ghép ID câu hỏi toàn hệ thống: <owner_id>#<qid>.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "local_question_id": {"type": "string", "pattern": "^q[0-9]{1,2}$"},
+    "question_id": {
+      "description": "ID câu hỏi toàn hệ thống, dùng trong ledger, Verdict.answers và feedback.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}#q[0-9]{1,2}$"
+    },
+    "tool": {
+      "description": "5 tool chỉ đọc + blast_radius (MVP 6.5). Tên query template (query_template) phải có thật trong tools/ của Dương; kiểm bằng test, không bằng schema.",
+      "enum": ["ti_lookup", "asset_lookup", "alert_history", "related_alerts", "log_search", "blast_radius"]
+    },
+    "query_template": {
+      "description": "Tên query template đã duyệt của tool, tương ứng ToolResult.template_id (plan 3.3).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "placeholder": {
+      "description": "Tham chiếu tới trường của NormalizedAlert (plan 3.1) hoặc Cluster (plan 3.2) (D6). Không cho 4 trường trong NormalizedAlert.untrusted_fields (full_log, url, user_agent, command_line): do kẻ tấn công kiểm soát, không làm tham số query (R7). Giá trị rỗng lúc chạy thì không gọi tool, câu hỏi thành UNRESOLVED.",
+      "type": "string",
+      "pattern": "^\\$(alert\\.(doc_id|scenario|@timestamp|rule\\.id|rule\\.level|rule\\.groups|suricata_signature|host|location|src_ip|dst_ip|user|src_user|dst_user|process)|cluster\\.(cluster_id|first_ts|last_ts|alert_count|representative_doc_id|key\\.rule_id|key\\.host|key\\.src_ip))$"
+    },
+    "params": {
+      "description": "Tham số điền vào query template: placeholder hoặc hằng số (ví dụ cửa sổ '60m'). Chuỗi hằng không được bắt đầu bằng '$' để chặn placeholder gõ sai.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,31}$"},
+      "additionalProperties": {
+        "anyOf": [
+          {"$ref": "#/$defs/placeholder"},
+          {"type": "string", "pattern": "^[^$]"},
+          {"type": "number"},
+          {"type": "boolean"}
+        ]
+      }
+    },
+    "question_common": {
+      "type": "object",
+      "required": ["id", "text", "required", "tool", "query_template", "params", "provenance"],
+      "properties": {
+        "id": {"$ref": "#/$defs/local_question_id"},
+        "text": {"type": "string", "minLength": 5, "maxLength": 300},
+        "required": {"type": "boolean"},
+        "tool": {"$ref": "#/$defs/tool"},
+        "query_template": {"$ref": "#/$defs/query_template"},
+        "params": {"$ref": "#/$defs/params"},
+        "provenance": {
+          "description": "llm_draft: LLM soạn, giữ nguyên. llm_edited: LLM soạn, Khoa sửa. human: người viết (A2.1).",
+          "enum": ["llm_draft", "llm_edited", "human"]
+        },
+        "approved_by": {"type": ["string", "null"]}
+      }
+    },
+    "open_question": {
+      "description": "Câu hỏi cho rule ngoài family: có hypothesis + interpretation, cấm slot (D5).",
+      "allOf": [{"$ref": "#/$defs/question_common"}],
+      "required": ["hypothesis", "interpretation"],
+      "properties": {
+        "id": true, "text": true, "required": true, "tool": true, "query_template": true,
+        "params": true, "provenance": true, "approved_by": true,
+        "hypothesis": {
+          "description": "malicious: FOUND tăng khả năng TP. benign: FOUND tăng khả năng lành tính. context: chỉ cho biết mức độ / ưu tiên (ví dụ host quan trọng), không phải bằng chứng cho TP hay lành tính (R22). NONE của câu malicious không phải bằng chứng lành tính.",
+          "enum": ["malicious", "benign", "context"]
+        },
+        "interpretation": {
+          "description": "Ý nghĩa của từng trạng thái ToolResult. ERROR / TIMEOUT luôn là UNKNOWN nên không khai báo.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["FOUND", "NONE"],
+          "properties": {
+            "FOUND": {"type": "string", "minLength": 1},
+            "NONE": {"type": "string", "minLength": 1}
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "family_question": {
+      "description": "Câu hỏi trong family: gắn đúng một slot, cấm hypothesis / interpretation (D5). value_map chỉ khai báo khi giá trị slot suy ra thẳng từ trạng thái tool (slot dạng FOUND / NONE); slot phân loại (ví dụ source_class) để Fact Extractor điền từ record.",
+      "allOf": [{"$ref": "#/$defs/question_common"}],
+      "required": ["slot"],
+      "properties": {
+        "id": true, "text": true, "required": true, "tool": true, "query_template": true,
+        "params": true, "provenance": true, "approved_by": true,
+        "slot": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+        "stage": {
+          "description": "Lượt điều tra (R36). 1 (mặc định): hỏi ngay từ đầu. 2: câu bước 2, chỉ hỏi khi lượt 1 chưa kết luận được (verdict NEEDS_EVIDENCE) VÀ `ask_when` khớp giá trị slot của lượt 1. Tối đa một lượt thêm, nên vòng điều tra có chặn trên rõ ràng.",
+          "enum": [1, 2]
+        },
+        "ask_when": {
+          "description": "Chỉ có ở stage 2 (bắt buộc ở đó). {slot của câu stage 1: các giá trị khớp}; mọi khoá phải cùng khớp (AND). Giá trị gồm values của slot và UNRESOLVED (UNRESOLVED chỉ được dùng ở đây, không dùng trong entailment `when`).",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+          "additionalProperties": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}
+          }
+        },
+        "approved_for_rules": {
+          "description": "Các rule mà `approved_by` đã duyệt câu này (R25). Có khai báo thì phạm vi hỏi (applies_to_rule_ids, hoặc mọi rule của family khi null) phải nằm trong danh sách này, không thì policy không chạy được. Mở rộng family hoặc applies_to_rule_ids phải duyệt lại từng rule mới, không kế thừa ngầm. Không khai báo thì không kiểm (policy cũ).",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[0-9]{1,6}$"},
+          "uniqueItems": true
+        },
+        "applies_to_rule_ids": {
+          "description": "Câu chỉ hỏi cho các rule này; null = mọi rule của family.",
+          "type": ["array", "null"],
+          "items": {"type": "string", "pattern": "^[0-9]{1,6}$"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "value_map": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "FOUND": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+            "NONE": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}
+          }
+        }
+      },
+      "additionalProperties": false,
+      "if": {"required": ["stage"], "properties": {"stage": {"const": 2}}},
+      "then": {"required": ["ask_when"], "properties": {"required": {"const": false}}},
+      "else": {"not": {"required": ["ask_when"]}}
+    },
+    "applies_to": {
+      "description": "Thứ tự khớp (D12 mở rộng theo MVP 6.4): suricata_signatures → rule_ids → rule_groups → mitre_tactics → generic. Hai template khớp cùng mức là lỗi lúc nạp (kiểm bằng code).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generic"],
+      "properties": {
+        "suricata_signatures": {
+          "description": "Regex trên data.alert.signature, chỉ áp cho rule 86601.",
+          "type": "array", "items": {"type": "string", "format": "regex", "minLength": 1}, "uniqueItems": true
+        },
+        "rule_ids": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]{1,6}$"}, "uniqueItems": true},
+        "rule_groups": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "mitre_tactics": {"type": "array", "items": {"type": "string", "pattern": "^TA[0-9]{4}$"}, "uniqueItems": true},
+        "generic": {"type": "boolean"}
+      },
+      "if": {"properties": {"generic": {"const": true}}},
+      "then": {
+        "$comment": "Template chung không được khai báo bộ chọn nào khác.",
+        "properties": {
+          "suricata_signatures": {"maxItems": 0}, "rule_ids": {"maxItems": 0},
+          "rule_groups": {"maxItems": 0}, "mitre_tactics": {"maxItems": 0}
+        }
+      },
+      "else": {
+        "anyOf": [
+          {"required": ["suricata_signatures"], "properties": {"suricata_signatures": {"minItems": 1}}},
+          {"required": ["rule_ids"], "properties": {"rule_ids": {"minItems": 1}}},
+          {"required": ["rule_groups"], "properties": {"rule_groups": {"minItems": 1}}},
+          {"required": ["mitre_tactics"], "properties": {"mitre_tactics": {"minItems": 1}}}
+        ]
+      }
+    }
+  }
+}

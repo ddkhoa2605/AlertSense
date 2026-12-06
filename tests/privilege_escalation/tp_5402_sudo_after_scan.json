@@ -1,0 +1,18 @@
+{
+  "name": "tp_5402_sudo_after_scan",
+  "description": "sudo lên root sau khi host bị quét; slot session_via không áp cho 5402",
+  "rule_id": "5402",
+  "fact_slots": {
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "FOUND",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "OTHER",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "CRITICAL",
+    "matched_row": 1,
+    "close_suggestion": false
+  }
+}

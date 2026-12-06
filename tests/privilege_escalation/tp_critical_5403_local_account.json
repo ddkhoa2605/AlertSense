@@ -1,0 +1,22 @@
+{
+  "name": "tp_critical_5403_local_account",
+  "description": "Lần đầu sudo sau khi host bị quét: CRITICAL",
+  "rule_id": "5403",
+  "fact_slots": {
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "FOUND",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "LIST",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "CRITICAL",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-shaw-2376"
+  ]
+}

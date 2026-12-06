@@ -1,0 +1,23 @@
+{
+  "name": "tp_high_31104_dirb_narrow_broad_source",
+  "description": "dirb không UA, ít URL: dòng 4 (rule tự nó là tín hiệu tấn công web) [Nhóm nguồn chạm >= 3 host (BROAD, russellmitchell); cùng verdict vì dòng này không xét source_host_breadth]",
+  "rule_id": "31104",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "FOUND",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "BROAD",
+    "probe_paths": "PROBING",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1354"
+  ]
+}

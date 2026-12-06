@@ -1,0 +1,151 @@
+{
+  "schema_version": "1",
+  "template_id": "generic",
+  "description": "BẢN ĐÍCH (cần tool mới, xem docs/template_tool_requests.md). Thêm so với bản chạy: tần suất rule trên host, lịch sử triage (benign và tp), mức quan trọng của host, TI. Không bao giờ áp cho 86601 (`select_template` chặn vì host của Suricata là cảm biến). q4 là câu giảm FP hiệu quả nhất.",
+  "version": 3,
+  "status": "draft",
+  "applies_to": {
+    "generic": true
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Cùng IP nguồn có alert quét hoặc tấn công web của rule khác trên cùng host trong 60 phút quanh cụm không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "same_source_scan_alerts",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "host": "$cluster.key.host",
+        "from": "$cluster.first_ts",
+        "to": "$cluster.last_ts",
+        "margin": "60m",
+        "rule_id": "$cluster.key.rule_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: cùng nguồn còn hoạt động quét hoặc tấn công khác trên host này",
+        "NONE": "Không phải bằng chứng lành tính: không thấy hoạt động khác chưa có nghĩa nguồn vô hại"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q2",
+      "text": "Host này có bị quét hoặc tấn công web (từ bất kỳ nguồn nào) trong 60 phút trước cụm không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "scan_alerts_before_on_host",
+      "params": {
+        "host": "$cluster.key.host",
+        "before": "$cluster.first_ts",
+        "window": "60m"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: host đang bị nhắm tới ngay trước cụm",
+        "NONE": "Không phải bằng chứng lành tính: host không có dấu hiệu bị quét trong cửa sổ này"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q3",
+      "text": "Rule này đã bắn bao nhiêu lần trên host này trong 30 ngày trước, và theo từng ngày ra sao?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "host_rule_history",
+      "params": {
+        "host": "$cluster.key.host",
+        "rule_id": "$cluster.key.rule_id",
+        "before": "$cluster.first_ts",
+        "window": "720h"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Có lịch sử: bắn đều mỗi ngày là dấu hiệu noise nhưng tần suất một mình không phải bằng chứng lành tính; bắn lần đầu hoặc tăng đột biến đáng chú ý",
+        "NONE": "Chưa từng bắn trong 30 ngày: cụm này là hành vi mới trên host"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q4",
+      "text": "Cụm cùng rule, host và IP nguồn trước đây (30 ngày) đã được analyst kết luận lành tính (FP / BTP) chưa?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "cluster_triage_history",
+      "params": {
+        "rule_id": "$cluster.key.rule_id",
+        "host": "$cluster.key.host",
+        "src_ip": "$cluster.key.src_ip",
+        "before": "$cluster.first_ts",
+        "window": "720h",
+        "label": "benign"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Đã từng kết luận lành tính: hành vi lặp lại đã được người xác nhận (bằng chứng lành tính, chỉ khi không có câu hướng tấn công nào FOUND)",
+        "NONE": "Chưa có quyết định lành tính trước đó: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q5",
+      "text": "Cụm cùng rule, host và IP nguồn trước đây (30 ngày) đã bị analyst kết luận là tấn công thật (TP) chưa?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "cluster_triage_history",
+      "params": {
+        "rule_id": "$cluster.key.rule_id",
+        "host": "$cluster.key.host",
+        "src_ip": "$cluster.key.src_ip",
+        "before": "$cluster.first_ts",
+        "window": "720h",
+        "label": "tp"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: cùng khoá từng là tấn công thật",
+        "NONE": "Chưa có quyết định TP trước đó: không phải bằng chứng lành tính"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q6",
+      "text": "Host có quan trọng không (server production, DC, máy ra internet)?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "host_profile",
+      "params": {
+        "host": "$cluster.key.host"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Dùng để chọn priority của TP; không phải bằng chứng cho nhãn nào",
+        "NONE": "Không có trong CMDB: không biết mức quan trọng"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q7",
+      "text": "IP nguồn có trong threat intel không?",
+      "required": false,
+      "tool": "ti_lookup",
+      "query_template": "ioc_by_ip",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP",
+        "NONE": "Không kết luận được: TI không đầy đủ"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    }
+  ]
+}

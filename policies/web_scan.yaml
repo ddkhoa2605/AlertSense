@@ -1,0 +1,301 @@
+# RỦI RO MVP CHẤP NHẬN (Khoa, 05/12): dòng đóng 31101 dựa vào bốn bằng chứng âm (q2, q5, q8, q9) nhưng KHÔNG đòi observation_coverage (coverage gate B chỉ áp cho
+# tls_noise, infra_noise, suricata_mixed). q9 NARROW và web_followup NONE không phải bằng chứng đã quan sát đủ; nguồn im lặng hoặc mất log có thể làm cụm tấn công trông
+# như không có hoạt động khác. Chi tiết, giảm nhẹ và điều kiện mở lại: docs/coverage_survey.md (Review 4).
+# Policy web_scan v6 (W5, 04/12): dòng đóng 31101 đòi thêm source_peer_breadth NARROW (q9, related_alerts/peer_breadth_by_source), vì q5
+# bỏ alert Suricata nên nguồn chạm nhiều máy qua Suricata vẫn NARROW và cụm được gợi ý đóng (tests/test_triage/test_r25_regressions.py).
+# Chỉ SIẾT đường đóng; các dòng TP vẫn dùng q5. Ngân sách 31101: 8 / 8 câu.
+# R25 ô mới q9 x 31101: Khoa duyệt nội dung 04/12; CHƯA XONG: Dương (04/12) CHƯA duyệt template cho kết luận đóng (cùng template với T2 / I2, docs/r25_review.md mục 2.3).
+# `provenance: llm_draft` ghi nguồn câu chữ (docs/r25_review.md mục 2).
+#
+# Policy web_scan v5 (A2b, 04/12): dòng đóng 31101 đòi web_followup NONE và probe_paths NO_PROBE ngay trong `when` (trước chỉ dựa vào
+# thứ tự dòng).
+#
+# Policy web_scan v4 (task 4.4c, 30/11): nâng question template theo report/review_triage_va_plan_moi_2026-11-30.md mục 3.3 (review triage §4).
+# Ba câu mới; q1, q2, q4, q5 GIỮ NGUYÊN (mọi dòng TP cũ không đổi).
+#  - q6 probe_paths: phần "URL có kiểu dò tìm" tách khỏi phép đếm của q4 (review §4.2 q4: số URL khác bằng chứng dò tìm). Dùng lại template
+#    distinct_urls_in_cluster. Chỉ có dòng NEEDS_EVIDENCE có ghi chú: một 4xx ở /HNAP1 là dấu hiệu, không phải bằng chứng tấn công.
+#  - q7 request_explained (chỉ 31101, template riêng all_urls_in_cluster đòi đủ mọi url): mọi URL giải thích được bằng hành vi ứng dụng của
+#    môi trường (ảnh thu nhỏ Nextcloud; loại URL có `..`, `%`, hay đường dò tìm). Là điều kiện
+#    BẮT BUỘC mới của dòng đóng 31101: SIẾT, không nới (ca W03 của review: 4xx của người dùng thường, raw log bác bỏ giả thuyết quét).
+#  - q8 web_followup: sau cụm, cùng nguồn có đăng nhập sshd thành công hoặc tấn công web thành công (31106). FOUND là dòng NEEDS_EVIDENCE
+#    có ghi chú đặt TRƯỚC dòng đóng (chặn đóng khi có bằng chứng dương); không là điều kiện bắt buộc vì host yên lặng ra UNRESOLVED (xem
+#    ghi chú ở entailment). Đánh giá hồi cứu (nhìn sau first_ts), không dùng chọn priority (C6).
+#  - Không thêm dòng TP nào (bài học 4.4a / 4.4b: dấu hiệu đơn lẻ có luồng hợp lệ).
+#  - Dev: dòng đóng 31101 còn 31 / 32 cụm benign (cl-shaw-2479 bị chặn: IP của user SSH vào ngay sau, mà trên dev IP đó cũng là IP kẻ tấn
+#    công quét; chặn là đúng hướng an toàn). Mọi cụm tấn công vẫn TP như v3.
+#  - Ngân sách: 31101 hỏi q1, q2, q4, q5, q6, q7, q8 (7 câu; trần 8).
+# R25, Khoa duyệt 04/12 (docs/r25_review.md): q6 x 31101 / 31151 / 31104 / 31516 và q8 x 7 rule Apache duyệt; giữ điều kiện `web_followup: NONE`
+# (UNRESOLVED không phải NONE). q7 x 31101 duyệt cho MVP, PHẠM VI môi trường Nextcloud đã xác nhận: môi trường khác thì dòng đóng
+# không khớp; hướng tổng quát hóa là known_application_behavior (khai báo hành vi theo môi trường thay vì ghim trong code).
+#
+# Policy web_scan v3 (task 2.2c, 26/11): thêm câu q5 (source_host_breadth) từ template related_alerts/hosts_touched_by_source (task 2.2b, #142).
+# R25, Khoa duyệt 04/12: q5 x 8 rule (31101, 31151, 31104, 31122, 31516, 30305, 30306, 86601), sau khi lỗi đóng nhầm do phép đếm bỏ
+# Suricata được chặn ở v6. `approved_by: khoa` ghi người chịu trách nhiệm, `provenance: llm_draft` ghi nguồn câu chữ.
+# Căn cứ và số đo (chỉ dev): report/de_xuat_template_va_entailment.md mục 1 và 4.1; báo cáo của task: docs/policy_v3_phase2.md.
+# Thay đổi so với v2: (a) 3 dòng TP mới khi nguồn chạm >= 3 host (BROAD), đặt TRƯỚC dòng BTP; (b) dòng BTP của 31101 thêm điều kiện
+# source_host_breadth: NARROW (nguồn chạm nhiều host thì không đóng, dù q1 / q2 / q4 trông sạch); (c) slot BROAD CHỈ NÂNG TP, KHÔNG BAO GIỜ ĐÓNG:
+# cụm tấn công shaw-2339 chỉ chạm 2 host, đúng ngưỡng của benign (tối đa 2). Không thêm dòng "BROAD một mình" cho 31104 / 30305 / 30306 và
+# các rule còn lại: dev chỉ có 1-3 cụm tấn công mỗi loại, chưa đủ căn cứ.
+#
+# [Lịch sử v2, giữ làm căn cứ cho các ô đã duyệt] Policy web_scan v2, pha 1 (A2.2 / bước 2.3, 23/11). Thay v1 (chỉ 31101). Báo cáo: docs/policy_v2_phase1.md.
+# DUYỆT ỦY QUYỀN 23/11: Khoa giao Claude cân nhắc và duyệt thay ("tự cân nhắc và xem xét làm luôn"). `approved_by: khoa` ghi người chịu
+# trách nhiệm, không phải người bấm duyệt. Căn cứ từng ô và điều kiện còn lại: docs/policy_v2_phase1.md mục 8. Muốn thu hồi một ô thì bớt rule
+# khỏi approved_for_rules: loader sẽ từ chối policy và nêu đúng ô đó.
+#
+# Khác v1: 7 rule (31101, 31151, 31104, 31122, 31516, 30305, 30306) + chữ ký Nmap của rule 86601. Chỉ dùng 6 query template hiện có,
+# nên chưa có câu TI (source_reputation) và scan_volume (cần tool của Dương, pha 2). Nguồn số liệu: chỉ dev (russellmitchell, shaw),
+# đo bằng pipeline thật trên 89 cụm (docs/policy_v2_phase1.md mục 2).
+#
+# Nguyên tắc chọn dòng:
+#  - Chỉ rule 31101 được gợi ý đóng (BTP): dev chỉ có cụm benign ở 31101 (32 cụm). Các rule khác 0 cụm benign nên không có căn cứ
+#    đóng; thiếu dấu hiệu thì NEEDS_EVIDENCE (chuyển cho người, không phải bỏ sót).
+#  - Dòng 4: 31104, 30305, 30306 có FOUND thì TP HIGH. Ba rule này tự nó là tín hiệu tấn công web và không có UA / URL để phân biệt
+#    dirb với nmap (docs/families.md mục 3 "lỗ hổng đã thấy"): mặc định HIGH theo phương án A1.8; 2 cụm nmap ở 30305 sẽ bị nâng
+#    quá mức (an toàn hơn hạ xuống LOW). Pha 2 dùng scan_volume để tách.
+#  - Nmap không có hoạt động khác từ cùng nguồn vẫn NEEDS_EVIDENCE như v1, TRỪ khi nguồn chạm >= 3 host (v3, dòng 7: TP LOW): máy quét
+#    được phép cũng dùng Nmap, mà allowlist chưa có, nên Nmap luôn chỉ LOW.
+#  - Cụm 86601 chỉ thuộc family khi có chữ ký Nmap VÀ mọi chữ ký còn lại là chữ ký giao thức do Nmap gây ra (danh sách đi kèm, đúng 7 chữ ký có
+#    căn cứ trong tài liệu). Cụm Nmap lẫn ET EXPLOIT / MALWARE / DNS / policy KHÔNG vào family (R24): policy này không giải thích được các
+#    chữ ký đó nên không được cho ra TP LOW.
+#  - Duyệt theo CẶP câu x rule (R25): `approved_for_rules` ghi các rule đã được duyệt. Loader từ chối policy nếu một câu hỏi cho rule chưa
+#    duyệt (kể cả khi sau này ai đó mở rộng applies_to_rule_ids hay thêm rule vào family) và liệt kê ô còn thiếu. Bảng ô: docs/policy_v2_phase1.md mục 4.
+schema_version: "1"
+family: web_scan
+version: 6
+description: Một nguồn quét ứng dụng web (nmap, wpscan, dirb) vào một host; 7 rule Apache và chữ ký Nmap của Suricata (86601).
+selectors:
+  rule_ids: ["31101", "31151", "31104", "31122", "31516", "30305", "30306"]
+  suricata_signatures: ["(?i)nmap"]
+  # Chữ ký ĐI KÈM (R24): CHUỖI CHÍNH XÁC neo ^...$, không metacharacter, để phạm vi không tự nở ra. Chữ ký lạ gặp ở validation / production
+  # thì cụm KHÔNG thuộc family và rơi xuống template / NEEDS_EVIDENCE: đây là hành vi MONG MUỐN (an toàn), đừng "sửa" bằng cách nới danh sách.
+  # Căn cứ từng mục (tài liệu dev; chỉ dev):
+  #  - 4 chữ ký DO NMAP GÂY RA (docs/families.md mục 5, docs/families.yaml out_of_family, ca 4): TLS invalid SSLv2 header, TLS invalid record
+  #    type, SMTP no server welcome message, HTTP invalid response chunk len.
+  #  - 2 chữ ký NHIỄU TLS đồng xuất hiện trong cụm Nmap (docs/families.md mục 6: điều kiện "có chứa TLS invalid" đã nhầm 5 cụm Nmap, ca 4):
+  #    TLS invalid record/traffic, TLS invalid handshake message. Không mang tín hiệu tấn công riêng.
+  #  - 1 chữ ký SMTP đồng xuất hiện với Nmap UA cùng host và cùng nguồn (docs/label_definitions.md ca 10): SMTP invalid reply.
+  #  ĐÃ CẮT (23/11, không có căn cứ nào trong tài liệu, và anomaly tầng HTTP có thể là dấu vết tấn công web thật): HTTP unable to match
+  #  response to request, HTTP gzip decompression failed. Cụm Nmap lẫn hai chữ ký đó rơi xuống template / NEEDS_EVIDENCE.
+  suricata_companion_signatures:
+    - "^SURICATA TLS invalid SSLv2 header$"
+    - "^SURICATA TLS invalid record type$"
+    - "^SURICATA SMTP no server welcome message$"
+    - "^SURICATA HTTP invalid response chunk len$"
+    - "^SURICATA SMTP invalid reply$"
+    - "^SURICATA TLS invalid record/traffic$"
+    - "^SURICATA TLS invalid handshake message$"
+questions:
+  - id: q1
+    text: "Cụm có dấu vết công cụ quét đã biết (User-Agent Nmap Scripting Engine hoặc WPScan, URL /nmaplowercheck) không?"
+    required: true
+    slot: scanner_signature
+    tool: log_search
+    query_template: scanner_signature_in_cluster
+    params: {cluster_id: "$cluster.cluster_id"}
+    # KHÔNG áp cho 86601 (review 23/11): cụm 86601 đã có chữ ký Nmap mới vào được family, và 6 / 6 cụm dev có alert chữ ký Nmap trùng 100% với
+    # alert có User-Agent Nmap, nên q1 luôn FOUND và đếm cùng một tín hiệu hai lần. 86601 dùng dòng riêng ở entailment (dòng 3).
+    applies_to_rule_ids: ["31101", "31151", "31104", "31122", "31516"]
+    approved_for_rules: ["31101", "31151", "31104", "31122", "31516"]
+    provenance: human
+    approved_by: khoa
+  # GIỚI HẠN q2 x 86601 (cần xác nhận topology trước khi go-live): `host` của alert Suricata là CẢM BIẾN. Câu chỉ tìm thấy alert Apache khi cảm biến
+  # chạy cùng máy với web server (đúng ở 4 / 6 cụm Nmap dev). Cảm biến tách riêng thì q2 luôn NONE và mọi cụm Nmap thành NEEDS_EVIDENCE (v3: trừ cụm có nguồn chạm >= 3 host qua q5, dòng 8 cho TP LOW):
+  # an toàn nhưng làm tăng tải hàng đợi. Q2 hỏi mọi rule của family nên áp cho cả 86601.
+  - id: q2
+    text: "Cùng IP nguồn có alert quét hoặc tấn công web của rule khác trên cùng host trong 60 phút quanh cụm không?"
+    required: true
+    slot: scan_activity_same_source
+    tool: related_alerts
+    query_template: same_source_scan_alerts
+    params:
+      src_ip: "$cluster.key.src_ip"
+      host: "$cluster.key.host"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "60m"
+      rule_id: "$cluster.key.rule_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["31101", "31151", "31104", "31122", "31516", "30305", "30306", "86601"]
+    provenance: human
+    approved_by: khoa
+  - id: q4
+    text: "Nguồn có chạm từ 4 URL khác nhau trở lên trong cụm (quét danh mục, không phải vài request lỗi)?"
+    required: false
+    slot: scan_breadth
+    tool: log_search
+    query_template: distinct_urls_in_cluster
+    params: {cluster_id: "$cluster.cluster_id"}
+    applies_to_rule_ids: ["31101", "31151", "31104", "31516"]
+    approved_for_rules: ["31101", "31151", "31104", "31516"]
+    provenance: human
+    approved_by: khoa
+  # q5 (v3): chỉ để NÂNG TP và chặn đóng. required: false vì tool lỗi / hết ngân sách / không có src_ip thì slot UNRESOLVED: các dòng TP cũ vẫn chạy,
+  # chỉ dòng BTP của 31101 bị chặn (không đóng khi không biết nguồn chạm bao nhiêu host). Phép đếm BỎ alert Suricata (host của nó là
+  # CẢM BIẾN), nên nguồn chỉ có Suricata ra UNRESOLVED và đích Suricata không được đếm (xem W5, docs/r25_review.md). Ngưỡng 3 đo trên dev.
+  - id: q5
+    text: "Nguồn này có chạm từ 3 host khác nhau trở lên trong ±10 phút quanh cụm không (quét ngang nhiều máy)?"
+    required: false
+    slot: source_host_breadth
+    tool: related_alerts
+    query_template: hosts_touched_by_source
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "10m"
+    applies_to_rule_ids: ["31101", "31151", "31104", "31122", "31516", "30305", "30306", "86601"]
+    approved_for_rules: ["31101", "31151", "31104", "31122", "31516", "30305", "30306", "86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- v4 (4.4c, 30/11) ---
+  - id: q6
+    text: "URL trong cụm có đường dò tìm quen thuộc của công cụ quét / dò lỗ hổng (/HNAP1, /sdk, /.git, /cgi-bin/, /phpmyadmin, ../...) không?"
+    required: false
+    slot: probe_paths
+    tool: log_search
+    query_template: distinct_urls_in_cluster
+    params: {cluster_id: "$cluster.cluster_id"}
+    applies_to_rule_ids: ["31101", "31151", "31104", "31516"]
+    approved_for_rules: ["31101", "31151", "31104", "31516"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q7
+    text: "Mọi URL lỗi trong cụm có giải thích được bằng hành vi bình thường của ứng dụng (ảnh thu nhỏ Nextcloud) không?"
+    required: false
+    slot: request_explained
+    tool: log_search
+    # Template riêng, đòi ĐỦ mọi url (alert thiếu url hoặc quá 50 url thì UNRESOLVED): câu này kết luận về "mọi URL" (Codex vòng 1, MAJOR 4).
+    query_template: all_urls_in_cluster
+    params: {cluster_id: "$cluster.cluster_id"}
+    applies_to_rule_ids: ["31101"]
+    approved_for_rules: ["31101"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q8
+    text: "Trong 60 phút sau cụm, cùng nguồn có đăng nhập SSH thành công hoặc tấn công web thành công trên bất kỳ host nào không?"
+    required: false
+    slot: web_followup
+    tool: related_alerts
+    query_template: web_followup_from_source
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      window: "60m"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    applies_to_rule_ids: ["31101", "31151", "31104", "31122", "31516", "30305", "30306"]
+    approved_for_rules: ["31101", "31151", "31104", "31122", "31516", "30305", "30306"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- v6 (W5, 04/12): chỉ để CHẶN ĐÓNG 31101. q5 đếm host và bỏ alert Suricata; câu này cộng cả đích của alert Suricata. required: false vì
+  # tool lỗi (cửa sổ vượt dữ liệu khi mới thấy dưới 3 đối tác, alert 86601 thiếu dst_ip) thì slot UNRESOLVED và chỉ dòng đóng bị chặn.
+  - id: q9
+    text: "Nguồn này có chạm từ 3 máy trở lên (đích của alert Suricata cộng host của alert khác) trong ±10 phút quanh cụm không?"
+    required: false
+    slot: source_peer_breadth
+    tool: related_alerts
+    query_template: peer_breadth_by_source
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "10m"
+    applies_to_rule_ids: ["31101"]
+    approved_for_rules: ["31101"]
+    provenance: llm_draft
+    approved_by: khoa
+fact_slots:
+  scanner_signature:
+    description: Dấu vết công cụ quét đã biết trong cụm; WPSCAN thắng NMAP khi có cả hai.
+    values: [NMAP, WPSCAN, NONE]
+    absence_values: [NONE]
+    rule_ids: ["31101", "31151", "31104", "31122", "31516"]
+  scan_activity_same_source:
+    description: Cùng IP nguồn có alert quét / tấn công web của rule khác trên cùng host trong ±60 phút.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  scan_breadth:
+    description: Nguồn chạm từ 4 URL khác nhau trở lên trong cụm.
+    values: [WIDE, NARROW]
+    rule_ids: ["31101", "31151", "31104", "31516"]
+  source_host_breadth:
+    description: "Cùng IP nguồn có alert không phải Suricata trên từ 3 host khác nhau trở lên trong ±10 phút quanh cụm (alert 86601 bị bỏ: host là cảm biến)."
+    values: [BROAD, NARROW]
+    rule_ids: ["31101", "31151", "31104", "31122", "31516", "30305", "30306", "86601"]
+  source_peer_breadth:
+    description: "Cùng IP nguồn chạm từ 3 máy trở lên trong ±10 phút quanh cụm: đích khác nhau của alert 86601 cộng host khác nhau của alert khác (cận trên, không hợp nhất IP với tên máy). NARROW là điều kiện đóng của 31101."
+    values: [BROAD, NARROW]
+    rule_ids: ["31101"]
+  probe_paths:
+    description: URL trong cụm có đường dò tìm quen thuộc (facts._PROBE_PATHS); chỉ cho dòng NEEDS_EVIDENCE có ghi chú.
+    values: [PROBING, NO_PROBE]
+    rule_ids: ["31101", "31151", "31104", "31516"]
+  request_explained:
+    description: Mọi URL của cụm là request ảnh thu nhỏ Nextcloud (facts._APP_BEHAVIOR_URLS); APP_BEHAVIOR là điều kiện đóng của 31101.
+    values: [APP_BEHAVIOR, UNEXPLAINED]
+    rule_ids: ["31101"]
+  web_followup:
+    description: Trong [first_ts, last_ts + 60m), cùng nguồn có đăng nhập sshd thành công hoặc 31106 trên bất kỳ host nào; FOUND chặn đóng 31101.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+    rule_ids: ["31101", "31151", "31104", "31122", "31516", "30305", "30306"]
+decisive_slots: [scan_activity_same_source, scanner_signature, source_host_breadth]
+entailment:
+  - when: {scan_activity_same_source: FOUND, scanner_signature: WPSCAN}
+    verdict: TP
+    priority: HIGH
+    note: wpscan, quét web chủ động
+  - when: {scan_activity_same_source: FOUND, scanner_signature: NMAP}
+    verdict: TP
+    priority: LOW
+    note: nmap, chỉ trinh sát (service_scan)
+  # 86601: chữ ký Nmap của Suricata là điều kiện để cụm vào family (selectors), nên không hỏi lại dấu vết công cụ (tautology). Chỉ cần hoạt động
+  # quét khác từ cùng nguồn, như dòng 2. Không có hoạt động đó thì NEEDS_EVIDENCE (máy quét được phép cũng dùng Nmap, allowlist chưa có), trừ v3: nguồn chạm >= 3 host thì dòng 8 cho TP LOW.
+  - when: {rule_id: "86601", scan_activity_same_source: FOUND}
+    verdict: TP
+    priority: LOW
+    note: chữ ký Nmap của Suricata cộng hoạt động quét khác từ cùng nguồn; chỉ trinh sát (service_scan)
+  - when: {scan_activity_same_source: FOUND, scan_breadth: WIDE}
+    verdict: TP
+    priority: HIGH
+    note: dirb, không có User-Agent công cụ nhưng quét nhiều URL
+  - when: {rule_id: ["31104", "30305", "30306"], scan_activity_same_source: FOUND}
+    verdict: TP
+    priority: HIGH
+    note: rule tự nó là tín hiệu tấn công web, không có UA / URL để tách dirb khỏi nmap; mặc định HIGH (pha 2 dùng scan_volume)
+  # v3: một nguồn chạm nhiều host kèm dấu vết công cụ quét là bằng chứng độc lập với q2 (cùng nguồn trên cùng host). Hai dòng đầu cứu cụm Nmap /
+  # WPScan mà q2 NONE; dòng thứ ba là bản của 86601 (không hỏi lại dấu vết công cụ, tautology). TP LOW cho Nmap vì máy quét được phép cũng dùng Nmap.
+  - when: {scanner_signature: WPSCAN, source_host_breadth: BROAD}
+    verdict: TP
+    priority: HIGH
+    note: wpscan, nguồn quét nhiều host
+  - when: {scanner_signature: NMAP, source_host_breadth: BROAD}
+    verdict: TP
+    priority: LOW
+    note: nmap trên nhiều host, chỉ trinh sát (service_scan)
+  - when: {rule_id: "86601", source_host_breadth: BROAD}
+    verdict: TP
+    priority: LOW
+    note: chữ ký Nmap của Suricata, nguồn quét nhiều host; chỉ trinh sát (service_scan)
+  # scan_breadth: NARROW là điều kiện đóng bắt buộc (như v1): dirb dùng User-Agent giống trình duyệt và có thể đứng một mình.
+  # Chỉ 31101: dev có 32 / 32 cụm benign đều NARROW; các rule khác không có cụm benign nào để chứng minh được.
+  # v4 (4.4c): q8 FOUND chặn đóng, đặt TRƯỚC dòng đóng.
+  # v5 (A2b, 04/12): ĐẢO quyết định của v4. Dòng đóng nay đòi web_followup NONE: không hỏi được (cửa sổ không có log, vượt dữ liệu) không phải
+  # là "không có". Lúc quyết v4 điều này làm mất 19 / 32 cụm đóng dev; số đo lại ghi trong PR.
+  - when: {web_followup: FOUND}
+    verdict: NEEDS_EVIDENCE
+    note: sau khi dò web, cùng nguồn đăng nhập SSH được hoặc có tấn công web trả về thành công; xem nguồn đó là của user hay kẻ tấn công
+  # v4 (4.4c): thêm điều kiện bắt buộc q7 APP_BEHAVIOR: chỉ siết.
+  - when: {rule_id: "31101", scan_activity_same_source: NONE, scanner_signature: NONE, scan_breadth: NARROW, source_host_breadth: NARROW,
+           request_explained: APP_BEHAVIOR, web_followup: NONE, probe_paths: NO_PROBE, source_peer_breadth: NARROW}
+    requires_resolved: [source_peer_breadth]
+    verdict: BTP
+    close_suggestion: true
+    note: không có dấu vết công cụ quét, không có hoạt động quét nào khác từ cùng nguồn, chạm ít URL và ít host, mọi URL là ảnh thu nhỏ Nextcloud
+  # v4 (4.4c): dòng NEEDS_EVIDENCE có ghi chú, sau dòng đóng. PROBING không bao giờ cùng APP_BEHAVIOR vì q7 loại mọi URL khớp _PROBE_PATHS.
+  - when: {probe_paths: PROBING}
+    verdict: NEEDS_EVIDENCE
+    note: URL là đường dò tìm quen thuộc của công cụ quét nhưng chưa có dấu vết công cụ hay hoạt động quét khác
+  - otherwise: NEEDS_EVIDENCE
+tests: ["tests/web_scan/*.json"]

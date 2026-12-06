@@ -1,0 +1,23 @@
+{
+  "name": "ne_5706_unresolved",
+  "description": "Câu quét không kết luận được (cửa sổ không có alert nào khác của nguồn): NEEDS_EVIDENCE, không đoán TP. 2 cụm dev",
+  "rule_id": "5706",
+  "fact_slots": {
+    "scan_activity": "UNRESOLVED",
+    "ssh_exchange_after": "UNRESOLVED",
+    "source_host_breadth": "NARROW",
+    "auth_failures_from_source": "UNRESOLVED",
+    "auth_success_after_scan": "UNRESOLVED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1342",
+    "cl-shaw-2338"
+  ]
+}

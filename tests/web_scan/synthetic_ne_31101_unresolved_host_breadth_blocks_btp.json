@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_31101_unresolved_host_breadth_blocks_btp",
+  "description": "Trông như cụm benign nhưng không biết nguồn chạm bao nhiêu host (tool lỗi, hết ngân sách hoặc không có src_ip): UNRESOLVED chặn đóng",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "UNRESOLVED",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "APP_BEHAVIOR",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

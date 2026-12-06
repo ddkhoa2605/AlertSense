@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_scan_behavioral",
+  "description": "Một alert quét hành vi (Port 445) không đóng cụm, cũng không TP.",
+  "rule_id": "86601",
+  "fact_slots": {
+    "cluster_composition": "HAS_SCAN",
+    "cluster_unexplained_alerts": "NONE",
+    "related_ip_activity": "NONE",
+    "dns_in_cluster_explained": "ALL_APPROVED",
+    "apt_in_cluster_explained": "ALL_APPROVED",
+    "blockers_summary": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

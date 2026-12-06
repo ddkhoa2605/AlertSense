@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_ne_5402_account_change_is_read_only",
+  "description": "sudo useradd và thêm user mới sau đó (ACCOUNT_CHANGED): chỉ để analyst đọc, không có dòng nào, NEEDS_EVIDENCE",
+  "rule_id": "5402",
+  "fact_slots": {
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "NONE",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "ACCOUNT_CHANGE",
+    "host_changes_after": "ACCOUNT_CHANGED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "synthetic_tp_high_31151_wpscan_broad_without_activity",
+  "description": "WPScan (q1) trên nguồn chạm từ 3 host, q2 NONE: TP HIGH (v3). Dev không có cụm WPScan nào có q2 NONE nên ca này tổng hợp",
+  "rule_id": "31151",
+  "fact_slots": {
+    "scanner_signature": "WPSCAN",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "WIDE",
+    "source_host_breadth": "BROAD",
+    "probe_paths": "NO_PROBE",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 6,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

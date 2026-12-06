@@ -1,0 +1,47 @@
+{
+  "schema_version": "1",
+  "template_id": "wazuh-5503",
+  "description": "VÍ DỤ HỢP ĐỒNG, không phải template thật (A2.1). PAM: User login failed — rule ngoài family.",
+  "version": 1,
+  "status": "approved",
+  "priority": 50,
+  "applies_to": {"rule_ids": ["5503", "5551"], "generic": false},
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Có đăng nhập thành công từ cùng nguồn trong 60 phút trước khi cụm đóng không?",
+      "required": true,
+      "tool": "log_search",
+      "query_template": "auth_success_before",
+      "params": {"src_ip": "$alert.src_ip", "host": "$cluster.key.host", "before": "$cluster.last_ts", "window": "60m"},
+      "hypothesis": "malicious",
+      "interpretation": {"FOUND": "Tăng khả năng TP: dò mật khẩu đã thành công", "NONE": "Giảm khả năng TP"},
+      "provenance": "llm_edited",
+      "approved_by": "khoa"
+    },
+    {
+      "id": "q2",
+      "text": "IP nguồn có trong threat intel không?",
+      "required": true,
+      "tool": "ti_lookup",
+      "query_template": "ioc_ip",
+      "params": {"ioc": "$alert.src_ip"},
+      "hypothesis": "malicious",
+      "interpretation": {"FOUND": "Tăng khả năng TP", "NONE": "Không kết luận được; TI không đầy đủ"},
+      "provenance": "human",
+      "approved_by": "khoa"
+    },
+    {
+      "id": "q3",
+      "text": "Các user bị thử có phải tài khoản hợp lệ của host này không?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "user_account",
+      "params": {"user": "$alert.user", "host": "$cluster.key.host"},
+      "hypothesis": "context",
+      "interpretation": {"FOUND": "Tài khoản có thật: rủi ro nếu bị đoán trúng; không phải bằng chứng lành tính", "NONE": "Tăng khả năng dò tên tài khoản"},
+      "provenance": "llm_draft",
+      "approved_by": "khoa"
+    }
+  ]
+}

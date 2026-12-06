@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_cluster_has_alert_without_signature",
+  "description": "Cụm còn alert không có chữ ký Suricata (chưa biết là gì) dù hai câu kia sạch: KHÔNG đóng. Pre-triage bỏ chữ ký null khỏi cluster.suricata_signatures nên cụm vẫn khớp selector; q3 là chỗ bịt lỗ hổng đó (Codex review 27/11). Dev: 0 / 3.715 cụm, nên ca này tổng hợp",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "NONE",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "FOUND",
+    "cluster_signatures": "UNRESOLVED",
+    "pair_seen_before": "FIRST_SEEN",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

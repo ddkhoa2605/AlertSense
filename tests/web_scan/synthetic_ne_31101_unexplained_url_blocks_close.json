@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_31101_unexplained_url_blocks_close",
+  "description": "W03 ngược (review triage §14.2): mọi điều kiện cũ của dòng đóng đều đạt nhưng có URL không phải ảnh thu nhỏ Nextcloud (q7 UNEXPLAINED): không đóng",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "UNEXPLAINED",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

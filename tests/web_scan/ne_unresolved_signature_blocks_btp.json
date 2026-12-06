@@ -1,0 +1,21 @@
+{
+  "name": "ne_unresolved_signature_blocks_btp",
+  "description": "admissibility: không biết có dấu vết công cụ hay không thì không được đề xuất đóng",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "UNRESOLVED",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "APP_BEHAVIOR",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  }
+}

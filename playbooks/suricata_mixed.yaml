@@ -1,0 +1,154 @@
+# Playbook Investigation Summary (D13). KHÔNG phải policy: không đổi verdict.
+# reviewed_by: null => builder bỏ mọi claim INTERPRETATION. Dương review mapping rồi điền tên.
+playbook_id: suricata_mixed
+playbook_version: 1
+reviewed_by: null
+interpretations:
+- mapping_id: suricata_mixed.cluster_composition.OTHER
+  slot: cluster_composition
+  value: OTHER
+  status:
+  - FOUND
+  direction: supports_attack
+  text: Cụm có chữ ký thuộc lớp ngoài các nhóm nền đã duyệt.
+- mapping_id: suricata_mixed.cluster_composition.HAS_SCAN
+  slot: cluster_composition
+  value: HAS_SCAN
+  status:
+  - FOUND
+  direction: supports_attack
+  text: Cụm có chữ ký thuộc lớp quét.
+- mapping_id: suricata_mixed.dns_in_cluster_explained.ALL_APPROVED
+  slot: dns_in_cluster_explained
+  value: ALL_APPROVED
+  status:
+  - FOUND
+  direction: against_attack
+  text: Mọi alert DNS của cụm đều được giải thích theo R41.
+- mapping_id: suricata_mixed.apt_in_cluster_explained.ALL_APPROVED
+  slot: apt_in_cluster_explained
+  value: ALL_APPROVED
+  status:
+  - FOUND
+  direction: against_attack
+  text: Mọi alert APT của cụm tới mirror đã duyệt (R30).
+next_checks:
+- check_id: suricata_mixed.any.TIMEOUT
+  trigger:
+    slot: null
+    reason: TIMEOUT
+  text: Báo người vận hành chạy lại các truy vấn bị quá thời gian, rồi xem lại cụm.
+  data_needed: Kết quả truy vấn đầy đủ trong cửa sổ của cụm
+  available_in_dataset: true
+- check_id: suricata_mixed.any.ERROR
+  trigger:
+    slot: null
+    reason: ERROR
+  text: Xem lỗi truy vấn trong sổ bằng chứng và báo người vận hành sửa nguồn dữ liệu, rồi chạy lại.
+  data_needed: Kết quả truy vấn không lỗi
+  available_in_dataset: true
+- check_id: suricata_mixed.any.SKIPPED_BUDGET
+  trigger:
+    slot: null
+    reason: SKIPPED_BUDGET
+  text: Một số truy vấn bị bỏ vì hết ngân sách; báo người vận hành chạy lại với ngân sách lớn hơn.
+  data_needed: Kết quả của các truy vấn chưa chạy
+  available_in_dataset: true
+- check_id: suricata_mixed.any.TRUNCATED
+  trigger:
+    slot: null
+    reason: TRUNCATED
+  text: Kết quả bị cắt; thu hẹp cửa sổ hoặc phân trang để xem đủ bản ghi.
+  data_needed: Toàn bộ bản ghi trong cửa sổ
+  available_in_dataset: true
+- check_id: suricata_mixed.any.DATA_NOT_AVAILABLE
+  trigger:
+    slot: null
+    reason: DATA_NOT_AVAILABLE
+  text: Cửa sổ truy vấn không có dữ liệu của host; xác nhận nguồn log có phủ khoảng thời gian này.
+  data_needed: Log của host trong cửa sổ cụm
+  available_in_dataset: false
+- check_id: suricata_mixed.any.MISSING_EVIDENCE
+  trigger:
+    slot: null
+    reason: MISSING_EVIDENCE
+  text: Thiếu bằng chứng bắt buộc; báo người vận hành chạy lại điều tra để bổ sung, rồi xem lại cụm.
+  data_needed: Bằng chứng của các câu hỏi chưa trả lời
+  available_in_dataset: true
+- check_id: suricata_mixed.any.REQUIRED_UNANSWERED
+  trigger:
+    slot: null
+    reason: REQUIRED_UNANSWERED
+  text: Có câu hỏi bắt buộc chưa được trả lời; báo người vận hành chạy lại các câu hỏi đó.
+  data_needed: Kết quả của các câu hỏi bắt buộc
+  available_in_dataset: true
+- check_id: suricata_mixed.any.UNRESOLVED
+  trigger:
+    slot: null
+    reason: UNRESOLVED
+  text: Có ô dữ kiện chưa xác định; xem bằng chứng của câu hỏi tương ứng.
+  data_needed: Bằng chứng của câu hỏi chưa xác định
+  available_in_dataset: true
+- check_id: suricata_mixed.any.DNS_COVERAGE_GAP
+  trigger:
+    slot: null
+    reason: DNS_COVERAGE_GAP
+  text: Một số alert DNS bị lỗi hoặc cắt cụt; đọc alert gốc để lấy đủ truy vấn.
+  data_needed: Alert DNS gốc của cụm
+  available_in_dataset: true
+- check_id: suricata_mixed.any.NO_CLOSING_ROW
+  trigger:
+    slot: null
+    reason: NO_CLOSING_ROW
+  text: Chưa có dòng nào của policy khớp cụm; analyst đọc alert gốc và các bằng chứng đã thu.
+  data_needed: Alert gốc và sổ bằng chứng
+  available_in_dataset: true
+- check_id: suricata_mixed.any.BUDGET_EXHAUSTED
+  trigger:
+    slot: null
+    reason: BUDGET_EXHAUSTED
+  text: Điều tra dừng vì hết ngân sách; báo người vận hành chạy lại với ngân sách lớn hơn.
+  data_needed: Kết quả của các truy vấn chưa chạy
+  available_in_dataset: true
+- check_id: suricata_mixed.any.VERIFIER_FAIL
+  trigger:
+    slot: null
+    reason: VERIFIER_FAIL
+  text: Bộ kiểm tra không xác nhận kết quả điều tra; đối chiếu từng bằng chứng với alert gốc.
+  data_needed: Alert gốc của các bằng chứng được dẫn
+  available_in_dataset: true
+- check_id: suricata_mixed.any.OUT_OF_SCOPE
+  trigger:
+    slot: null
+    reason: OUT_OF_SCOPE
+  text: Cụm ngoài phạm vi các family hiện có; analyst đọc trực tiếp các alert gốc.
+  data_needed: Alert gốc của cụm
+  available_in_dataset: true
+- check_id: suricata_mixed.cluster_composition.BLOCKING_EVIDENCE
+  trigger:
+    slot: cluster_composition
+    reason: BLOCKING_EVIDENCE
+  text: Cụm trộn nhiều lớp chữ ký, trong đó có lớp ngoài nhóm nền; đọc các alert thuộc lớp đó.
+  data_needed: Alert gốc theo từng chữ ký của cụm
+  available_in_dataset: true
+- check_id: suricata_mixed.related_ip_activity.BLOCKING_EVIDENCE
+  trigger:
+    slot: related_ip_activity
+    reason: BLOCKING_EVIDENCE
+  text: IP liên quan có alert khác quanh cụm; xem các alert đó.
+  data_needed: Alert của IP nguồn / đích trên mọi host quanh cụm
+  available_in_dataset: true
+- check_id: suricata_mixed.dns_in_cluster_explained.BLOCKING_EVIDENCE
+  trigger:
+    slot: dns_in_cluster_explained
+    reason: BLOCKING_EVIDENCE
+  text: Cụm có alert DNS chưa được giải thích theo R41; đọc từng alert DNS đó.
+  data_needed: Alert DNS gốc của cụm
+  available_in_dataset: true
+- check_id: suricata_mixed.blockers_summary.BLOCKING_EVIDENCE
+  trigger:
+    slot: blockers_summary
+    reason: BLOCKING_EVIDENCE
+  text: Quanh cụm có loại alert chặn; xem loại và số lượng.
+  data_needed: Alert chặn quanh cụm
+  available_in_dataset: true

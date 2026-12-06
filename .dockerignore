@@ -1,0 +1,37 @@
+# Image API chỉ chứa code + policy + prompt + clusters/dev. Dữ liệu (data/), khoá (.env*), log AI, plans, nhãn,
+# web (deploy riêng trên Vercel) KHÔNG vào image. Dữ liệu dev gắn vào lúc chạy bằng volume (deploy/README).
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+deploy/
+.env
+.env.*
+!.env.example
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.ai-log/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.agents/
+plans/
+data/
+labels/
+labeling/
+runs/
+result/
+out/
+incidents/
+reports/
+web/
+presentation/
+docs/
+eval/
+tests/
+stats/

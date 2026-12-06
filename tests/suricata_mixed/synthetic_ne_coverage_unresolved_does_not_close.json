@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_coverage_unresolved_does_not_close",
+  "description": "Coverage gate B (05/12): mọi điều kiện đóng khác đều đạt nhưng cảm biến của cụm chưa có phê duyệt bao phủ (observation_coverage UNRESOLVED): không gợi ý đóng, NEEDS_EVIDENCE.",
+  "rule_id": "86601",
+  "fact_slots": {
+    "cluster_composition": "BACKGROUND_CANDIDATE",
+    "cluster_unexplained_alerts": "NONE",
+    "related_ip_activity": "NONE",
+    "dns_in_cluster_explained": "ALL_APPROVED",
+    "apt_in_cluster_explained": "ALL_APPROVED",
+    "blockers_summary": "UNRESOLVED",
+    "observation_coverage": "UNRESOLVED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "ne_5502_unresolved_host",
+  "description": "Cửa sổ 60 phút trước không có log: không kết luận 'host không bị quét' (D2), không đóng",
+  "rule_id": "5502",
+  "fact_slots": {
+    "session_via": "SSH",
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "UNRESOLVED",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1144"
+  ]
+}

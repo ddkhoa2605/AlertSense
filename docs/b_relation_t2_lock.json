@@ -1,0 +1,14 @@
+{
+ "allowlist": "config/allowlist.yaml",
+ "allowlist_sha256": "58d8996e02e8ee47a84abc3cf8f391ea8816de4b30dbc3ee47ddf58b3eed3206",
+ "candidates": {
+  "mirrors": [
+   "canonical_ubuntu",
+   "oisf_suricata_ppa"
+  ],
+  "dns_domains": [
+   "yahoo_oath"
+  ],
+  "resolvers": []
+ }
+}

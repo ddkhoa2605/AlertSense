@@ -1,0 +1,30 @@
+{
+  "schema_version": "1",
+  "doc_id": "1642012345.123456",
+  "scenario": "russellmitchell",
+  "split": "dev",
+  "@timestamp": "2022-01-24T03:40:12.000+00:00",
+  "rule": {
+    "id": "31101",
+    "level": 5,
+    "groups": ["web", "accesslog", "attack"],
+    "mitre": [],
+    "description": "Web server 400 error code."
+  },
+  "suricata_signature": null,
+  "host": "intranet_server",
+  "location": "/var/log/apache2/intranet-access.log",
+  "src_ip": "192.168.230.122",
+  "dst_ip": null,
+  "user": null,
+  "src_user": null,
+  "dst_user": null,
+  "url": "/wp-content/plugins/example/readme.txt",
+  "user_agent": "WPScan v3.8.20 (https://wpscan.com/wordpress-security-scanner)",
+  "process": null,
+  "command_line": null,
+  "full_log": "192.168.230.122 - - [24/Jan/2022:03:40:12 +0000] \"GET /wp-content/plugins/example/readme.txt HTTP/1.1\" 404 ...",
+  "untrusted_fields": ["full_log", "url", "user_agent", "command_line"],
+  "injection_suspect": false,
+  "pseudonymized": false
+}

@@ -1,0 +1,169 @@
+{
+  "schema_version": "1",
+  "template_id": "dns-suricata",
+  "description": "BẢN ĐÍCH (cần tool mới và trường DNS / SNI trong NormalizedAlert, xem docs/template_tool_requests.md). Cùng 5 chữ ký như bản chạy. src_ip là client nội bộ, host là cảm biến. q1 (TI) và q4 (có alert Suricata khác sau truy vấn, là thứ gần nhất với 'outcome' mà dữ liệu chỉ có alert cho phép) bắt buộc. q2, q5, q6 là câu benign: TLD .cloud / .to / .biz có rất nhiều dịch vụ hợp lệ. Cụm DNS trên dev đều lẫn chữ ký khác (32 / 32), nên tool domain chỉ được đọc alert mang chữ ký DNS / SNI của cụm. q8 loại alert thuộc chính cụm theo cluster_id (không theo rule_id: rule 86601 là rule của cả chữ ký Nmap). src_ip trên dev đều là máy nội bộ (DNS: nội bộ → resolver nội bộ), nhưng đây là quan sát trên dev, không phải bảo đảm. Ưu tiên 3 (R23): thua protocol-anomaly (2), thắng policy-info (4) và nhiễu TLS.",
+  "version": 3,
+  "status": "draft",
+  "priority": 3,
+  "applies_to": {
+    "suricata_signatures": [
+      "^ET INFO Observed DNS Query to \\.(cloud|biz) TLD$",
+      "^ET DNS Query for \\.to TLD$",
+      "^ET INFO DNS Query for Suspicious \\.ga Domain$",
+      "^ET INFO Suspicious Domain \\(\\*\\.ga\\) in TLS SNI$"
+    ],
+    "generic": false
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Domain trong cụm có trong threat intel hoặc blocklist không?",
+      "required": true,
+      "tool": "ti_lookup",
+      "query_template": "domains_in_cluster",
+      "params": {
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: domain đã biết là độc hại",
+        "NONE": "Không kết luận được: TI không đầy đủ, nhất là với domain mới đăng ký"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q2",
+      "text": "Domain trong cụm có thuộc allowlist nội bộ hoặc danh sách tên miền phổ biến (ở mức tên miền đăng ký) không?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "domain_allowlist_in_cluster",
+      "params": {
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Dịch vụ hợp lệ đã biết (SaaS, CDN): bằng chứng lành tính, chỉ khi q3 không FOUND (tên lạ dưới tên miền hợp lệ vẫn có thể là tunneling)",
+        "NONE": "Không có trong allowlist: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q3",
+      "text": "Trong cụm có tên miền bất thường (nhãn rất dài, dạng hex / base32, hoặc rất nhiều subdomain của cùng tên miền) không?",
+      "required": false,
+      "tool": "log_search",
+      "query_template": "suspicious_dns_names_in_cluster",
+      "params": {
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: dấu hiệu DGA hoặc DNS tunneling",
+        "NONE": "Không thấy tên bất thường: không phải bằng chứng lành tính"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q4",
+      "text": "Sau truy vấn, cùng máy nội bộ có alert Suricata khác (chữ ký khác) tới IP bên ngoài trong 60 phút không?",
+      "required": true,
+      "tool": "related_alerts",
+      "query_template": "suricata_alerts_after",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "from": "$cluster.first_ts",
+        "window": "60m"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: máy nội bộ có hoạt động bất thường tiếp theo (không chỉ hỏi DNS)",
+        "NONE": "Không thấy alert tiếp theo: không chứng minh không có kết nối vì dữ liệu không có flow"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q5",
+      "text": "Có từ 3 máy nội bộ khác trở lên cùng truy vấn domain này trong 7 ngày không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "domain_spread",
+      "params": {
+        "cluster_id": "$cluster.cluster_id",
+        "window": "168h",
+        "min_clients": "3"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Nhiều máy cùng truy vấn: thường là dịch vụ dùng chung (bằng chứng lành tính, chỉ khi q1, q3, q4 không FOUND)",
+        "NONE": "Ít hơn 3 máy khác: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q6",
+      "text": "Cụm cùng rule, host và IP nguồn trước đây (30 ngày) đã được analyst kết luận lành tính (FP / BTP) chưa?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "cluster_triage_history",
+      "params": {
+        "rule_id": "$cluster.key.rule_id",
+        "host": "$cluster.key.host",
+        "src_ip": "$cluster.key.src_ip",
+        "before": "$cluster.first_ts",
+        "window": "720h",
+        "label": "benign"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Đã từng kết luận lành tính: hành vi lặp lại đã được người xác nhận (bằng chứng lành tính, chỉ khi không có câu hướng tấn công nào FOUND)",
+        "NONE": "Chưa có quyết định lành tính trước đó: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q7",
+      "text": "Máy nội bộ phát truy vấn là loại máy nào (server hay workstation)?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "ip_profile",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Server không được duyệt web mà truy vấn domain lạ đáng chú ý hơn workstation; không phải bằng chứng cho nhãn nào",
+        "NONE": "Không có thông tin về máy"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q8",
+      "text": "Cùng IP nguồn (máy phát truy vấn) có alert quét mạng (Nmap) do cảm biến ghi nhận quanh cụm, ngoài chính các alert của cụm này không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "other_scan_activity_of_source",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "host": "$cluster.key.host",
+        "from": "$cluster.first_ts",
+        "to": "$cluster.last_ts",
+        "margin": "60m",
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: máy này còn dò mạng ở chỗ khác, truy vấn DNS có thể là C2",
+        "NONE": "Không phải bằng chứng lành tính: không thấy hoạt động khác chưa có nghĩa nguồn vô hại"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    }
+  ]
+}

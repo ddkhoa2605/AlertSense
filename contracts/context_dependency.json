@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/context_dependency.json",
+  "title": "ContextDependency",
+  "description": "Một dòng phụ thuộc của một prediction / verdict vào một context, một bằng chứng coverage, hoặc một context ĐÃ CẦN MÀ THIẾU (mục 7.1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict_id",
+    "cluster_id",
+    "kind",
+    "registry_seq",
+    "recorded_at"
+  ],
+  "properties": {
+    "verdict_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cluster_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "CONTEXT",
+        "COVERAGE_EVIDENCE",
+        "MISSING_CONTEXT"
+      ]
+    },
+    "registry_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "context_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evidence_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "claim_natural_key"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "asset_identity",
+            "dns_resolver",
+            "package_repository",
+            "sensor_declaration",
+            "known_application_behavior",
+            "dns_domain",
+            "authorized_scanner",
+            "trusted_admin"
+          ]
+        },
+        "claim_natural_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "enum": [
+            "NOT_REGISTERED",
+            "UNAPPROVED",
+            "EXPIRED",
+            "REVOKED",
+            "AMBIGUOUS_IDENTITY",
+            "UNKNOWN_IDENTITY",
+            "UNDETERMINED_RELATED_SOURCE",
+            "NO_REQUIRED_SOURCES"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "CONTEXT"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "context_id",
+          "context_version"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "COVERAGE_EVIDENCE"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "evidence_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "MISSING_CONTEXT"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "missing"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "CONTEXT"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "missing"
+              ]
+            },
+            {
+              "required": [
+                "evidence_id"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "ne_cluster_has_unapproved_ppa",
+  "description": "Chính cụm có alert APT tới PPA chưa duyệt (/ondrej/php trên ppa.launchpad.net): q4 FOUND, không đóng. PPA là kho người dùng tự đăng gói (Codex review vòng 2). 16 cụm dev",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_unverified_noise": "FOUND",
+    "blockers_summary": "OTHER_PRESENT",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-315",
+    "cl-russellmitchell-316",
+    "cl-russellmitchell-779",
+    "cl-russellmitchell-928"
+  ]
+}

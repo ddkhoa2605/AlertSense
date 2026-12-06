@@ -1,0 +1,18 @@
+{
+  "name": "synthetic_ne_31122_nothing_found",
+  "description": "Dev không có cụm benign của 31122: không đóng",
+  "rule_id": "31122",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "source_host_breadth": "NARROW",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

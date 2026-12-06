@@ -1,0 +1,50 @@
+{
+  "schema_version": "1",
+  "run_id": "run-20261202-dev-D-01",
+  "cluster_id": "cl-russellmitchell-1389",
+  "path": "family",
+  "label": "NEEDS_EVIDENCE",
+  "priority": null,
+  "confidence": null,
+  "family": "tls_noise",
+  "policy_version": 7,
+  "matched_row": 4,
+  "fact_slots": {
+    "related_ip_activity": {
+      "value": "UNRESOLVED",
+      "evidence": []
+    }
+  },
+  "answers": [
+    {
+      "question_id": "tls_noise#q1",
+      "answer": "UNKNOWN",
+      "evidence": []
+    }
+  ],
+  "reasoning": "Cửa sổ ±6 giờ quanh cụm vượt cuối khoảng dữ liệu đã thu nên chưa trả lời được câu về hoạt động quanh IP; kết luận lại khi dữ liệu tới mốc.",
+  "evidence_refs": [],
+  "unanswered_required": [
+    "tls_noise#q1"
+  ],
+  "recommended_action": {
+    "type": "escalate",
+    "requires_approval": "tier2"
+  },
+  "close_suggestion_allowed": false,
+  "downgraded_from": null,
+  "ne_reason": {
+    "code": "MISSING_EVIDENCE",
+    "slots": [
+      "related_ip_activity"
+    ],
+    "rounds": 1,
+    "attention": "HIGH",
+    "retriage_after": "2022-01-25T00:11:41Z"
+  },
+  "verifier": "pass",
+  "model": null,
+  "cost_usd": 0.0,
+  "latency_ms": 12,
+  "trace_id": null
+}

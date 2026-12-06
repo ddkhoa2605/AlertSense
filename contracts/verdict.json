@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/verdict.json",
+  "title": "Verdict",
+  "description": "Kết luận cho một cụm trong một lần chạy. Theo plan 3.5 (thay MVP 7.3, D11), cộng D1 (verifier skipped), D3 (answers), D7 (run_id), D9 (bỏ route). Quy tắc nhãn và priority: docs/label_definitions.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "cluster_id", "path", "label", "priority", "confidence",
+    "family", "policy_version", "matched_row", "fact_slots", "answers", "reasoning",
+    "evidence_refs", "unanswered_required", "recommended_action", "close_suggestion_allowed",
+    "downgraded_from", "verifier", "model", "cost_usd", "latency_ms", "trace_id"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "run_id": {"$ref": "run.json#/$defs/run_id"},
+    "cluster_id": {"type": "string", "pattern": "^cl-[a-z]+-[0-9]+$"},
+    "path": {"enum": ["family", "out_of_family"]},
+    "label": {"$ref": "#/$defs/label"},
+    "priority": {"enum": ["CRITICAL", "HIGH", "LOW", null]},
+    "confidence": {
+      "description": "Chỉ có ở out_of_family (Classifier, baseline A, R). family: verdict do entailment quyết định nên null.",
+      "type": ["number", "null"], "minimum": 0, "maximum": 1
+    },
+    "family": {"anyOf": [{"$ref": "question_template.json#/$defs/owner_id"}, {"type": "null"}]},
+    "policy_version": {"type": ["integer", "null"], "minimum": 1},
+    "matched_row": {
+      "description": "Số thứ tự dòng entailment đã khớp, đếm từ 1, chỉ có nghĩa cùng với policy_version.",
+      "type": ["integer", "null"], "minimum": 1
+    },
+    "fact_slots": {
+      "type": ["object", "null"],
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+      "additionalProperties": {"$ref": "#/$defs/slot_fill"}
+    },
+    "answers": {
+      "description": "Câu trả lời từng câu hỏi (D3), cho màn chi tiết điều tra (C3.1). Rỗng với cấu hình A, R.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/answer"}
+    },
+    "reasoning": {"type": "string", "maxLength": 4000},
+    "evidence_refs": {
+      "description": "ID trong ledger của cùng run_id và cùng cluster_id (D7, check_citations). Schema không ép số lượng (D1): Verifier kiểm ≥ 2 trích dẫn hợp lệ, đếm trên hợp của evidence_refs và fact_slots.*.evidence.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/evidence_id"},
+      "uniqueItems": true
+    },
+    "unanswered_required": {
+      "type": "array",
+      "items": {"$ref": "question_template.json#/$defs/question_id"},
+      "uniqueItems": true
+    },
+    "recommended_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "requires_approval"],
+      "properties": {
+        "type": {"enum": ["close", "escalate", "block_ip", "lock_account", "none"]},
+        "requires_approval": {"enum": ["tier1", "tier2"]}
+      },
+      "if": {"properties": {"type": {"enum": ["block_ip", "lock_account"]}}},
+      "then": {"properties": {"requires_approval": {"const": "tier2"}}}
+    },
+    "close_suggestion_allowed": {"type": "boolean"},
+    "downgraded_from": {
+      "description": "Nhãn trước khi bị hạ xuống NEEDS_EVIDENCE (Verifier fail ở cấu hình D, hoặc slot quyết định UNRESOLVED). null nếu không bị hạ. Cho eval tách 'abstain do gate' khỏi 'abstain do entailment'.",
+      "enum": ["TP", "FP", "BTP", null]
+    },
+    "ne_reason": {
+      "description": "Vì sao verdict là NEEDS_EVIDENCE (R36), tính tất định từ slot và bảng entailment; chỉ có khi label = NEEDS_EVIDENCE (không bắt buộc, verdict cũ vẫn hợp lệ). code: BLOCKING_EVIDENCE = có bằng chứng chặn việc kết luận (slot FOUND); MISSING_EVIDENCE = slot cần để kết luận UNRESOLVED; NO_CLOSING_ROW = policy không có dòng đóng cụm; BUDGET_EXHAUSTED = hết ngân sách điều tra; VERIFIER_FAIL = Verifier hạ verdict; NO_TEMPLATE = không policy, không template; OUT_OF_SCOPE = cụm ngoài family, Classifier không kết luận. slots: các slot gây ra lý do đó. rounds: số lượt điều tra đã chạy (0 = chưa hỏi gì).",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "slots", "rounds"],
+      "allOf": [
+        {
+          "$comment": "R43: retriage_after chỉ đi cùng MISSING_EVIDENCE",
+          "if": {"properties": {"code": {"const": "MISSING_EVIDENCE"}}, "required": ["code"]},
+          "else": {"not": {"required": ["retriage_after"]}}
+        }
+      ],
+      "properties": {
+        "code": {"enum": ["BLOCKING_EVIDENCE", "MISSING_EVIDENCE", "NO_CLOSING_ROW", "BUDGET_EXHAUSTED", "VERIFIER_FAIL", "NO_TEMPLATE", "OUT_OF_SCOPE"]},
+        "slots": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"}},
+        "rounds": {"type": "integer", "minimum": 0, "maximum": 2},
+        "retriage_after": {
+          "description": "R43, tuỳ chọn, chỉ với code MISSING_EVIDENCE: thời điểm sớm nhất cụm đáng được kết luận lại, khi MỌI slot trong `slots` (slot của điều kiện đóng chưa thỏa; slot chỉ để đọc không được xét) chỉ thiếu vì cửa sổ truy vấn vượt CUỐI khoảng dữ liệu đã thu (cuối cửa sổ muộn nhất trong các câu đó). Hệ thống chạy thật nhận alert liên tục nên đến lúc đó câu hỏi trả lời được. Vắng mặt = chờ không giúp được (cửa sổ bắt đầu trước khi thu thập, hoặc thiếu vì lý do khác).",
+          "type": "string",
+          "format": "date-time"
+        },
+        "attention": {
+          "description": "PR-B1 (R40), tuỳ chọn: mức ưu tiên cho analyst, chỉ với family có slot blockers_summary. HIGH = xem ngay; ROUTINE = xem theo lô (mọi alert chặn đều thuộc nhóm nền đã duyệt). Mặc định HIGH khi không biết (chưa hỏi q8, lỗi, loại lạ). Chỉ để sắp xếp / lọc, KHÔNG đổi verdict và không ẩn cụm nào. Vắng mặt = chưa phân tầng, coi như HIGH.",
+          "enum": ["HIGH", "ROUTINE"]
+        }
+      }
+    },
+    "verifier": {
+      "description": "skipped: cấu hình A, R. C: pass / fail, không hạ verdict. D: fail thì hạ xuống NEEDS_EVIDENCE (D1).",
+      "enum": ["pass", "fail", "skipped"]
+    },
+    "model": {"type": ["string", "null"]},
+    "cost_usd": {"type": "number", "minimum": 0},
+    "latency_ms": {"type": "integer", "minimum": 0},
+    "trace_id": {"type": ["string", "null"], "description": "Langfuse trace id; null khi chưa có Langfuse (D1.4)."}
+  },
+  "allOf": [
+    {
+      "$comment": "R36: ne_reason (khi là object) chỉ đi cùng NEEDS_EVIDENCE",
+      "if": {"required": ["ne_reason"], "properties": {"ne_reason": {"type": "object"}}},
+      "then": {"properties": {"label": {"const": "NEEDS_EVIDENCE"}}}
+    },
+    {
+      "$comment": "plan 3.5: path = family",
+      "if": {"properties": {"path": {"const": "family"}}, "required": ["path"]},
+      "then": {
+        "properties": {
+          "confidence": {"type": "null"},
+          "family": {"type": "string"},
+          "policy_version": {"type": "integer"},
+          "matched_row": {"type": "integer"},
+          "fact_slots": {"type": "object"}
+        }
+      }
+    },
+    {
+      "$comment": "plan 3.5: path = out_of_family — không bao giờ gợi ý đóng",
+      "if": {"properties": {"path": {"const": "out_of_family"}}, "required": ["path"]},
+      "then": {
+        "properties": {
+          "confidence": {"type": "number"},
+          "family": {"type": "null"},
+          "policy_version": {"type": "null"},
+          "matched_row": {"type": "null"},
+          "fact_slots": {"type": "null"},
+          "close_suggestion_allowed": {"const": false}
+        }
+      }
+    },
+    {
+      "$comment": "A1.2 mục 2: TP bắt buộc có priority; TP không gợi ý đóng",
+      "if": {"properties": {"label": {"const": "TP"}}, "required": ["label"]},
+      "then": {"properties": {"priority": {"enum": ["CRITICAL", "HIGH", "LOW"]}, "close_suggestion_allowed": {"const": false}}}
+    },
+    {
+      "$comment": "A1.2 mục 2: FP / BTP không có priority",
+      "if": {"properties": {"label": {"enum": ["FP", "BTP"]}}, "required": ["label"]},
+      "then": {"properties": {"priority": {"const": null}}}
+    },
+    {
+      "$comment": "MVP 6.8: NEEDS_EVIDENCE không gợi ý đóng. Priority tùy chọn (A1.2 C3).",
+      "if": {"properties": {"label": {"const": "NEEDS_EVIDENCE"}}, "required": ["label"]},
+      "then": {"properties": {"close_suggestion_allowed": {"const": false}}}
+    },
+    {
+      "$comment": "Chỉ nhãn NEEDS_EVIDENCE mới có downgraded_from",
+      "if": {"properties": {"downgraded_from": {"enum": ["TP", "FP", "BTP"]}}, "required": ["downgraded_from"]},
+      "then": {"properties": {"label": {"const": "NEEDS_EVIDENCE"}}}
+    },
+    {
+      "$comment": "Gợi ý đóng chỉ khi: family, FP / BTP, verifier pass, hành động là close",
+      "if": {"properties": {"close_suggestion_allowed": {"const": true}}, "required": ["close_suggestion_allowed"]},
+      "then": {
+        "properties": {
+          "path": {"const": "family"},
+          "label": {"enum": ["FP", "BTP"]},
+          "verifier": {"const": "pass"},
+          "recommended_action": {"properties": {"type": {"const": "close"}}}
+        }
+      }
+    },
+    {
+      "$comment": "Hành động close chỉ khi được phép gợi ý đóng",
+      "if": {"properties": {"recommended_action": {"properties": {"type": {"const": "close"}}, "required": ["type"]}}, "required": ["recommended_action"]},
+      "then": {"properties": {"close_suggestion_allowed": {"const": true}}}
+    }
+  ],
+  "$defs": {
+    "label": {"enum": ["TP", "FP", "BTP", "NEEDS_EVIDENCE"]},
+    "evidence_id": {"type": "string", "pattern": "^ev-[A-Za-z0-9_-]{1,64}$"},
+    "slot_fill": {
+      "description": "Giá trị slot sau Admissibility. Giá trị khác UNRESOLVED phải có ít nhất 1 bằng chứng (A2.3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "evidence"],
+      "properties": {
+        "value": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence_id"}, "uniqueItems": true}
+      },
+      "if": {"properties": {"value": {"not": {"const": "UNRESOLVED"}}}},
+      "then": {"properties": {"evidence": {"minItems": 1}}}
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question_id", "answer", "evidence"],
+      "properties": {
+        "question_id": {"$ref": "question_template.json#/$defs/question_id"},
+        "answer": {"enum": ["YES", "NO", "UNKNOWN"]},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence_id"}, "uniqueItems": true}
+      },
+      "if": {"properties": {"answer": {"enum": ["YES", "NO"]}}},
+      "then": {"properties": {"evidence": {"minItems": 1}}}
+    }
+  }
+}

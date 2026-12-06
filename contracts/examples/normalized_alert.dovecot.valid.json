@@ -1,0 +1,52 @@
+{
+  "schema_version": "1",
+  "doc_id": "1686172434.1324999",
+  "scenario": "russellmitchell",
+  "split": "dev",
+  "@timestamp": "2022-01-24T09:49:46+00:00",
+  "rule": {
+    "id": "9751",
+    "level": 10,
+    "groups": [
+      "dovecot",
+      "authentication_failures"
+    ],
+    "mitre": [
+      "T1110"
+    ],
+    "description": "Dovecot brute force attack (multiple auth failures)."
+  },
+  "suricata_signature": null,
+  "host": "HOST_002",
+  "location": "/var/log/mail.log",
+  "src_ip": null,
+  "dst_ip": null,
+  "user": "USER_0A1B2C3D4E5F",
+  "src_user": null,
+  "dst_user": null,
+  "url": null,
+  "user_agent": null,
+  "process": "dovecot",
+  "command_line": null,
+  "full_log": "Jan 24 09:49:46 HOST_002 dovecot: imap-login: Disconnected (auth failed, 4 attempts in 20 secs): user=<USER_0A1B2C3D4E5F>, method=PLAIN, rip=NET_A.130.4, lip=NET_A.130.4, TLS, session=<vxtc4lDW8tysE4IE>",
+  "untrusted_fields": [
+    "full_log",
+    "url",
+    "user_agent",
+    "command_line",
+    "http_hostname",
+    "dns_query",
+    "dns_queries"
+  ],
+  "injection_suspect": false,
+  "pseudonymized": false,
+  "remote_ip": "NET_A.130.4",
+  "auth_session": "vxtc4lDW8tysE4IE",
+  "auth_attempts": 4,
+  "http_hostname": null,
+  "dns_query": null,
+  "dns_rrtype": null,
+  "dns_queries": null,
+  "dns_rrtypes": null,
+  "dns_queries_status": "ABSENT"
+}

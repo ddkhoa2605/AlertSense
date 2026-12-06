@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_btp_blockers_all_explained",
+  "description": "q1 FOUND nhưng q8 chứng minh mọi alert chặn là DNS tới miền + resolver đã duyệt: dòng đóng thứ hai",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "UNRESOLVED",
+    "blockers_summary": "ALL_EXPLAINED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "BTP",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": true
+  },
+  "source": "synthetic"
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/evidence.json",
+  "title": "EvidenceEntry",
+  "description": "Một dòng evidence ledger, do code ghi từ ToolResult (plan 3.3); không có trường nào do LLM sinh (D3). Mỗi record của ToolResult thành một entry; ToolResult có status khác FOUND thành đúng một entry với source = null, value = null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "evidence_id", "run_id", "cluster_id", "question_id",
+    "tool", "query_template", "params", "status", "source", "value",
+    "host_alert_count_in_window", "untrusted", "query_hash", "retrieved_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "evidence_id": {
+      "description": "Duy nhất trong một lần chạy. Verifier chỉ nhận ID có trong ledger của cùng run_id và cùng cluster_id với verdict (D7).",
+      "type": "string",
+      "pattern": "^ev-[A-Za-z0-9_-]{1,64}$"
+    },
+    "run_id": {"$ref": "run.json#/$defs/run_id"},
+    "cluster_id": {"type": "string", "pattern": "^cl-[a-z]+-[0-9]+$"},
+    "question_id": {"$ref": "question_template.json#/$defs/question_id"},
+    "tool": {"$ref": "question_template.json#/$defs/tool"},
+    "query_template": {
+      "description": "= ToolResult.template_id.",
+      "$ref": "question_template.json#/$defs/query_template"
+    },
+    "params": {
+      "description": "Tham số đã điền (giá trị thật, không còn placeholder), lấy từ ToolResult.params.",
+      "type": "object"
+    },
+    "status": {
+      "description": "SKIPPED_BUDGET: câu hỏi bị bỏ vì hết ngân sách điều tra (8 câu / 12 tool call / 20 giây, A2.4); không gọi tool, không phải bằng chứng.",
+      "enum": ["FOUND", "NONE", "ERROR", "TIMEOUT", "SKIPPED_BUDGET"]
+    },
+    "source": {
+      "description": "Nơi lấy giá trị. index: tên index OpenSearch, hoặc 'cmdb' / 'ti' với asset_lookup / ti_lookup; doc_id: ID bản ghi trong nguồn đó.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["index", "doc_id", "field"],
+      "properties": {
+        "index": {"type": "string", "minLength": 1},
+        "doc_id": {"type": "string", "minLength": 1},
+        "field": {"type": "string", "minLength": 1}
+      }
+    },
+    "value": {
+      "description": "Giá trị của source.field. Có thể chứa văn bản từ log, xem cờ untrusted.",
+      "type": ["string", "number", "boolean", "null"]
+    },
+    "host_alert_count_in_window": {
+      "description": "Lấy từ ToolResult. Admissibility chỉ nhận giá trị slot 'vắng mặt' khi > 0 (D2). null với tool không truy vấn theo host (ti_lookup, asset_lookup).",
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "untrusted": {
+      "description": "true khi source.field thuộc untrusted_fields của NormalizedAlert. Giá trị này chỉ được đưa vào prompt trong thẻ <untrusted>.",
+      "type": "boolean"
+    },
+    "error_code": {
+      "description": "Chỉ có khi status = ERROR (R36): loại lỗi của tool, để biết vì sao slot UNRESOLVED mà không phải chạy lại. WINDOW_OUTSIDE_DATA: cửa sổ truy vấn vượt khoảng dữ liệu đã thu thập; MISSING_FIELD: alert thiếu trường cần cho phép kiểm; TOO_MANY_RESULTS: vượt giới hạn trả về (không trả một phần); OTHER: còn lại. Phân loại từ thông điệp lỗi của tool; không chứa dữ liệu từ log.",
+      "enum": ["WINDOW_OUTSIDE_DATA", "MISSING_FIELD", "TOO_MANY_RESULTS", "OTHER"]
+    },
+    "window_complete_at": {
+      "description": "R43, tuỳ chọn: chỉ khi error_code = WINDOW_OUTSIDE_DATA VÀ cửa sổ truy vấn chỉ vượt CUỐI khoảng dữ liệu đã thu thập (không vượt phía đầu). Thời điểm cuối cửa sổ: khi dữ liệu thu được tới đó thì câu hỏi này mới trả lời được, nên cụm đáng được kết luận lại từ lúc đó (hệ thống chạy thật nhận alert liên tục). Vắng mặt = chờ cũng không giúp được (cửa sổ bắt đầu trước khi thu thập) hoặc không phải lỗi cửa sổ.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "query_hash": {"type": "string", "minLength": 8},
+    "retrieved_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {
+      "$comment": "R36: error_code chỉ có khi status = ERROR",
+      "if": {"properties": {"status": {"const": "ERROR"}}, "required": ["status"]},
+      "else": {"not": {"required": ["error_code"]}}
+    },
+    {
+      "$comment": "R43: window_complete_at chỉ đi cùng error_code WINDOW_OUTSIDE_DATA",
+      "if": {"properties": {"error_code": {"const": "WINDOW_OUTSIDE_DATA"}}, "required": ["error_code"]},
+      "else": {"not": {"required": ["window_complete_at"]}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "FOUND"}}, "required": ["status"]},
+      "then": {"properties": {"source": {"type": "object"}, "value": {"not": {"type": "null"}}}},
+      "else": {"properties": {"source": {"type": "null"}, "value": {"type": "null"}, "untrusted": {"const": false}}}
+    }
+  ]
+}

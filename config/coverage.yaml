@@ -1,0 +1,39 @@
+# Bao phủ quan sát (coverage gate B, 05/12). Đọc bởi src/tools/coverage.py. KHÔNG phải Context Registry.
+#
+# "Không thấy alert khác quanh cụm" chỉ là bằng chứng khi các nguồn cần thiết đã hoạt động và dữ liệu đã về đủ trong cửa sổ kiểm. Từ chính luồng alert
+# không suy ra được điều đó (docs/coverage_survey.md). Ba lớp, ba loại bằng chứng, TÁCH RIÊNG:
+#
+#   declared     inventories:   những nguồn nào cần để trả lời các câu hỏi của dòng đóng (không chỉ nguồn xuất hiện trong cụm)
+#   operational  attestations (layer: operational): từng nguồn có hoạt động trong cửa sổ không (heartbeat, stats, health log)
+#   data         attestations (layer: data):        dữ liệu của nguồn có về đủ và truy vấn được không (ingest, so hai bản sao nguồn log)
+#
+# VERIFIED chỉ khi có inventory AUTHORIZED cho kịch bản (chứa mọi cảm biến của cụm) VÀ với MỌI nguồn trong inventory cả operational lẫn data phủ TRỌN
+# cửa sổ [first_ts - 6h, last_ts + 6h). Chỉ có declared thì KHÔNG VERIFIED: cụm ra NEEDS_EVIDENCE (MISSING_EVIDENCE). Cửa sổ vượt dữ liệu đã thu thập thì
+# cũng chưa xác minh (không dùng dữ liệu chưa có). CHỈ mục assurance AUTHORIZED được tính (provenance và evidence bắt buộc); thiếu assurance = INFERRED, chỉ để đọc.
+# Thu hồi bằng cách xóa mục; có hiệu lực ở lần triage sau (verdict đã lưu giữ nguyên tới khi cụm được triage lại).
+#
+# Mặc định KHÔNG có mục nào: dòng đóng của tls_noise, infra_noise, suricata_mixed chưa gợi ý đóng cụm nào dựa vào bằng chứng âm tính.
+#
+# Ví dụ (đừng bỏ comment khi chưa có người chịu trách nhiệm và bằng chứng thật):
+#
+# inventories:
+#   - id: shaw_sources
+#     scenario: shaw
+#     sources: [HOST_60814BD7EBE3, HOST_E42ABE078386]   # trường `host` của alert
+#     assurance: AUTHORIZED
+#     provenance: "chủ hạ tầng X, phiếu Y"
+#     evidence: "danh sách cảm biến / agent đối chiếu với CMDB"
+# attestations:
+#   - id: shaw_sensor1_operational_0126
+#     scenario: shaw
+#     source: HOST_60814BD7EBE3
+#     layer: operational        # hoặc data
+#     valid_from: "2022-01-25T00:00:00Z"
+#     valid_to: "2022-01-31T00:00:00Z"
+#     assurance: AUTHORIZED
+#     provenance: "ai xác nhận, ở đâu"
+#     evidence: "heartbeat / stats của Suricata mỗi 8 giây, không có khoảng trống"
+#
+# Giới hạn v0: operational / data là khẳng định của người phê duyệt, chưa do hệ thống tự đo; chưa kiểm phạm vi mạng của từng nguồn.
+inventories: []
+attestations: []

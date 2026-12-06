@@ -1,0 +1,99 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (never commit large data)
+data/
+*.db
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Test coverage
+htmlcov/
+.coverage
+coverage.xml
+
+# Docker
+docker-compose.override.yml
+
+# Node (frontend)
+node_modules/
+.next/
+out/
+.nuxt/
+
+# Build
+*.pyc
+*.pyo
+
+# AI logs — tracked structure, ignored content
+.ai-log/*.jsonl
+.ai-log/archive/
+plan.md
+plans/
+
+# Thẻ cụm gán nhãn (C1.3): sinh trên máy từng người, có dữ liệu test nên không commit
+labeling/cards/
+# Trang điền phiếu (lệnh form): chứa thông tin cụm như phiếu, sinh lại được
+labeling/form_*.html
+# Gán mù test (C1.3): danh sách cụm và phiếu chưa được lên repo trước hạn 21/11.
+# Nộp sau hạn: git add -f labels/test/sheet_B.csv labels/test/sheet_C.csv
+labeling/test_ids.txt
+# Tầng / trọng số của mẫu (suy ra được L1): chỉ D1.7 dùng, không gửi người gán
+labeling/*.strata.csv
+labels/test/sheet_*.csv
+
+# Gán mù (hướng dẫn gán nhãn 5.1): nhãn L1 val / test chỉ người phân xử giữ, tới khi gán xong (21/11)
+labels/val/l1*
+labels/test/l1*
+stats/rules_val.csv
+stats/rules_test.csv
+reports/b1.6_l1_val.md
+reports/b1.6_l1_test.md
+
+# Kết quả triage (pipeline / API): dữ liệu đã giả danh nhưng không commit
+runs/
+
+# Eval harness (B1.8): ledger / run đầy đủ không commit, chỉ commit score.md + predictions.jsonl
+result/*/run/
+result/R-*/predictions.jsonl
+
+# Sự cố (D2.1): sinh lại bằng python -m src.correlation --split <tập>
+/incidents/
+
+# Deploy (deploy/README.md): dữ liệu dev chép lên VPS, không commit
+deploy/data/
+deploy/run/
+deploy/vllm.env
+.env.bak*
+# Nhãn test đã phân xử (1.8): chỉ trên máy chạy eval cuối, không lên main
+labels/test/final.csv

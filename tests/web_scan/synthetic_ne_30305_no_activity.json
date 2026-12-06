@@ -1,0 +1,17 @@
+{
+  "name": "synthetic_ne_30305_no_activity",
+  "description": "Dev không có cụm benign của 30305: không đóng",
+  "rule_id": "30305",
+  "fact_slots": {
+    "scan_activity_same_source": "NONE",
+    "source_host_breadth": "NARROW",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

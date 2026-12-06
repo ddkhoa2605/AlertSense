@@ -1,0 +1,253 @@
+{
+  "schema_version": "1",
+  "cluster_id": "cl-russellmitchell-1389",
+  "run_id": "run-20261202-dev-D-01",
+  "snapshot_at": "2026-12-02T05:00:01Z",
+  "inputs_hash": "07d71686dcc134ad59c3f85242906ee1a8ba3364e970057ddac3bc920731c624",
+  "builder_version": "summary-builder-3",
+  "verdict_snapshot": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "path": "family",
+    "family": "tls_noise",
+    "policy_version": 7,
+    "matched_row": 4,
+    "ne_reason": {
+      "code": "MISSING_EVIDENCE",
+      "slots": [
+        "related_ip_activity"
+      ],
+      "attention": "HIGH",
+      "retriage_after": "2022-01-25T00:11:41Z"
+    },
+    "downgraded_from": null,
+    "close_suggestion_allowed": false,
+    "verifier": "pass",
+    "route": "tier2",
+    "rule_applied": "needs_evidence"
+  },
+  "conclusion": {
+    "status": "CANNOT_CONCLUDE",
+    "text": "Chưa thể kết luận bằng dữ liệu hiện có. Không tự động đóng. Lý do: thiếu dữ liệu để phân giải slot cần cho kết luận."
+  },
+  "what_happened": [
+    {
+      "statement_id": "st-001",
+      "text": "Cụm gồm 2 alert rule 86601 (mức 3) từ 2022-01-24T18:11:39Z đến 2022-01-24T18:11:41Z, chữ ký ET INFO TLS Invalid Handshake (ví dụ).",
+      "refs": {
+        "doc_ids": [
+          "1643047899.11001",
+          "1643047901.11044"
+        ],
+        "evidence_ids": []
+      }
+    }
+  ],
+  "timeline": {
+    "total": 2,
+    "items": [
+      {
+        "event_ts": "2022-01-24T18:11:39Z",
+        "retrieved_at": null,
+        "membership": "IN_CLUSTER",
+        "activity_link": "NOT_ASSESSED",
+        "doc_id": "1643047899.11001",
+        "evidence_id": null,
+        "label": "Alert thành viên cụm (rule 86601)"
+      },
+      {
+        "event_ts": "2022-01-24T18:11:41Z",
+        "retrieved_at": null,
+        "membership": "IN_CLUSTER",
+        "activity_link": "NOT_ASSESSED",
+        "doc_id": "1643047901.11044",
+        "evidence_id": null,
+        "label": "Alert thành viên cụm (rule 86601)"
+      }
+    ]
+  },
+  "evidence_assessment": {
+    "supports_attack": [],
+    "against_attack": [],
+    "neutral": []
+  },
+  "totals": {
+    "supports_attack": 0,
+    "against_attack": 0,
+    "neutral": 0,
+    "unresolved": 3,
+    "coverage_questions": 8
+  },
+  "unresolved": [
+    {
+      "statement_id": "st-002",
+      "question_id": "tls_noise#q1",
+      "slot": "related_ip_activity",
+      "reason": "ERROR",
+      "text": "Câu hỏi tls_noise#q1: truy vấn related_alerts/suspicious_alerts_around_cluster lỗi (WINDOW_OUTSIDE_DATA).",
+      "why_it_matters": "Slot related_ip_activity chưa có giá trị đáng tin nên chưa dùng được để kết luận.",
+      "evidence_ids": [
+        "ev-0001"
+      ]
+    },
+    {
+      "statement_id": "st-003",
+      "question_id": "tls_noise#q3",
+      "slot": "cluster_unexplained_alerts",
+      "reason": "REQUIRED_UNANSWERED",
+      "text": "Câu hỏi bắt buộc tls_noise#q3 chưa có câu trả lời.",
+      "why_it_matters": "Slot cluster_unexplained_alerts chưa có giá trị đáng tin nên chưa dùng được để kết luận.",
+      "evidence_ids": []
+    },
+    {
+      "statement_id": "st-004",
+      "question_id": "tls_noise#q4",
+      "slot": "cluster_signatures",
+      "reason": "REQUIRED_UNANSWERED",
+      "text": "Câu hỏi bắt buộc tls_noise#q4 chưa có câu trả lời.",
+      "why_it_matters": "Slot cluster_signatures chưa có giá trị đáng tin nên chưa dùng được để kết luận.",
+      "evidence_ids": []
+    }
+  ],
+  "coverage": {
+    "questions": [
+      {
+        "question_id": "tls_noise#q1",
+        "question_text": "Các IP mà cụm này liên quan (cả nguồn và đích) có alert nào khác ngoài nhiễu đã biết, trên bất kỳ host nào, trong ±6 giờ quanh cụm không?",
+        "slot": "related_ip_activity",
+        "tool": "related_alerts",
+        "required": true,
+        "status": "ERROR",
+        "error_code": "WINDOW_OUTSIDE_DATA",
+        "window_from": "2022-01-24T12:11:41Z",
+        "window_to": "2022-01-25T00:11:41Z",
+        "query_complete": false,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "tls_noise#q10",
+        "question_text": "Mọi nguồn cần để trả lời các câu hỏi đóng (theo khai báo, không chỉ nguồn xuất hiện trong cụm) có bằng chứng đã hoạt động và dữ liệu đã về đủ, không chỉ khai báo, trong ±6 giờ quanh cụm và trong phần dữ liệu đã thu thập không?",
+        "slot": "observation_coverage",
+        "tool": "related_alerts",
+        "required": false,
+        "status": "NOT_RUN",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "tls_noise#q2",
+        "question_text": "Nguồn này có chạm từ 3 máy trở lên (đích của alert Suricata cộng host của alert khác) trong ±10 phút quanh cụm không?",
+        "slot": "source_peer_breadth",
+        "tool": "related_alerts",
+        "required": false,
+        "status": "NOT_RUN",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "tls_noise#q3",
+        "question_text": "Cụm còn alert nào không có chữ ký Suricata (chưa biết nó là gì) không?",
+        "slot": "cluster_unexplained_alerts",
+        "tool": "log_search",
+        "required": true,
+        "status": "UNRESOLVED",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "tls_noise#q4",
+        "question_text": "Mọi alert của cụm có đúng một trong hai chữ ký TLS invalid (handshake message, record/traffic) không?",
+        "slot": "cluster_signatures",
+        "tool": "log_search",
+        "required": true,
+        "status": "UNRESOLVED",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "tls_noise#q7",
+        "question_text": "Cùng nguồn, cùng đích và cùng chữ ký đã xuất hiện trong 24 giờ trước cụm chưa?",
+        "slot": "pair_seen_before",
+        "tool": "related_alerts",
+        "required": false,
+        "status": "NOT_RUN",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "tls_noise#q8",
+        "question_text": "Trong các alert đang chặn việc đóng cụm (q1), có loại nào KHÔNG thuộc nhóm nền đã duyệt (DNS TLD, APT chưa allowlist) hoặc không rõ loại không?",
+        "slot": "blockers_summary",
+        "tool": "related_alerts",
+        "required": false,
+        "status": "NOT_RUN",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "tls_noise#q9",
+        "question_text": "Trong phần ĐÃ thu thập của cửa sổ ±6 giờ (cửa sổ đầy đủ vượt dữ liệu nên q1 không trả lời được), các IP của cụm có alert chặn nào không, và loại gì?",
+        "slot": "observed_blockers",
+        "tool": "related_alerts",
+        "required": false,
+        "status": "NOT_RUN",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      }
+    ],
+    "dns_queries_status": null
+  },
+  "next_checks": [
+    {
+      "check_id": "tls_noise.related_ip_activity.ERROR",
+      "playbook_version": 1,
+      "trigger": {
+        "slot": "related_ip_activity",
+        "reason": "ERROR"
+      },
+      "text": "Chờ dữ liệu tới mốc retriage_after rồi triage lại, hoặc tra thủ công alert của cùng IP nguồn trong cửa sổ ±6 giờ.",
+      "data_needed": "Alert của cùng src_ip trong cửa sổ ±6 giờ quanh cụm.",
+      "available_in_dataset": true
+    }
+  ],
+  "provenance": {
+    "policy_id": "tls_noise",
+    "policy_version_used": 7,
+    "playbook_id": "tls_noise",
+    "playbook_version": 1,
+    "playbook_reviewed_by": null
+  },
+  "relation_audit": null,
+  "warnings": [
+    "PLAYBOOK_UNREVIEWED"
+  ]
+}

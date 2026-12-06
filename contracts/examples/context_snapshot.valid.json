@@ -1,0 +1,19 @@
+{
+  "schema_version": "1",
+  "context_snapshot_id": "1111111111111111111111111111111111111111111111111111111111111111",
+  "as_of": "2026-12-05T12:00:00Z",
+  "registry_seq": 42,
+  "registry_schema_version": "1",
+  "items": [
+    {
+      "id": "ctx-pkg-0001-v1",
+      "version": 1,
+      "status": "APPROVED",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "evidence_ids": [
+    "ev-1",
+    "obs-0001"
+  ]
+}

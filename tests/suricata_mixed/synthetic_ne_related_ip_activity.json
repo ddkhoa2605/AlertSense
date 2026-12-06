@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_related_ip_activity",
+  "description": "Các IP liên quan còn alert khác quanh cụm: không đóng ở v1 dù q4 chỉ thấy nền (không có dòng Q3 FOUND + ALL_EXPLAINED).",
+  "rule_id": "86601",
+  "fact_slots": {
+    "cluster_composition": "BACKGROUND_CANDIDATE",
+    "cluster_unexplained_alerts": "NONE",
+    "related_ip_activity": "FOUND",
+    "dns_in_cluster_explained": "ALL_APPROVED",
+    "apt_in_cluster_explained": "ALL_APPROVED",
+    "blockers_summary": "BACKGROUND_ONLY",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

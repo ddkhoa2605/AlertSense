@@ -1,0 +1,21 @@
+{
+  "name": "btp_benign",
+  "description": "cụm benign: không dấu vết công cụ, không hoạt động quét nào khác từ cùng nguồn",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "APP_BEHAVIOR",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "BTP",
+    "priority": null,
+    "matched_row": 10,
+    "close_suggestion": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_cluster_has_alert_without_signature",
+  "description": "Cụm còn alert thiếu chữ ký: chưa giải thích được, không đóng. Alert thiếu chữ ký cũng không qua is_known_noise nên q4 cũng FOUND (giá trị nhất quán với tool thật)",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "NONE",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "FOUND",
+    "cluster_unverified_noise": "FOUND",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

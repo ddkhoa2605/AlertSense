@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/coverage_requirement.json",
+  "title": "CoverageRequirement",
+  "description": "Yêu cầu coverage của MỘT dòng verdict cho MỘT câu hỏi (docs/context_registry.md mục 9.2, 9.4). Danh sách nguồn không được rỗng: nguồn rỗng KHÔNG bao giờ VERIFIED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "for_slot",
+    "claim",
+    "sources",
+    "layers",
+    "proves_any_of",
+    "window"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "for_slot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim": {
+      "enum": [
+        "NO_OTHER_ACTIVITY",
+        "NO_FOLLOWUP_ACTIVITY",
+        "NO_PEER_FANOUT"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_type",
+          "relation"
+        ],
+        "properties": {
+          "source_type": {
+            "enum": [
+              "suricata",
+              "web_log",
+              "auth_log",
+              "dns_log",
+              "mail_log",
+              "syslog"
+            ]
+          },
+          "relation": {
+            "enum": [
+              "own_host",
+              "peers_of_cluster",
+              "zone_of_cluster",
+              "egress_path_of_cluster",
+              "resolver_of_cluster",
+              "destination_host"
+            ]
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "operational",
+          "data"
+        ]
+      }
+    },
+    "proves_any_of": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operational": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "SENSOR_PROCESS_ALIVE",
+              "SENSOR_CAPTURING",
+              "SENSOR_VIEW",
+              "E2E_CANARY"
+            ]
+          }
+        },
+        "data": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "COLLECTOR_DELIVERY",
+              "COLLECTOR_ORDER",
+              "REPLICA_AGREEMENT",
+              "E2E_CANARY"
+            ]
+          }
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after",
+        "no_future"
+      ],
+      "properties": {
+        "before": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*[smhd]$"
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*[smhd]$"
+        },
+        "no_future": {
+          "const": true
+        }
+      }
+    }
+  }
+}

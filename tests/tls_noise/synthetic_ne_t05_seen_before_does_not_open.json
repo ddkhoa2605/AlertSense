@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_t05_seen_before_does_not_open",
+  "description": "T05: lỗi TLS cùng cặp máy đã lặp lại (q7 SEEN_BEFORE) nhưng IP liên quan có hoạt động khác: vẫn NEEDS_EVIDENCE, lặp lại không mở đóng",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "SEEN_BEFORE",
+    "blockers_summary": "OTHER_PRESENT",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

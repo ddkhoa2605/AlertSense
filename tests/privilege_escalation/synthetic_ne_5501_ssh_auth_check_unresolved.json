@@ -1,0 +1,20 @@
+{
+  "name": "synthetic_ne_5501_ssh_auth_check_unresolved",
+  "description": "Phiên sshd, host không bị quét web nhưng tool kiểm đăng nhập thất bại lỗi / hết ngân sách (slot UNRESOLVED): không bao giờ đóng",
+  "rule_id": "5501",
+  "fact_slots": {
+    "session_via": "SSH",
+    "actor_class": "UNRESOLVED",
+    "host_recently_attacked": "NONE",
+    "auth_failures_before_session": "UNRESOLVED",
+    "session_origin_scanned": "NONE",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

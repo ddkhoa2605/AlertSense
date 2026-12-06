@@ -1,0 +1,210 @@
+# Policy suricata_mixed v3 (coverage gate B, 05/12): dòng đóng duy nhất đòi thêm observation_coverage VERIFIED (câu mới q10, related_alerts/observation_coverage).
+# Lý do: "không thấy hoạt động khác" chỉ là bằng chứng khi cảm biến thật sự hoạt động và quan sát được; dev không có tín hiệu độc lập nào về điều đó
+# (docs/coverage_survey.md). config/coverage.yaml mặc định rỗng nên suricata_mixed chưa gợi ý đóng cụm nào dựa vào bằng chứng âm tính: ra NEEDS_EVIDENCE, lý do
+# MISSING_EVIDENCE (có phê duyệt bao phủ thì retriage mở lại). Chỉ SIẾT. Nguồn cần phủ là inventory khai báo của kịch bản (không chỉ cảm biến của cụm); operational / data v0 là khẳng định của người phê duyệt, chưa tự đo.
+# R25 ô mới q10 x 86601: CHỜ KHOA xác nhận câu chữ và Dương review template; `provenance: llm_draft` ghi nguồn câu chữ, `approved_by: khoa` ghi người chịu trách nhiệm.
+# Policy suricata_mixed v2 (02/12): chỉ sửa câu chữ q1 / q3 / q5 / q6 và ghi giới hạn, KHÔNG đổi logic. Khoa DUYỆT các ô R25 (xem cuối phần chú thích).
+# v1 (02/12, R42): cụm Suricata 86601 ngoài tls_noise / infra_noise / web_scan / recon_scan, mà MỌI chữ ký đều thuộc tập đã biết.
+#
+# VÌ SAO CÓ FAMILY NÀY. Trên dev có 46 cụm 86601 ra NEEDS_EVIDENCE mã NO_TEMPLATE (val 48): không family nào nhận, không template nào áp. Chúng gồm
+#  (A) 32 cụm LỚN (10 - 1.479 alert), đều BENIGN: TLS invalid lẫn alert DNS TLD (.cloud / .biz / .to), APT và (4 cụm) hai chữ ký `.ga`. Khác 808 cụm của tls_noise
+#      nơi DNS là alert chặn QUANH cụm: ở đây DNS nằm TRONG cụm nên tls_noise / infra_noise (R24: mọi chữ ký phải nằm trong tập của family) không nhận;
+#  (B) 12 cụm NHỎ (1 - 8 alert): bất thường giao thức HTTP / SMTP / TLS SSLv2. 6 BENIGN và 6 MALICIOUS (bước service_scan, cùng một scenario);
+#  (C) 2 cụm một alert `ET SCAN Behavioral Unusual Port 445`, BENIGN.
+#
+# THIẾT KẾ (Khoa + Codex, 02/12; Codex đã phản biện từng điểm, xem R42):
+#  - KHÔNG CÓ DÒNG TP. Nhóm B trên dev có IP bị pivot với hàng nghìn alert 31101 quanh nó, nhưng "IP này còn làm việc khác" không nối alert trong cụm
+#    với một phiên tấn công cụ thể: máy quét khác quét nạn nhân cùng giờ cũng cho kết quả giống (recon_scan.yaml, 29/11). Cụm bất thường giao thức,
+#    `.ga` hay quét hành vi luôn NEEDS_EVIDENCE và ne_reason.attention = HIGH (không đồng nghĩa priority HIGH: priority tuân C6 / C12).
+#  - Dòng đóng DUY NHẤT cần bằng chứng DƯƠNG cho alert DNS và APT trong cụm (TLS invalid chỉ được nhận theo chữ ký, xem GIỚI HẠN 2): lớp chữ ký chỉ là
+#    TLS noise / DNS TLD / APT (q1), không alert thiếu chữ ký
+#    (q2), IP liên quan không có hoạt động khác (q3), mọi alert DNS của cụm được giải thích theo R41 (q5: miền + resolver đã duyệt, trần 20 alert chặn /
+#    6 tên) hoặc không có, mọi alert APT của cụm tới mirror đã duyệt theo R30 (q6) hoặc không có. Một cụm chỉ có chữ ký APT thuộc infra_noise, chỉ TLS
+#    thuộc tls_noise, nên cụm đóng ở đây luôn có ÍT NHẤT một alert DNS TLD: không thể đóng chỉ nhờ hai giá trị NONE_IN_CLUSTER.
+#  - q3 loại alert của chính cụm khỏi tập "quanh cụm" nên q5 / q6 tự kiểm toàn bộ cụm, không suy từ q3 NONE (bài học R40).
+#  - `.ga` và SNI `.ga` không có đường được giải thích (R40, R41): cụm có chúng không bao giờ đóng, bất kể allowlist DNS.
+#
+# KỲ VỌNG THẬT. Đóng được cụm nào còn phụ thuộc allowlist DNS (hiện chỉ `oath.cloud`), resolver đã duyệt trong CMDB (#191, #194) và `dns_queries` (#189).
+# Trên dev, chỉ cụm russellmitchell có resolver trong file CMDB; shaw chưa có (#181). q3 giới hạn trần đóng: kể cả khi mọi miền và resolver được duyệt,
+# dev chỉ đóng được 2 cụm (cl-shaw-306, cl-shaw-697); family này KHÔNG phải cách giảm NE.
+#
+# GIỚI HẠN (tranh luận phản biện / bảo vệ 02/12, cả ba đã tái hiện bằng ca dựng sẵn; Khoa chấp nhận cho v2):
+#  1. q3 chỉ thấy alert có src_ip / dst_ip trùng IP của cụm. Alert không ghi IP nào (dev: 30.572 / 69.851, phần lớn rule 9701) là vô hình: cụm sạch kèm
+#     cùng lúc alert leo thang quyền không có IP vẫn được gợi ý đóng. Cùng giới hạn với tls_noise q1.
+#  2. Alert TLS invalid trong cụm được nhận chỉ theo chữ ký: không câu nào kiểm đích hay số lượng (500 alert tới một IP công khai lạ kèm một truy vấn
+#     DNS hợp lệ vẫn được gợi ý đóng). Cùng giới hạn với tls_noise.
+#  3. q4 (R40) coi mọi chữ ký DNS TLD và APT chưa allowlist quanh cụm là nền bất kể số lượng: luồng giống rút dữ liệu qua DNS cạnh một cụm sạch vẫn
+#     ra attention ROUTINE. Chỉ ảnh hưởng thứ tự xem, verdict vẫn NEEDS_EVIDENCE.
+#  TRƯỚC KHI thêm miền DNS hoặc resolver (shaw, #181): xem tay hai cụm cl-shaw-306 / cl-shaw-697 và quyết giới hạn 1, vì lúc đó đường đóng mới mở thật.
+#
+# R25: KHOA DUYỆT các ô q1 - q6 x 86601 ngày 02/12, sau tranh luận giữa một agent phản biện và một agent bảo vệ (không bên nào bác thẳng ô nào).
+# `provenance: llm_draft` ghi rằng câu do LLM soạn; `approved_by: khoa` là người duyệt.
+schema_version: "1"
+family: suricata_mixed
+version: 3
+description: >-
+  Cụm Suricata 86601 mà mọi chữ ký thuộc tập đã biết (TLS invalid, DNS TLD, APT, `.ga`, bất thường giao thức HTTP / SMTP / TLS, quét hành vi), kể cả cụm một
+  chữ ký. Chỉ gợi ý đóng khi mọi alert DNS / APT của cụm được giải thích bằng allowlist có nguồn; không bao giờ TP.
+selectors:
+  # Chuỗi chính xác neo ^...$. Cần ÍT NHẤT một chữ ký KÍCH HOẠT và mọi chữ ký còn lại là kích hoạt hoặc ĐI KÈM (R24). Disjoint với tls_noise và infra_noise
+  # (hai family đó không cho chữ ký nào trong danh sách kích hoạt) và với web_scan / recon_scan (không có chữ ký nào dưới đây). Chữ ký ngoài tập này
+  # (ET EXPLOIT, MALWARE, Nmap...) thì cụm ở NGOÀI family. Tập khớp đúng `src/tools/blockers.py` (test ghim).
+  suricata_signatures:
+    - "^ET INFO Observed DNS Query to \\.cloud TLD$"
+    - "^ET INFO Observed DNS Query to \\.biz TLD$"
+    - "^ET DNS Query for \\.to TLD$"
+    - "^ET INFO DNS Query for Suspicious \\.ga Domain$"
+    - "^ET INFO Suspicious Domain \\(\\*\\.ga\\) in TLS SNI$"
+    - "^SURICATA HTTP gzip decompression failed$"
+    - "^SURICATA HTTP unable to match response to request$"
+    - "^SURICATA HTTP invalid response chunk len$"
+    - "^SURICATA SMTP no server welcome message$"
+    - "^SURICATA SMTP invalid reply$"
+    - "^SURICATA TLS invalid SSLv2 header$"
+    - "^SURICATA TLS invalid record type$"
+    - "^ET SCAN Behavioral Unusual Port 445 traffic Potential Scan or Infection$"
+  suricata_companion_signatures:
+    - "^SURICATA TLS invalid handshake message$"
+    - "^SURICATA TLS invalid record/traffic$"
+    - "^ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management$"
+questions:
+  - id: q1
+    text: "Chữ ký của các alert TRONG cụm thuộc loại nào (ứng viên nền TLS / DNS TLD / APT chưa xác minh, `.ga`, bất thường giao thức, quét hành vi, hay khác)?"
+    required: true
+    slot: cluster_composition
+    tool: log_search
+    query_template: signatures_in_cluster
+    params:
+      cluster_id: "$cluster.cluster_id"
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q2
+    text: "Cụm còn alert nào không có chữ ký Suricata (chưa biết nó là gì) không?"
+    required: true
+    slot: cluster_unexplained_alerts
+    tool: log_search
+    query_template: alerts_without_signature_in_cluster
+    params:
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q3
+    text: "Có alert nào khác ngoài nhiễu đã biết mang src_ip hoặc dst_ip trùng một IP của cụm (cả nguồn và đích), trên bất kỳ host nào, trong ±6 giờ quanh cụm không? (Alert không ghi IP nào thì câu này không thấy.)"
+    required: true
+    slot: related_ip_activity
+    tool: related_alerts
+    query_template: suspicious_alerts_around_cluster
+    params:
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "6h"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q5
+    text: "Chính cụm còn alert DNS (gồm `.ga`) nào CHƯA được giải thích lành tính không (miền / resolver chưa duyệt, thiếu `dns_queries`, `dns_query` lệch câu đầu, kiểu bản ghi lạ, tên quá 5 nhãn x 32 ký tự hay 100 ký tự, cụm vượt trần alert không phải nhiễu)?"
+    required: true
+    slot: dns_in_cluster_explained
+    tool: log_search
+    query_template: dns_in_cluster_explained
+    params:
+      cluster_id: "$cluster.cluster_id"
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q6
+    text: "Chính cụm còn alert APT nào CHƯA tới mirror đã duyệt không (Host header, IP đích, và đường dẫn đối với kho dùng chung phải cùng khớp một mục allowlist)?"
+    required: true
+    slot: apt_in_cluster_explained
+    tool: log_search
+    query_template: apt_in_cluster_explained
+    params:
+      cluster_id: "$cluster.cluster_id"
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- câu BƯỚC 2: chỉ chia tầng ưu tiên (R40), không đổi verdict và không có dòng đóng ---
+  - id: q4
+    text: "Trong các alert đang chặn việc đóng cụm (q3), có loại nào KHÔNG thuộc nhóm nền đã duyệt (DNS TLD, APT chưa allowlist) hoặc không rõ loại không?"
+    required: false
+    slot: blockers_summary
+    tool: related_alerts
+    query_template: blockers_breakdown
+    stage: 2
+    ask_when: {related_ip_activity: [FOUND]}
+    params:
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "6h"
+      cluster_id: "$cluster.cluster_id"
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- coverage gate B (05/12): bằng chứng âm tính (q1 NONE, q2 NARROW) chỉ có giá trị khi cảm biến hoạt động và dữ liệu về đủ; dev không có tín hiệu độc lập
+  # (docs/coverage_survey.md). required: false vì thiếu phê duyệt (mặc định) ra UNRESOLVED và chỉ dòng đóng bị chặn (MISSING_EVIDENCE).
+  - id: q10
+    text: "Mọi nguồn cần để trả lời các câu hỏi đóng (theo khai báo, không chỉ nguồn xuất hiện trong cụm) có bằng chứng đã hoạt động và dữ liệu đã về đủ, không chỉ khai báo, trong ±6 giờ quanh cụm và trong phần dữ liệu đã thu thập không?"
+    required: false
+    slot: observation_coverage
+    tool: related_alerts
+    query_template: observation_coverage
+    params:
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "6h"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: VERIFIED, NONE: NOT_VERIFIED}
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+fact_slots:
+  cluster_composition:
+    description: >-
+      Lớp nặng nhất trong các chữ ký của cụm (đọc từng alert): OTHER > HAS_SCAN > HAS_PROTOCOL_ANOMALY > HAS_GA > BACKGROUND_CANDIDATE. BACKGROUND_CANDIDATE chỉ
+      nghĩa mọi chữ ký thuộc TLS noise / DNS TLD / APT, KHÔNG phải nhiễu đã xác minh. Alert thiếu chữ ký hoặc quá 50 chữ ký thì UNRESOLVED.
+    values: [BACKGROUND_CANDIDATE, HAS_GA, HAS_PROTOCOL_ANOMALY, HAS_SCAN, OTHER]
+  cluster_unexplained_alerts:
+    description: Cụm còn alert không có chữ ký Suricata, tức còn dữ kiện chưa biết là gì.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  related_ip_activity:
+    description: Một IP mà cụm liên quan (nguồn hoặc đích) có alert ngoài nhiễu đã biết, trên bất kỳ host nào, trong ±6 giờ quanh cụm.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  dns_in_cluster_explained:
+    description: >-
+      Alert DNS của chính cụm: ALL_APPROVED nếu mọi alert đều được giải thích theo R41, NOT_ALL_APPROVED nếu còn alert chưa giải thích (kể cả `.ga`),
+      NONE_IN_CLUSTER nếu cụm không có alert DNS.
+    values: [ALL_APPROVED, NOT_ALL_APPROVED, NONE_IN_CLUSTER]
+    absence_values: [NONE_IN_CLUSTER]
+  apt_in_cluster_explained:
+    description: >-
+      Alert APT của chính cụm: ALL_APPROVED nếu mọi alert tới mirror đã duyệt (R30), NOT_ALL_APPROVED nếu còn alert chưa xác nhận, NONE_IN_CLUSTER nếu cụm
+      không có alert APT.
+    values: [ALL_APPROVED, NOT_ALL_APPROVED, NONE_IN_CLUSTER]
+    absence_values: [NONE_IN_CLUSTER]
+  blockers_summary:
+    description: "Loại alert chặn quanh cụm (q4, lượt 2): OTHER_PRESENT nếu có loại không thuộc nhóm nền đã duyệt hoặc không rõ loại, BACKGROUND_ONLY nếu mọi loại đều thuộc nhóm nền, ALL_EXPLAINED nếu mọi alert chặn là DNS lành tính đã giải thích (R41). Chỉ để chia tầng ưu tiên."
+    values: [OTHER_PRESENT, BACKGROUND_ONLY, ALL_EXPLAINED]
+  observation_coverage:
+    description: "Declared, operational và data coverage (config/coverage.yaml) đều phủ trọn ±6 giờ quanh cụm cho MỌI nguồn trong inventory đã khai báo, và dữ liệu đã thu thập tới hết cửa sổ. VERIFIED là điều kiện đóng; chỉ có declared, hoặc thiếu một lớp của một nguồn, thì UNRESOLVED (không phải \"không phủ\"). NOT_VERIFIED dành cho bằng chứng chủ động về gián đoạn, v0 chưa sinh giá trị này."
+    values: [VERIFIED, NOT_VERIFIED]
+decisive_slots: [cluster_composition, cluster_unexplained_alerts, related_ip_activity, dns_in_cluster_explained, apt_in_cluster_explained]
+entailment:
+  # Dòng 1: lớp chữ ký không phải nền thì KHÔNG đóng, đặt trước dòng đóng để ghi rõ lý do (chỉ NEEDS_EVIDENCE; không có TP).
+  - when: {cluster_composition: [HAS_GA, HAS_PROTOCOL_ANOMALY, HAS_SCAN, OTHER]}
+    verdict: NEEDS_EVIDENCE
+    note: cụm có chữ ký `.ga`, bất thường giao thức, quét hành vi hoặc chữ ký lạ; không có căn cứ lành tính nên chuyển cho người (attention HIGH), không gán TP
+  # Dòng 2: dòng đóng duy nhất. Cả năm điều kiện phải có giá trị thật; UNRESOLVED không bao giờ khớp (entailment._matches).
+  - when: {cluster_composition: BACKGROUND_CANDIDATE, cluster_unexplained_alerts: NONE, related_ip_activity: NONE, dns_in_cluster_explained: [ALL_APPROVED, NONE_IN_CLUSTER], apt_in_cluster_explained: [ALL_APPROVED, NONE_IN_CLUSTER], observation_coverage: VERIFIED}
+    requires_resolved: [observation_coverage]
+    verdict: BTP
+    close_suggestion: true
+    note: mọi chữ ký của cụm là nhiễu TLS / DNS TLD / APT, mọi alert DNS được giải thích theo R41 và mọi alert APT tới mirror đã duyệt (R30), không alert thiếu chữ ký, và các IP liên quan không có hoạt động đáng ngờ nào khác trong ±6 giờ
+  - otherwise: NEEDS_EVIDENCE
+tests: ["tests/suricata_mixed/*.json"]

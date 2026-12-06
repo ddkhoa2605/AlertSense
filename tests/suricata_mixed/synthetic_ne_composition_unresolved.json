@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_composition_unresolved",
+  "description": "q1 UNRESOLVED (alert thiếu chữ ký hoặc quá 50 chữ ký): không biết cụm gồm gì nên không đóng.",
+  "rule_id": "86601",
+  "fact_slots": {
+    "cluster_composition": "UNRESOLVED",
+    "cluster_unexplained_alerts": "NONE",
+    "related_ip_activity": "NONE",
+    "dns_in_cluster_explained": "ALL_APPROVED",
+    "apt_in_cluster_explained": "ALL_APPROVED",
+    "blockers_summary": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

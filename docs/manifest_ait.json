@@ -1,0 +1,2358 @@
+{
+ "scenarios": [
+  {
+   "scenario": "russellmitchell",
+   "split": "dev",
+   "stages": {
+    "raw": {
+     "alerts": 41488,
+     "skipped_lines": 0,
+     "duplicate_location": 14030
+    },
+    "normalized": {
+     "alerts": 27458,
+     "filtered_not_in_normalized": 0
+    },
+    "clusters": {
+     "clusters": 1679,
+     "alerts": 27458
+    },
+    "labels": {
+     "clusters": 1679,
+     "alerts": 27458,
+     "primary_label": {
+      "BENIGN": 1636,
+      "MALICIOUS": 43
+     }
+    }
+   },
+   "by_key": {
+    "S:2013504": {
+     "raw": 310,
+     "normalized": 310,
+     "clustered": 310,
+     "labeled": 310
+    },
+    "S:2024364": {
+     "raw": 27,
+     "normalized": 27,
+     "clustered": 27,
+     "labeled": 27
+    },
+    "S:2027863": {
+     "raw": 9,
+     "normalized": 9,
+     "clustered": 9,
+     "labeled": 9
+    },
+    "S:2027865": {
+     "raw": 9,
+     "normalized": 9,
+     "clustered": 9,
+     "labeled": 9
+    },
+    "S:2220000": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "S:2220006": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "S:2221001": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2221004": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "S:2221010": {
+     "raw": 16,
+     "normalized": 16,
+     "clustered": 16,
+     "labeled": 16
+    },
+    "S:2230000": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "S:2230002": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2230003": {
+     "raw": 4396,
+     "normalized": 4396,
+     "clustered": 4396,
+     "labeled": 4396
+    },
+    "S:2230010": {
+     "raw": 4402,
+     "normalized": 4402,
+     "clustered": 4402,
+     "labeled": 4402
+    },
+    "W:20100": {
+     "raw": 47,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20101": {
+     "raw": 8958,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20151": {
+     "raw": 51,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20152": {
+     "raw": 123,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20162": {
+     "raw": 7,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:2501": {
+     "raw": 30,
+     "normalized": 30,
+     "clustered": 30,
+     "labeled": 30
+    },
+    "W:30305": {
+     "raw": 31,
+     "normalized": 31,
+     "clustered": 31,
+     "labeled": 31
+    },
+    "W:30306": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:31101": {
+     "raw": 7105,
+     "normalized": 7105,
+     "clustered": 7105,
+     "labeled": 7105
+    },
+    "W:31104": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:31122": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:31151": {
+     "raw": 550,
+     "normalized": 550,
+     "clustered": 550,
+     "labeled": 550
+    },
+    "W:31516": {
+     "raw": 6,
+     "normalized": 6,
+     "clustered": 6,
+     "labeled": 6
+    },
+    "W:52507": {
+     "raw": 776,
+     "normalized": 776,
+     "clustered": 776,
+     "labeled": 776
+    },
+    "W:5304": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:5402": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:5501": {
+     "raw": 14,
+     "normalized": 14,
+     "clustered": 14,
+     "labeled": 14
+    },
+    "W:5502": {
+     "raw": 10,
+     "normalized": 10,
+     "clustered": 10,
+     "labeled": 10
+    },
+    "W:5503": {
+     "raw": 15,
+     "normalized": 15,
+     "clustered": 15,
+     "labeled": 15
+    },
+    "W:5706": {
+     "raw": 10,
+     "normalized": 10,
+     "clustered": 10,
+     "labeled": 10
+    },
+    "W:5715": {
+     "raw": 6,
+     "normalized": 6,
+     "clustered": 6,
+     "labeled": 6
+    },
+    "W:80730": {
+     "raw": 24,
+     "normalized": 24,
+     "clustered": 24,
+     "labeled": 24
+    },
+    "W:9701": {
+     "raw": 14436,
+     "normalized": 9624,
+     "clustered": 9624,
+     "labeled": 9624
+    },
+    "W:9705": {
+     "raw": 91,
+     "normalized": 60,
+     "clustered": 60,
+     "labeled": 60
+    },
+    "W:9751": {
+     "raw": 5,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    }
+   },
+   "dnsteal_trace": {
+    "biz_query": {
+     "raw": 6,
+     "normalized": 6,
+     "clustered": 6,
+     "clusters": 1,
+     "labeled": 6
+    },
+    "r3_name_pattern": {
+     "raw": 0,
+     "normalized": 0,
+     "clustered": 0,
+     "clusters": 0,
+     "labeled": 0
+    },
+    "labeled_clusters_with_dnsteal_step": 0
+   },
+   "capability": {
+    "S:2013504": {
+     "src_ip": 310,
+     "dst_ip": 310,
+     "src_port": 310,
+     "dst_port": 310,
+     "flow_id": 310,
+     "user": 0,
+     "auth_session": 0,
+     "url": 310,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2024364": {
+     "src_ip": 27,
+     "dst_ip": 27,
+     "src_port": 27,
+     "dst_port": 27,
+     "flow_id": 27,
+     "user": 0,
+     "auth_session": 0,
+     "url": 27,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2027863": {
+     "src_ip": 9,
+     "dst_ip": 9,
+     "src_port": 9,
+     "dst_port": 9,
+     "flow_id": 9,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 9,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2027865": {
+     "src_ip": 9,
+     "dst_ip": 9,
+     "src_port": 9,
+     "dst_port": 9,
+     "flow_id": 9,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 9,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2220000": {
+     "src_ip": 4,
+     "dst_ip": 4,
+     "src_port": 4,
+     "dst_port": 4,
+     "flow_id": 4,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2220006": {
+     "src_ip": 4,
+     "dst_ip": 4,
+     "src_port": 4,
+     "dst_port": 4,
+     "flow_id": 4,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221001": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221004": {
+     "src_ip": 1,
+     "dst_ip": 1,
+     "src_port": 1,
+     "dst_port": 1,
+     "flow_id": 1,
+     "user": 0,
+     "auth_session": 0,
+     "url": 1,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221010": {
+     "src_ip": 16,
+     "dst_ip": 16,
+     "src_port": 16,
+     "dst_port": 16,
+     "flow_id": 16,
+     "user": 0,
+     "auth_session": 0,
+     "url": 16,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2230000": {
+     "src_ip": 4,
+     "dst_ip": 4,
+     "src_port": 4,
+     "dst_port": 4,
+     "flow_id": 4,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2230002": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 2
+    },
+    "S:2230003": {
+     "src_ip": 4396,
+     "dst_ip": 4396,
+     "src_port": 4396,
+     "dst_port": 4396,
+     "flow_id": 4396,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 4396,
+     "tls_ja3": 4396
+    },
+    "S:2230010": {
+     "src_ip": 4402,
+     "dst_ip": 4402,
+     "src_port": 4402,
+     "dst_port": 4402,
+     "flow_id": 4402,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 4396,
+     "tls_ja3": 4398
+    },
+    "W:2501": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:30305": {
+     "src_ip": 31,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:30306": {
+     "src_ip": 1,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31101": {
+     "src_ip": 7105,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 7105,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31104": {
+     "src_ip": 2,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31122": {
+     "src_ip": 1,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 1,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31151": {
+     "src_ip": 550,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 550,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31516": {
+     "src_ip": 6,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 6,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:52507": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5304": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 1,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5402": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 2,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5501": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 14,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5502": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 10,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5503": {
+     "src_ip": 15,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 15,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5706": {
+     "src_ip": 10,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5715": {
+     "src_ip": 6,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 6,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:80730": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9701": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 9624,
+     "auth_session": 9624,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9705": {
+     "src_ip": 60,
+     "dst_ip": 60,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 60,
+     "auth_session": 60,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9751": {
+     "src_ip": 4,
+     "dst_ip": 4,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 4,
+     "auth_session": 4,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    }
+   },
+   "sha256": {
+    "raw": "da4b882de7df765d4fbedd772a5bf892e7a440580d3654c585d6d124bfb94832",
+    "normalized_content": "146cee593d3fc7eff66137b2df81db4653efa2eae90ab16ffa94d48177bd0b78",
+    "clusters": "091e55c23a604eec3005063d0e37e44649d026621a4f9e1afd1c14befeb9dc3f",
+    "labels": "98ee776e4d8a09b64df149965ba81f68726311f0dd6ff86a40dbba37f3efe1db"
+   }
+  },
+  {
+   "scenario": "shaw",
+   "split": "dev",
+   "stages": {
+    "raw": {
+     "alerts": 68539,
+     "skipped_lines": 0,
+     "duplicate_location": 26146
+    },
+    "normalized": {
+     "alerts": 42393,
+     "filtered_not_in_normalized": 0
+    },
+    "clusters": {
+     "clusters": 3360,
+     "alerts": 42393
+    },
+    "labels": {
+     "clusters": 3360,
+     "alerts": 42393,
+     "primary_label": {
+      "BENIGN": 3347,
+      "MALICIOUS": 13
+     }
+    }
+   },
+   "by_key": {
+    "S:2001569": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2013504": {
+     "raw": 516,
+     "normalized": 516,
+     "clustered": 516,
+     "labeled": 516
+    },
+    "S:2025105": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "S:2025109": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "S:2027757": {
+     "raw": 15,
+     "normalized": 15,
+     "clustered": 15,
+     "labeled": 15
+    },
+    "S:2027865": {
+     "raw": 95,
+     "normalized": 95,
+     "clustered": 95,
+     "labeled": 95
+    },
+    "S:2221001": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2221004": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2230003": {
+     "raw": 8026,
+     "normalized": 8026,
+     "clustered": 8026,
+     "labeled": 8026
+    },
+    "S:2230010": {
+     "raw": 8026,
+     "normalized": 8026,
+     "clustered": 8026,
+     "labeled": 8026
+    },
+    "W:20100": {
+     "raw": 28,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20101": {
+     "raw": 16269,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20151": {
+     "raw": 109,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20152": {
+     "raw": 269,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20161": {
+     "raw": 3,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20162": {
+     "raw": 30,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:2501": {
+     "raw": 58,
+     "normalized": 58,
+     "clustered": 58,
+     "labeled": 58
+    },
+    "W:30305": {
+     "raw": 7,
+     "normalized": 7,
+     "clustered": 7,
+     "labeled": 7
+    },
+    "W:30306": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:31101": {
+     "raw": 4860,
+     "normalized": 4860,
+     "clustered": 4860,
+     "labeled": 4860
+    },
+    "W:31104": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:31122": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:31151": {
+     "raw": 368,
+     "normalized": 368,
+     "clustered": 368,
+     "labeled": 368
+    },
+    "W:31509": {
+     "raw": 3,
+     "normalized": 3,
+     "clustered": 3,
+     "labeled": 3
+    },
+    "W:31516": {
+     "raw": 12,
+     "normalized": 12,
+     "clustered": 12,
+     "labeled": 12
+    },
+    "W:52507": {
+     "raw": 1291,
+     "normalized": 1291,
+     "clustered": 1291,
+     "labeled": 1291
+    },
+    "W:5304": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:5402": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:5403": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:5501": {
+     "raw": 8,
+     "normalized": 8,
+     "clustered": 8,
+     "labeled": 8
+    },
+    "W:5502": {
+     "raw": 6,
+     "normalized": 6,
+     "clustered": 6,
+     "labeled": 6
+    },
+    "W:5503": {
+     "raw": 178,
+     "normalized": 178,
+     "clustered": 178,
+     "labeled": 178
+    },
+    "W:5551": {
+     "raw": 17,
+     "normalized": 17,
+     "clustered": 17,
+     "labeled": 17
+    },
+    "W:5706": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:5715": {
+     "raw": 3,
+     "normalized": 3,
+     "clustered": 3,
+     "labeled": 3
+    },
+    "W:80730": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "W:9701": {
+     "raw": 28080,
+     "normalized": 18720,
+     "clustered": 18720,
+     "labeled": 18720
+    },
+    "W:9705": {
+     "raw": 224,
+     "normalized": 147,
+     "clustered": 147,
+     "labeled": 147
+    },
+    "W:9751": {
+     "raw": 10,
+     "normalized": 9,
+     "clustered": 9,
+     "labeled": 9
+    }
+   },
+   "dnsteal_trace": {
+    "biz_query": {
+     "raw": 0,
+     "normalized": 0,
+     "clustered": 0,
+     "clusters": 0,
+     "labeled": 0
+    },
+    "r3_name_pattern": {
+     "raw": 0,
+     "normalized": 0,
+     "clustered": 0,
+     "clusters": 0,
+     "labeled": 0
+    },
+    "labeled_clusters_with_dnsteal_step": 0
+   },
+   "capability": {
+    "S:2001569": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2013504": {
+     "src_ip": 516,
+     "dst_ip": 516,
+     "src_port": 516,
+     "dst_port": 516,
+     "flow_id": 516,
+     "user": 0,
+     "auth_session": 0,
+     "url": 516,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2025105": {
+     "src_ip": 4,
+     "dst_ip": 4,
+     "src_port": 4,
+     "dst_port": 4,
+     "flow_id": 4,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 4,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2025109": {
+     "src_ip": 4,
+     "dst_ip": 4,
+     "src_port": 4,
+     "dst_port": 4,
+     "flow_id": 4,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 4,
+     "tls_ja3": 4
+    },
+    "S:2027757": {
+     "src_ip": 15,
+     "dst_ip": 15,
+     "src_port": 15,
+     "dst_port": 15,
+     "flow_id": 15,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 15,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2027865": {
+     "src_ip": 95,
+     "dst_ip": 95,
+     "src_port": 95,
+     "dst_port": 95,
+     "flow_id": 95,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 95,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221001": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221004": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2230003": {
+     "src_ip": 8026,
+     "dst_ip": 8026,
+     "src_port": 8026,
+     "dst_port": 8026,
+     "flow_id": 8026,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 8026,
+     "tls_ja3": 8026
+    },
+    "S:2230010": {
+     "src_ip": 8026,
+     "dst_ip": 8026,
+     "src_port": 8026,
+     "dst_port": 8026,
+     "flow_id": 8026,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 8026,
+     "tls_ja3": 8026
+    },
+    "W:2501": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:30305": {
+     "src_ip": 7,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:30306": {
+     "src_ip": 1,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31101": {
+     "src_ip": 4860,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 4860,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31104": {
+     "src_ip": 2,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31122": {
+     "src_ip": 2,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31151": {
+     "src_ip": 368,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 368,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31509": {
+     "src_ip": 3,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 3,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31516": {
+     "src_ip": 12,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 12,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:52507": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5304": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 1,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5402": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 2,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5403": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 1,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5501": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 8,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5502": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 6,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5503": {
+     "src_ip": 178,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 178,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5551": {
+     "src_ip": 17,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 17,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5706": {
+     "src_ip": 1,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5715": {
+     "src_ip": 3,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 3,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:80730": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9701": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 18720,
+     "auth_session": 18720,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9705": {
+     "src_ip": 147,
+     "dst_ip": 147,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 147,
+     "auth_session": 147,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9751": {
+     "src_ip": 9,
+     "dst_ip": 9,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 9,
+     "auth_session": 9,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    }
+   },
+   "sha256": {
+    "raw": "45e34b65ce08c6a49b0ba52a4f36dbe5829d26240a2acccf8b3842201b6afca8",
+    "normalized_content": "2ccdcba4f2020768f7ad35b6783f48d7254f12b9cca9e70ea49b8b4ed13c2491",
+    "clusters": "091e55c23a604eec3005063d0e37e44649d026621a4f9e1afd1c14befeb9dc3f",
+    "labels": "98ee776e4d8a09b64df149965ba81f68726311f0dd6ff86a40dbba37f3efe1db"
+   }
+  },
+  {
+   "scenario": "santos",
+   "split": "val",
+   "stages": {
+    "raw": {
+     "alerts": 126513,
+     "skipped_lines": 0,
+     "duplicate_location": 53993
+    },
+    "normalized": {
+     "alerts": 72520,
+     "filtered_not_in_normalized": 0
+    },
+    "clusters": {
+     "clusters": 2878,
+     "alerts": 72520
+    },
+    "labels": {
+     "clusters": 75,
+     "alerts": 11883,
+     "primary_label": {
+      "BENIGN": 50,
+      "MALICIOUS": 25
+     }
+    }
+   },
+   "by_key": {
+    "S:2013504": {
+     "raw": 315,
+     "normalized": 315,
+     "clustered": 315,
+     "labeled": 0
+    },
+    "S:2024364": {
+     "raw": 15,
+     "normalized": 15,
+     "clustered": 15,
+     "labeled": 6
+    },
+    "S:2025105": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 0
+    },
+    "S:2025109": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 0
+    },
+    "S:2027757": {
+     "raw": 6,
+     "normalized": 6,
+     "clustered": 6,
+     "labeled": 0
+    },
+    "S:2027758": {
+     "raw": 18,
+     "normalized": 18,
+     "clustered": 18,
+     "labeled": 0
+    },
+    "S:2027863": {
+     "raw": 25717,
+     "normalized": 25717,
+     "clustered": 25717,
+     "labeled": 0
+    },
+    "S:2027865": {
+     "raw": 23,
+     "normalized": 23,
+     "clustered": 23,
+     "labeled": 0
+    },
+    "S:2029706": {
+     "raw": 47,
+     "normalized": 47,
+     "clustered": 47,
+     "labeled": 0
+    },
+    "S:2029707": {
+     "raw": 21,
+     "normalized": 21,
+     "clustered": 21,
+     "labeled": 0
+    },
+    "S:2029709": {
+     "raw": 27,
+     "normalized": 27,
+     "clustered": 27,
+     "labeled": 0
+    },
+    "S:2220000": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2220006": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2221001": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 0
+    },
+    "S:2221004": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 0
+    },
+    "S:2221010": {
+     "raw": 54,
+     "normalized": 54,
+     "clustered": 54,
+     "labeled": 2
+    },
+    "S:2230000": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 1
+    },
+    "S:2230002": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "S:2230003": {
+     "raw": 8922,
+     "normalized": 8922,
+     "clustered": 8922,
+     "labeled": 6
+    },
+    "S:2230010": {
+     "raw": 8926,
+     "normalized": 8926,
+     "clustered": 8926,
+     "labeled": 9
+    },
+    "S:2230027": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 0
+    },
+    "S:2240001": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 0
+    },
+    "W:20100": {
+     "raw": 94,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20101": {
+     "raw": 42007,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20151": {
+     "raw": 194,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20152": {
+     "raw": 1470,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20161": {
+     "raw": 8,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:20162": {
+     "raw": 339,
+     "normalized": 0,
+     "clustered": 0,
+     "labeled": 0
+    },
+    "W:2501": {
+     "raw": 60,
+     "normalized": 60,
+     "clustered": 60,
+     "labeled": 12
+    },
+    "W:30305": {
+     "raw": 7,
+     "normalized": 7,
+     "clustered": 7,
+     "labeled": 7
+    },
+    "W:30306": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:31101": {
+     "raw": 7163,
+     "normalized": 7163,
+     "clustered": 7163,
+     "labeled": 7163
+    },
+    "W:31104": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:31122": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "W:31151": {
+     "raw": 551,
+     "normalized": 551,
+     "clustered": 551,
+     "labeled": 551
+    },
+    "W:31509": {
+     "raw": 16,
+     "normalized": 16,
+     "clustered": 16,
+     "labeled": 6
+    },
+    "W:31516": {
+     "raw": 12,
+     "normalized": 12,
+     "clustered": 12,
+     "labeled": 12
+    },
+    "W:52507": {
+     "raw": 760,
+     "normalized": 760,
+     "clustered": 760,
+     "labeled": 16
+    },
+    "W:5304": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:5402": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:5403": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:5501": {
+     "raw": 9,
+     "normalized": 9,
+     "clustered": 9,
+     "labeled": 9
+    },
+    "W:5502": {
+     "raw": 7,
+     "normalized": 7,
+     "clustered": 7,
+     "labeled": 7
+    },
+    "W:5503": {
+     "raw": 37,
+     "normalized": 37,
+     "clustered": 37,
+     "labeled": 12
+    },
+    "W:5551": {
+     "raw": 1,
+     "normalized": 1,
+     "clustered": 1,
+     "labeled": 1
+    },
+    "W:5706": {
+     "raw": 5,
+     "normalized": 5,
+     "clustered": 5,
+     "labeled": 5
+    },
+    "W:5715": {
+     "raw": 2,
+     "normalized": 2,
+     "clustered": 2,
+     "labeled": 2
+    },
+    "W:80730": {
+     "raw": 4,
+     "normalized": 4,
+     "clustered": 4,
+     "labeled": 4
+    },
+    "W:9701": {
+     "raw": 29547,
+     "normalized": 19698,
+     "clustered": 19698,
+     "labeled": 4022
+    },
+    "W:9705": {
+     "raw": 96,
+     "normalized": 64,
+     "clustered": 64,
+     "labeled": 12
+    }
+   },
+   "dnsteal_trace": {
+    "biz_query": {
+     "raw": 25708,
+     "normalized": 25708,
+     "clustered": 25708,
+     "clusters": 3,
+     "labeled": 0
+    },
+    "r3_name_pattern": {
+     "raw": 171,
+     "normalized": 171,
+     "clustered": 171,
+     "clusters": 1,
+     "labeled": 0
+    },
+    "labeled_clusters_with_dnsteal_step": 0
+   },
+   "capability": {
+    "S:2013504": {
+     "src_ip": 315,
+     "dst_ip": 315,
+     "src_port": 315,
+     "dst_port": 315,
+     "flow_id": 315,
+     "user": 0,
+     "auth_session": 0,
+     "url": 315,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2024364": {
+     "src_ip": 15,
+     "dst_ip": 15,
+     "src_port": 15,
+     "dst_port": 15,
+     "flow_id": 15,
+     "user": 0,
+     "auth_session": 0,
+     "url": 15,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2025105": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 2,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2025109": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 2,
+     "tls_ja3": 2
+    },
+    "S:2027757": {
+     "src_ip": 6,
+     "dst_ip": 6,
+     "src_port": 6,
+     "dst_port": 6,
+     "flow_id": 6,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 6,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2027758": {
+     "src_ip": 18,
+     "dst_ip": 18,
+     "src_port": 18,
+     "dst_port": 18,
+     "flow_id": 18,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 18,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2027863": {
+     "src_ip": 25717,
+     "dst_ip": 25717,
+     "src_port": 25717,
+     "dst_port": 25717,
+     "flow_id": 25717,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 25717,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2027865": {
+     "src_ip": 23,
+     "dst_ip": 23,
+     "src_port": 23,
+     "dst_port": 23,
+     "flow_id": 23,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 23,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2029706": {
+     "src_ip": 47,
+     "dst_ip": 47,
+     "src_port": 47,
+     "dst_port": 47,
+     "flow_id": 47,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 47,
+     "tls_ja3": 47
+    },
+    "S:2029707": {
+     "src_ip": 21,
+     "dst_ip": 21,
+     "src_port": 21,
+     "dst_port": 21,
+     "flow_id": 21,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 21,
+     "tls_ja3": 21
+    },
+    "S:2029709": {
+     "src_ip": 27,
+     "dst_ip": 27,
+     "src_port": 27,
+     "dst_port": 27,
+     "flow_id": 27,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 27,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2220000": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2220006": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221001": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221004": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2221010": {
+     "src_ip": 54,
+     "dst_ip": 54,
+     "src_port": 54,
+     "dst_port": 54,
+     "flow_id": 54,
+     "user": 0,
+     "auth_session": 0,
+     "url": 54,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2230000": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "S:2230002": {
+     "src_ip": 2,
+     "dst_ip": 2,
+     "src_port": 2,
+     "dst_port": 2,
+     "flow_id": 2,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 2
+    },
+    "S:2230003": {
+     "src_ip": 8922,
+     "dst_ip": 8922,
+     "src_port": 8922,
+     "dst_port": 8922,
+     "flow_id": 8922,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 8922,
+     "tls_ja3": 8922
+    },
+    "S:2230010": {
+     "src_ip": 8926,
+     "dst_ip": 8926,
+     "src_port": 8926,
+     "dst_port": 8926,
+     "flow_id": 8926,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 8922,
+     "tls_ja3": 8924
+    },
+    "S:2230027": {
+     "src_ip": 4,
+     "dst_ip": 4,
+     "src_port": 4,
+     "dst_port": 4,
+     "flow_id": 4,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 4,
+     "tls_ja3": 4
+    },
+    "S:2240001": {
+     "src_ip": 1,
+     "dst_ip": 1,
+     "src_port": 1,
+     "dst_port": 1,
+     "flow_id": 1,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:2501": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:30305": {
+     "src_ip": 7,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:30306": {
+     "src_ip": 1,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31101": {
+     "src_ip": 7163,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 7163,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31104": {
+     "src_ip": 2,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 2,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31122": {
+     "src_ip": 4,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 4,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31151": {
+     "src_ip": 551,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 551,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31509": {
+     "src_ip": 16,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 16,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:31516": {
+     "src_ip": 12,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 12,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:52507": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5304": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 1,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5402": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 2,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5403": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 2,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5501": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 9,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5502": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 7,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5503": {
+     "src_ip": 37,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 37,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5551": {
+     "src_ip": 1,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 1,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5706": {
+     "src_ip": 5,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:5715": {
+     "src_ip": 2,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 2,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:80730": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 0,
+     "auth_session": 0,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9701": {
+     "src_ip": 0,
+     "dst_ip": 0,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 19698,
+     "auth_session": 19698,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    },
+    "W:9705": {
+     "src_ip": 64,
+     "dst_ip": 64,
+     "src_port": 0,
+     "dst_port": 0,
+     "flow_id": 0,
+     "user": 64,
+     "auth_session": 64,
+     "url": 0,
+     "dns_query": 0,
+     "tls_sni": 0,
+     "tls_ja3": 0
+    }
+   },
+   "sha256": {
+    "raw": "df298d52ab555a75b1e6a60e80aae973e845d85ba9875d001bd2f5f4f3b5097b",
+    "normalized_content": "ff4fc587a1b055f3757ba382c1f6d3669f27b10d42cd1fc60d42aa58f1e5b34d",
+    "clusters": "d2f3ef2144a6d4bb47131737b6d4633c1ee2432132a58bfc9c8048011e322c2d",
+    "labels": "28a9983596049b12089882b86837f64abc2cb313a050117c661b84a198dc27e1"
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_tp_low_5706_scan_then_login_is_not_critical",
+  "description": "Quét rồi đăng nhập thành công từ cùng nguồn: vẫn TP LOW (dòng 1); không có dòng nâng priority theo q6",
+  "rule_id": "5706",
+  "fact_slots": {
+    "scan_activity": "FOUND",
+    "ssh_exchange_after": "FOUND",
+    "source_host_breadth": "BROAD",
+    "auth_failures_from_source": "NONE",
+    "auth_success_after_scan": "FOUND"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

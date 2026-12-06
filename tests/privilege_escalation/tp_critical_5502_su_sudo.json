@@ -1,0 +1,22 @@
+{
+  "name": "tp_critical_5502_su_sudo",
+  "description": "Đóng phiên su / sudo sau khi host bị quét: CRITICAL",
+  "rule_id": "5502",
+  "fact_slots": {
+    "session_via": "SU_SUDO",
+    "actor_class": "PRIVILEGED_ADMIN",
+    "host_recently_attacked": "FOUND",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "CRITICAL",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1366",
+    "cl-shaw-2378"
+  ]
+}

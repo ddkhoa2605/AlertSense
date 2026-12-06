@@ -1,0 +1,19 @@
+{
+  "schema_version": "1",
+  "run_id": "run-20261116-dev-D-01",
+  "config": "D",
+  "split": "dev",
+  "git_sha": "af50013",
+  "git_tag": null,
+  "cluster_config_version": "v1",
+  "context_tag": "context-v1",
+  "policy_versions": {"web_scan": 1},
+  "template_versions": {"wazuh-5503": 1},
+  "prompt_hashes": {"fact_extractor.md": "0000000000000000000000000000000000000000000000000000000000000000"},
+  "model": "claude-haiku-5-5",
+  "temperature": null,
+  "effort": "medium",
+  "repeat_index": 1,
+  "started_at": "2026-11-16T05:12:00Z",
+  "finished_at": null
+}

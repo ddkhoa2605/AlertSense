@@ -1,0 +1,1000 @@
+{
+  "license_note": "Trích từ AIT-LDS v2.0 (CC BY-NC-SA 4.0, https://zenodo.org/records/5789064). Chỉ giữ các dòng `deb ...` công khai (URL kho) và vài cờ cấu hình, không bản sao tệp; dùng cho nghiên cứu / kiểm thử, không phân phối lại dữ liệu gốc. Ba tệp provisioning và `server_configs` đọc từ ait-aecid/kyoushi-environment và ait-aecid/alert-data-set (GPL-3.0), ghim commit; chỉ trích sự kiện cấu hình (tên kho, cờ), không sao chép mã.",
+  "pinned_commits": {
+    "alert-data-set": "ce927ddaeaa674f6909e1de676fa7dc293e393bd",
+    "kyoushi-environment": "cb905f49e49ebaac1ec31d60b101904bb19c3445"
+  },
+  "provisioning": {
+    "apt_repositories": [
+      {
+        "hosts": "cloud_share",
+        "repo": "ppa:ondrej/php"
+      }
+    ],
+    "audit_disables_ppa_on": [
+      {
+        "hosts": "servers",
+        "when": "ansible_distribution == 'Debian'"
+      }
+    ],
+    "suricata_use_ppa_default": true
+  },
+  "scenarios": [
+    {
+      "hosts": [
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "proxied",
+            "servers"
+          ],
+          "host_dir": "cloud_share",
+          "hostname": "cloud-share",
+          "observed_apt_alerts": {
+            "canonical": 18,
+            "oisf_ppa": 4,
+            "ondrej_ppa": 5,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "OBSERVED"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT",
+                "OBSERVED"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_PROVISIONING",
+                "OBSERVED"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Debian",
+          "gathered_apt_lists": {},
+          "groups": [
+            "internet",
+            "mailserver"
+          ],
+          "host_dir": "davey_mail",
+          "hostname": "davey-mail",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "stretch",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": null
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dnsservers",
+            "internet"
+          ],
+          "host_dir": "inet-dns",
+          "hostname": "inet-dns",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": null
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dnsservers",
+            "servers"
+          ],
+          "host_dir": "inet-firewall",
+          "hostname": "inet-firewall",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "intranet",
+            "servers",
+            "share"
+          ],
+          "host_dir": "internal_share",
+          "hostname": "internal-share",
+          "observed_apt_alerts": {
+            "canonical": 21,
+            "oisf_ppa": 4,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "OBSERVED"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT",
+                "OBSERVED"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "intranet",
+            "servers"
+          ],
+          "host_dir": "intranet_server",
+          "hostname": "intranet-server",
+          "observed_apt_alerts": {
+            "canonical": 20,
+            "oisf_ppa": 4,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "OBSERVED"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT",
+                "OBSERVED"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Debian",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "dnat",
+            "mailserver",
+            "proxied",
+            "servers"
+          ],
+          "host_dir": "mail",
+          "hostname": "mail",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "stretch",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {
+            "etc/apt/sources.list": [
+              "deb http://archive.ubuntu.com/ubuntu bionic main restricted",
+              "deb http://archive.ubuntu.com/ubuntu bionic-updates main restricted",
+              "deb http://archive.ubuntu.com/ubuntu bionic universe",
+              "deb http://archive.ubuntu.com/ubuntu bionic-updates universe",
+              "deb http://archive.ubuntu.com/ubuntu bionic multiverse",
+              "deb http://archive.ubuntu.com/ubuntu bionic-updates multiverse",
+              "deb http://archive.ubuntu.com/ubuntu bionic-backports main restricted universe multiverse",
+              "deb http://security.ubuntu.com/ubuntu bionic-security main restricted",
+              "deb http://security.ubuntu.com/ubuntu bionic-security universe",
+              "deb http://security.ubuntu.com/ubuntu bionic-security multiverse"
+            ],
+            "etc/apt/sources.list.d/artifacts_elastic_co_packages_7_x_apt.list": [
+              "deb https://artifacts.elastic.co/packages/7.x/apt stable main"
+            ],
+            "etc/apt/sources.list.d/suricata_repo.list": [
+              "deb http://ppa.launchpad.net/oisf/suricata-stable/ubuntu bionic main"
+            ]
+          },
+          "groups": [
+            "intranet",
+            "servers"
+          ],
+          "host_dir": "monitoring",
+          "hostname": "monitoring",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "DECLARED_CONFIG"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "DECLARED_CONFIG",
+                "CONFIG_GROUP_DEFAULT"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Debian",
+          "gathered_apt_lists": {},
+          "groups": [
+            "internet",
+            "mailserver"
+          ],
+          "host_dir": "morris_mail",
+          "hostname": "morris-mail",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "stretch",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": null
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "dnat",
+            "servers"
+          ],
+          "host_dir": "vpn",
+          "hostname": "vpn",
+          "observed_apt_alerts": {
+            "canonical": 18,
+            "oisf_ppa": 4,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "OBSERVED"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT",
+                "OBSERVED"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "dnat",
+            "servers"
+          ],
+          "host_dir": "webserver",
+          "hostname": "webserver",
+          "observed_apt_alerts": {
+            "canonical": 31,
+            "oisf_ppa": 4,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "OBSERVED"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT",
+                "OBSERVED"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        }
+      ],
+      "observed_at_gateway": {
+        "canonical": {
+          "GATEWAY:inet-firewall": 144
+        },
+        "oisf_ppa": {
+          "GATEWAY:inet-firewall": 28
+        },
+        "ondrej_ppa": {
+          "GATEWAY:inet-firewall": 5
+        },
+        "other": {}
+      },
+      "observed_unattributed": {
+        "canonical": 0,
+        "oisf_ppa": 0,
+        "ondrej_ppa": 0,
+        "other": 0
+      },
+      "scenario": "russellmitchell"
+    },
+    {
+      "hosts": [
+        {
+          "distribution": "Debian",
+          "gathered_apt_lists": {},
+          "groups": [
+            "internet",
+            "mailserver"
+          ],
+          "host_dir": "butcherrowe_mail",
+          "hostname": "butcherrowe-mail",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "stretch",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": null
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "proxied",
+            "servers"
+          ],
+          "host_dir": "cloud_share",
+          "hostname": "cloud-share",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_PROVISIONING"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Debian",
+          "gathered_apt_lists": {},
+          "groups": [
+            "internet",
+            "mailserver"
+          ],
+          "host_dir": "collinsbecker_mail",
+          "hostname": "collinsbecker-mail",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "stretch",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": null
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dnsservers",
+            "internet"
+          ],
+          "host_dir": "inet-dns",
+          "hostname": "inet-dns",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": null
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dnsservers",
+            "servers"
+          ],
+          "host_dir": "inet-firewall",
+          "hostname": "inet-firewall",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "intranet",
+            "servers",
+            "share"
+          ],
+          "host_dir": "internal_share",
+          "hostname": "internal-share",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "intranet",
+            "servers"
+          ],
+          "host_dir": "intranet_server",
+          "hostname": "intranet-server",
+          "observed_apt_alerts": {
+            "canonical": 33,
+            "oisf_ppa": 6,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "OBSERVED"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT",
+                "OBSERVED"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Debian",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "dnat",
+            "mailserver",
+            "proxied",
+            "servers"
+          ],
+          "host_dir": "mail",
+          "hostname": "mail",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "stretch",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {
+            "etc/apt/sources.list": [
+              "deb http://archive.ubuntu.com/ubuntu bionic main restricted",
+              "deb http://archive.ubuntu.com/ubuntu bionic-updates main restricted",
+              "deb http://archive.ubuntu.com/ubuntu bionic universe",
+              "deb http://archive.ubuntu.com/ubuntu bionic-updates universe",
+              "deb http://archive.ubuntu.com/ubuntu bionic multiverse",
+              "deb http://archive.ubuntu.com/ubuntu bionic-updates multiverse",
+              "deb http://archive.ubuntu.com/ubuntu bionic-backports main restricted universe multiverse",
+              "deb http://security.ubuntu.com/ubuntu bionic-security main restricted",
+              "deb http://security.ubuntu.com/ubuntu bionic-security universe",
+              "deb http://security.ubuntu.com/ubuntu bionic-security multiverse"
+            ],
+            "etc/apt/sources.list.d/artifacts_elastic_co_packages_7_x_apt.list": [
+              "deb https://artifacts.elastic.co/packages/7.x/apt stable main"
+            ],
+            "etc/apt/sources.list.d/suricata_repo.list": [
+              "deb http://ppa.launchpad.net/oisf/suricata-stable/ubuntu bionic main"
+            ]
+          },
+          "groups": [
+            "intranet",
+            "servers"
+          ],
+          "host_dir": "monitoring",
+          "hostname": "monitoring",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "DECLARED_CONFIG"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "DECLARED_CONFIG",
+                "CONFIG_GROUP_DEFAULT"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Debian",
+          "gathered_apt_lists": {},
+          "groups": [
+            "internet",
+            "mailserver"
+          ],
+          "host_dir": "smith_mail",
+          "hostname": "smith-mail",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "stretch",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": null
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "dnat",
+            "servers"
+          ],
+          "host_dir": "vpn",
+          "hostname": "vpn",
+          "observed_apt_alerts": {
+            "canonical": 31,
+            "oisf_ppa": 6,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "OBSERVED"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT",
+                "OBSERVED"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        },
+        {
+          "distribution": "Ubuntu",
+          "gathered_apt_lists": {},
+          "groups": [
+            "dmz",
+            "dnat",
+            "servers"
+          ],
+          "host_dir": "webserver",
+          "hostname": "webserver",
+          "observed_apt_alerts": {
+            "canonical": 0,
+            "oisf_ppa": 0,
+            "ondrej_ppa": 0,
+            "other": 0
+          },
+          "release": "bionic",
+          "status": {
+            "canonical_ubuntu": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            },
+            "oisf_suricata_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "CONFIG_GROUP_DEFAULT"
+              ]
+            },
+            "ondrej_php_ppa": {
+              "authorization": "NONE",
+              "evidence": [
+                "UNKNOWN"
+              ]
+            }
+          },
+          "suricata_use_ppa": true
+        }
+      ],
+      "observed_at_gateway": {
+        "canonical": {},
+        "oisf_ppa": {},
+        "ondrej_ppa": {},
+        "other": {}
+      },
+      "observed_unattributed": {
+        "canonical": 366,
+        "oisf_ppa": 60,
+        "ondrej_ppa": 14,
+        "other": 0
+      },
+      "scenario": "shaw"
+    }
+  ]
+}

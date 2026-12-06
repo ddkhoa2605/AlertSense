@@ -1,0 +1,22 @@
+{
+  "name": "tp_high_30305_activity_found_broad_source",
+  "description": "Mặc định HIGH (không có UA / URL). 2 cụm dirb đúng HIGH; 2 cụm nmap (R-1326, R-1345) thật ra LOW nên bị nâng quá mức, an toàn hơn hạ xuống. Pha 2 dùng scan_volume để tách [Nhóm nguồn chạm >= 3 host (BROAD, russellmitchell); cùng verdict vì dòng này không xét source_host_breadth]",
+  "rule_id": "30305",
+  "fact_slots": {
+    "scan_activity_same_source": "FOUND",
+    "source_host_breadth": "BROAD",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1357",
+    "cl-russellmitchell-1326",
+    "cl-russellmitchell-1345"
+  ]
+}

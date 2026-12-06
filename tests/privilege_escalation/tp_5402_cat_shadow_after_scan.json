@@ -1,0 +1,23 @@
+{
+  "name": "tp_5402_cat_shadow_after_scan",
+  "description": "sudo /bin/cat /etc/shadow sau khi host bị quét (bước escalated_sudo_command của cả hai kịch bản dev): dòng 1 khớp trước, q7 CREDENTIAL_ACCESS là bằng chứng thứ hai",
+  "rule_id": "5402",
+  "fact_slots": {
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "FOUND",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "CREDENTIAL_ACCESS",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "CRITICAL",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1365",
+    "cl-shaw-2377"
+  ]
+}

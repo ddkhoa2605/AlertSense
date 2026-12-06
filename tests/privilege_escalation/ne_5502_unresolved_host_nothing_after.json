@@ -1,0 +1,22 @@
+{
+  "name": "ne_5502_unresolved_host_nothing_after",
+  "description": "Cửa sổ 60 phút trước không có log: không kết luận 'host không bị quét' (D2), không đóng. q10 UNRESOLVED: sau phiên host không có alert nào trong 60 phút (cửa sổ rỗng), không kết luận được 'không có thay đổi'",
+  "rule_id": "5502",
+  "fact_slots": {
+    "session_via": "SSH",
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "UNRESOLVED",
+    "host_changes_after": "UNRESOLVED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-91",
+    "cl-shaw-1050"
+  ]
+}

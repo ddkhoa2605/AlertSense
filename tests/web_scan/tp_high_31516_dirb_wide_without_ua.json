@@ -1,0 +1,23 @@
+{
+  "name": "tp_high_31516_dirb_wide_without_ua",
+  "description": "dirb không UA nhưng quét nhiều URL: dòng 3",
+  "rule_id": "31516",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "FOUND",
+    "scan_breadth": "WIDE",
+    "source_host_breadth": "BROAD",
+    "probe_paths": "PROBING",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1356"
+  ]
+}

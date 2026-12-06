@@ -1,0 +1,12 @@
+{
+  "verdict_id": "verdict-2",
+  "cluster_id": "cluster-2",
+  "kind": "MISSING_CONTEXT",
+  "registry_seq": 42,
+  "recorded_at": "2026-12-05T12:00:01Z",
+  "missing": {
+    "kind": "package_repository",
+    "claim_natural_key": "apt:archive.example.test:/ubuntu",
+    "reason": "UNAPPROVED"
+  }
+}

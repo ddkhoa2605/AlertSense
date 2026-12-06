@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "cluster_id": "cl-russellmitchell-1389",
+  "cluster_config_version": "v1",
+  "scenario": "russellmitchell",
+  "split": "dev",
+  "key": {
+    "rule_id": "86601",
+    "host": "sensor-example",
+    "src_ip": "192.168.230.77"
+  },
+  "first_ts": "2022-01-24T18:11:39.000000Z",
+  "last_ts": "2022-01-24T18:11:41.000000Z",
+  "alert_count": 2,
+  "doc_ids": [
+    "1643047899.11001",
+    "1643047901.11044"
+  ],
+  "representative_doc_id": "1643047899.11001",
+  "suricata_signatures": [
+    "ET INFO TLS Invalid Handshake (ví dụ)"
+  ],
+  "suppression": null,
+  "reopen": false
+}

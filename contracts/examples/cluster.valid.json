@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "cluster_id": "cl-russellmitchell-118",
+  "cluster_config_version": "v1",
+  "scenario": "russellmitchell",
+  "split": "dev",
+  "key": {"rule_id": "31101", "host": "intranet-server", "src_ip": "192.168.230.122"},
+  "first_ts": "2022-01-24T03:40:12.000000Z",
+  "last_ts": "2022-01-24T03:52:47.000000Z",
+  "alert_count": 3,
+  "doc_ids": ["1642995612.12345", "1642995640.12401", "1642996367.13020"],
+  "representative_doc_id": "1642995612.12345",
+  "suricata_signatures": [],
+  "suppression": null,
+  "reopen": false
+}

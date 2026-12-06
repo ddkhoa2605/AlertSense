@@ -1,0 +1,67 @@
+# Deploy API + Postgres lên một VPS (web ở Vercel). Chạy trong thư mục deploy/: docker compose up -d --build
+# Chỉ Caddy mở cổng ra ngoài (80, 443); Postgres và API nằm trong mạng nội bộ của compose.
+name: alertsense
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-alertsense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong deploy/.env}
+      POSTGRES_DB: alertsense
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-alertsense} -d alertsense"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Chạy một lần mỗi lần deploy: migration (chủ DB) + role đăng nhập cho API (quyền của alertsense_app, 0005).
+  migrate:
+    build: { context: .., dockerfile: Dockerfile }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-alertsense}:${POSTGRES_PASSWORD}@postgres:5432/alertsense
+    entrypoint: ["sh", "-c", "python scripts/migrate.py && python deploy/create_app_user.py"]
+    volumes:
+      - ./create_app_user.py:/app/deploy/create_app_user.py:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: .., dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      # API đăng nhập bằng role quyền tối thiểu, không phải chủ DB
+      DATABASE_URL: postgresql://alertsense_api:${API_DB_PASSWORD:?đặt API_DB_PASSWORD}@postgres:5432/alertsense
+    volumes:
+      - ./data:/app/data   # chỉ data/normalized (dev) + data/private/cmdb_hosts_dev.csv, xem deploy/README.md
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?đặt API_DOMAIN (vd api.example.com)}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

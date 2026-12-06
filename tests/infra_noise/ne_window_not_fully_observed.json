@@ -1,0 +1,27 @@
+{
+  "name": "ne_window_not_fully_observed",
+  "description": "Cửa sổ ±6 giờ vượt khoảng dữ liệu đã thu thập: q1 lỗi nên UNRESOLVED, không đóng. 7 cụm dev",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "UNRESOLVED",
+    "source_peer_breadth": "UNRESOLVED",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_unverified_noise": "NONE",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-3",
+    "cl-russellmitchell-4",
+    "cl-russellmitchell-23",
+    "cl-russellmitchell-35"
+  ]
+}

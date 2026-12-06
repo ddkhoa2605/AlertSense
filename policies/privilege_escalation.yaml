@@ -1,0 +1,198 @@
+# Policy privilege_escalation v4 (task 4.4a, 30/11): nâng question template theo report/review_triage_va_plan_moi_2026-11-30.md mục 3.1.
+# Bốn câu mới, đánh số theo bản review (q5, q7, q9, q10) để đối chiếu; q4 sửa template (thêm user). q1–q3 GIỮ NGUYÊN.
+#  - q3 KHÔNG thu hẹp về "nguồn của phiên" như review gợi ý: PAM / sudo không có src_ip, và q3 là câu quyết định (9 / 9 cụm tấn công dev FOUND,
+#    0 cụm benign FOUND). Thu hẹp sẽ làm mất TP. Thay vào đó q9 hỏi đúng ý "nguồn của phiên" cho phiên sshd.
+#  - q5 (chỉ 5304), q7, q9 mỗi câu thêm MỘT dòng NEEDS_EVIDENCE có ghi chú, không có dòng TP mới; q10 chỉ để analyst đọc.
+#    v4 KHÔNG thêm dòng đóng nào (D4b vẫn giữ): dev có 5 cụm
+#    5402 / 5403 / 5304, đều tấn công, nên một dòng BTP cho su / sudo không có ca benign nào để kiểm.
+#  - Bốn slot mới KHÔNG vào decisive_slots: routing coi slot quyết định UNRESOLVED là "cần bằng chứng" (src/routing/engine.py), mà q9
+#    UNRESOLVED ở mọi phiên su / sudo, q5 / q7 không hỏi cho 5501 / 5502. Chúng chỉ cho dòng NEEDS_EVIDENCE có ghi chú, không mở TP hay đóng.
+#  - Ngân sách: 5501 hỏi q1, q2, q3, q4, q9, q10 (6 câu); 5402 / 5403 hỏi q2, q3, q5, q7, q10 (5 câu); trần 8 câu (A2.4).
+# R25, Khoa duyệt 04/12 (docs/r25_review.md): q5 x 5304 / 5402 / 5403, q7 x 5402 / 5403, q9 x 5501, q10 x 5 rule duyệt.
+# `provenance: llm_draft` ghi nguồn câu chữ; `approved_by: khoa` = người chịu trách nhiệm.
+#
+# Policy privilege_escalation v3 (task 2.2c, 26/11): thêm câu q4 (auth_failures_before_session) từ related_alerts/auth_failures_before_on_host (2.2b, #142).
+# q4 CHỈ ĐỂ ANALYST ĐỌC (như q2 actor_class): v3 KHÔNG thêm dòng đóng nào, D4b (23/11) vẫn giữ nguyên. Báo cáo: docs/policy_v3_phase2.md.
+# VÌ SAO CHƯA THÊM LẠI DÒNG BTP CHO 5501 (Codex review 26/11, đã tái hiện bằng log tổng hợp qua pipeline thật):
+#  1. q4 chỉ xét [first_ts - 60m, first_ts). Một cụm có thể chứa nhiều phiên (gom theo rule, host, src_ip, khoảng lặng 30 phút): thất bại xảy ra GIỮA
+#     hai phiên của cùng cụm, hoặc đúng bằng first_ts (biên trên loại trừ), vẫn ra NONE có log và cụm bị đóng.
+#  2. is_auth_failure chỉ đọc rule.groups. Alert thiếu groups (normalize mặc định []) vẫn được tính là "log có mặt", nên thất bại thiếu metadata ra NONE.
+#  Cả hai thuộc template related_alerts/auth_failures_before_on_host (Dương, #142): cần cửa sổ phủ [first_ts - 60m, last_ts] gồm cả biên, và coi alert
+#  thiếu metadata nhóm là UNRESOLVED. Khi đó thêm lại đúng dòng: {rule_id: "5501", session_via: SSH, host_recently_attacked: NONE,
+#  auth_failures_before_session: NONE} -> BTP, close_suggestion: true (dev: 4 cụm benign đóng được: cl-russellmitchell-113, 172, 1155, cl-shaw-1067).
+# R25, Khoa duyệt 04/12: q4 x 5501 duyệt, CHỈ ĐỂ ĐỌC, không tham gia điều kiện đóng (NONE không phủ thất bại giữa các phiên của cụm).
+# Phương án A / B cho 5502: xem docs/policy_v3_phase2.md mục 5 (chỉ có nghĩa khi dòng đóng quay lại).
+#
+# [Lịch sử v2, giữ làm căn cứ cho các ô đã duyệt] Policy privilege_escalation v2, pha 1 (A2.2 / bước 2.3, 23/11). Thay v1 (chỉ 5501, 5402). Báo cáo: docs/policy_v2_phase1.md.
+# DUYỆT ỦY QUYỀN 23/11: Khoa giao Claude cân nhắc và duyệt thay ("tự cân nhắc và xem xét làm luôn"). `approved_by: khoa` ghi người chịu
+# trách nhiệm, không phải người bấm duyệt. Căn cứ từng ô và điều kiện còn lại: docs/policy_v2_phase1.md mục 8. Muốn thu hồi một ô thì bớt rule
+# khỏi approved_for_rules: loader sẽ từ chối policy và nêu đúng ô đó.
+#
+# Khác v1: thêm 5304, 5403, 5502 (5501, 5402 giữ). Chỉ dùng 6 query template hiện có, nên chưa có escalation_chain
+# (priv_events_before_on_host) và target_account (cần hàm trích + tool của Dương): pha 2. Nguồn số liệu: chỉ dev.
+#
+# Nguyên tắc chọn dòng:
+#  - host_recently_attacked = FOUND là dấu hiệu quyết định: 9 / 9 cụm tấn công FOUND, và không cụm benign nào FOUND (dev).
+#  - KHÔNG CÓ DÒNG ĐÓNG (BTP) nào ở pha 1 (quyết định D4b của Khoa, 23/11): v1 từng đóng phiên sshd 5501 khi "host không bị quét trong
+#    60 phút", nhưng điều kiện đó chỉ xét alert quét / tấn công web, không xét đăng nhập thất bại, nên chuỗi dò mật khẩu SSH rồi đăng nhập
+#    thành công vẫn có thể bị đóng. Dev không có alert dò SSH nào (không có rule 5710 / 5712 / 5720) nên không kiểm chứng được; PAM không
+#    có src_ip nên không giới hạn được theo nguồn nội bộ. Bỏ cho tới khi Dương làm related_alerts/auth_failures_before_on_host, rồi thêm lại
+#    dòng BTP cho 5501 kèm điều kiện "không có chuỗi thất bại từ cùng nguồn hoặc cùng user". 5502 (đóng phiên) không bao giờ có dòng đóng
+#    độc lập: nó là đuôi của một phiên đã được 5501 xét. Dev cũng không có cụm benign của su / sudo (5304, 5402, 5403).
+#  - Slot session_via vẫn được hỏi (q1): cho người đọc biết phiên mở bằng su / sudo hay sshd, và là điều kiện của dòng BTP khi nó quay lại.
+#  - Duyệt theo CẶP câu x rule (R25): `approved_for_rules` ghi các rule đã được duyệt; xem docs/policy_v2_phase1.md mục 4.
+schema_version: "1"
+family: privilege_escalation
+version: 4
+description: Một tài khoản đổi sang tài khoản khác (su, sudo) hoặc mở / đóng phiên PAM bằng su / sudo trên một host; 5 rule.
+selectors:
+  rule_ids: ["5304", "5402", "5403", "5501", "5502"]
+questions:
+  - id: q1
+    text: "Phiên PAM được mở hoặc đóng bằng su / sudo hay bằng sshd?"
+    required: true
+    slot: session_via
+    tool: log_search
+    query_template: session_process
+    params: {cluster_id: "$cluster.cluster_id"}
+    applies_to_rule_ids: ["5501", "5502"]
+    approved_for_rules: ["5501", "5502"]
+    provenance: llm_edited
+    approved_by: khoa
+  - id: q2
+    text: "Tài khoản thực hiện là loại gì: quản trị đặc quyền, tài khoản dịch vụ, tài khoản cục bộ hay hộp thư?"
+    required: false
+    slot: actor_class
+    tool: asset_lookup
+    query_template: user_profile
+    params: {user: "$alert.user"}
+    approved_for_rules: ["5304", "5402", "5403", "5501", "5502"]
+    provenance: human
+    approved_by: khoa
+  - id: q3
+    text: "Trong 60 phút trước, host này có alert quét hoặc tấn công web không?"
+    required: true
+    slot: host_recently_attacked
+    tool: related_alerts
+    query_template: scan_alerts_before_on_host
+    params: {host: "$cluster.key.host", before: "$cluster.first_ts", window: "60m"}
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["5304", "5402", "5403", "5501", "5502"]
+    provenance: human
+    approved_by: khoa
+  # q4 (v3): chỉ để analyst đọc, KHÔNG nằm trong dòng entailment nào (xem đầu file).
+  - id: q4
+    text: "Trong 60 phút trước phiên, host này có alert đăng nhập thất bại của chính tài khoản này (hoặc không ghi tài khoản) không?"
+    required: false
+    slot: auth_failures_before_session
+    tool: related_alerts
+    query_template: auth_failures_before_on_host
+    params: {host: "$cluster.key.host", before: "$cluster.first_ts", window: "60m", user: "$alert.user"}
+    value_map: {FOUND: FOUND, NONE: NONE}
+    applies_to_rule_ids: ["5501"]
+    approved_for_rules: ["5501"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- v4 (4.4a, 30/11) ---
+  - id: q5
+    text: "Người đổi user / chạy sudo có phải tài khoản dịch vụ (như www-data) không?"
+    required: false
+    slot: transition_from_service_account
+    tool: log_search
+    query_template: service_account_transition_in_cluster
+    params: {cluster_id: "$cluster.cluster_id"}
+    value_map: {FOUND: FOUND, NONE: NONE}
+    applies_to_rule_ids: ["5304", "5402", "5403"]
+    approved_for_rules: ["5304", "5402", "5403"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q7
+    text: "Lệnh chạy bằng sudo thuộc nhóm nào: đọc tệp mật khẩu, sửa tài khoản, tải / mở kết nối, mở shell, liệt kê quyền hay khác?"
+    required: false
+    slot: privileged_command
+    tool: log_search
+    query_template: commands_in_cluster
+    params: {cluster_id: "$cluster.cluster_id"}
+    applies_to_rule_ids: ["5402", "5403"]
+    approved_for_rules: ["5402", "5403"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q9
+    text: "Phiên SSH đến từ nguồn nào, và nguồn đó có quét / tấn công web trong 60 phút trước hoặc trong phiên không?"
+    required: false
+    slot: session_origin_scanned
+    tool: related_alerts
+    query_template: session_origin_scan
+    params: {cluster_id: "$cluster.cluster_id", window: "60m"}
+    value_map: {FOUND: FOUND, NONE: NONE}
+    applies_to_rule_ids: ["5501"]
+    approved_for_rules: ["5501"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q10
+    text: "Trong và tới 60 phút sau cụm, host có thay đổi tài khoản (thêm / đổi user, nhóm) hay hệ thống (toàn vẹn file, cài gói) không?"
+    required: false
+    slot: host_changes_after
+    tool: related_alerts
+    query_template: host_changes_after_cluster
+    params: {cluster_id: "$cluster.cluster_id", window: "60m"}
+    approved_for_rules: ["5304", "5402", "5403", "5501", "5502"]
+    provenance: llm_draft
+    approved_by: khoa
+fact_slots:
+  session_via:
+    description: Phiên PAM mở / đóng bằng su / sudo hay bằng sshd (trường process).
+    values: [SU_SUDO, SSH, OTHER]
+    rule_ids: ["5501", "5502"]
+  actor_class:
+    description: Loại tài khoản thực hiện theo CMDB giả lập (D1.2); chỉ để người đọc, không quyết định verdict.
+    values: [PRIVILEGED_ADMIN, SERVICE_ACCOUNT, LOCAL_ACCOUNT, MAILBOX_USER]
+  host_recently_attacked:
+    description: Host có alert quét / tấn công web trong 60 phút trước cụm.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  auth_failures_before_session:
+    description: Host có alert đăng nhập thất bại (nhóm authentication_failed / authentication_failures) trong 60 phút trước cụm.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+    rule_ids: ["5501"]
+  transition_from_service_account:
+    description: Có alert đổi user / sudo mà src_user là tài khoản dịch vụ trong CMDB giả lập và dst_user khác src_user (4.4a). Dấu hiệu, không tự là TP.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+    rule_ids: ["5304", "5402", "5403"]
+  privileged_command:
+    description: Nhóm của lệnh sudo trong cụm (phân loại tất định theo lệnh chạy và tham số, facts._command_class). Không giá trị nào tự là TP; CREDENTIAL_ACCESS có dòng NEEDS_EVIDENCE có ghi chú.
+    values: [CREDENTIAL_ACCESS, ACCOUNT_CHANGE, DOWNLOAD_EXEC, ROOT_SHELL, LIST, OTHER]
+    rule_ids: ["5402", "5403"]
+  session_origin_scanned:
+    description: Nguồn của phiên sshd (lấy từ alert đăng nhập sshd cùng user, ±60 giây) có alert quét / tấn công web (trừ 31101) trong [first_ts - 60m, last_ts + 60 giây).
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+    rule_ids: ["5501"]
+  host_changes_after:
+    description: Thay đổi tài khoản / hệ thống trên host trong [first_ts, last_ts + 60m); chỉ để analyst đọc, không quyết định verdict.
+    values: [ACCOUNT_CHANGED, SYSTEM_CHANGED, NONE]
+    absence_values: [NONE]
+decisive_slots: [host_recently_attacked]
+entailment:
+  - when: {host_recently_attacked: FOUND}
+    verdict: TP
+    priority: CRITICAL
+    note: leo thang đặc quyền sau khi host bị quét / tấn công (label_definitions.md mục 2)
+  # v4 (4.4a): ba dòng mới, đặt SAU dòng 1 để matched_row của các ca cũ không đổi. Cả ba là NEEDS_EVIDENCE có ghi chú, KHÔNG phải TP
+  # (Codex review 4.4a vòng 1 MAJOR 2, vòng 2 MAJOR 1): mỗi dấu hiệu có luồng hợp lệ. CMDB gán vai trò theo mẫu tên, không biết shell
+  # hay cấu hình PAM (pam_wheel cho su không mật khẩu); quản trị viên có thể đọc /etc/shadow để kiểm khoá tài khoản; nguồn SSH từng
+  # tấn công web có thể là máy của chính user (dev: IP user SSH hằng ngày cũng là IP sinh 31xxx). Ghi chú cho analyst biết vì sao phải
+  # xem và dòng nào đã khớp; TP vẫn chỉ đến từ dòng 1 (bằng chứng tấn công trên host).
+  - when: {rule_id: "5304", transition_from_service_account: FOUND}
+    verdict: NEEDS_EVIDENCE
+    note: tài khoản dịch vụ (www-data...) su sang user khác; dấu hiệu webshell (label_definitions.md ca 5 và 7), cần xác minh
+  - when: {privileged_command: CREDENTIAL_ACCESS}
+    verdict: NEEDS_EVIDENCE
+    note: sudo đọc / chép tệp băm mật khẩu (/etc/shadow); bước escalated_sudo_command của cả hai kịch bản dev, nhưng quản trị viên cũng có thể làm
+  - when: {session_origin_scanned: FOUND}
+    verdict: NEEDS_EVIDENCE
+    note: phiên SSH mở từ nguồn vừa quét / tấn công web trên máy khác; xem nguồn đó là máy của user hay của kẻ tấn công
+  - otherwise: NEEDS_EVIDENCE
+tests: ["tests/privilege_escalation/*.json"]

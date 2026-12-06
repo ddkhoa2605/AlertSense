@@ -1,0 +1,64 @@
+[
+  {
+    "schema_version": "1",
+    "tool": "log_search",
+    "template_id": "scanner_signature_in_cluster",
+    "params": {"cluster_id": "cl-russellmitchell-31"},
+    "status": "FOUND",
+    "records": [
+      {"index": "alerts-dev-russellmitchell", "doc_id": "1642996740.88211", "field": "user_agent", "value": "WPScan v3.8.20 (https://wpscan.com/wordpress-security-scanner)", "untrusted": true},
+      {"index": "alerts-dev-russellmitchell", "doc_id": "1642996741.88305", "field": "user_agent", "value": "WPScan v3.8.20 (https://wpscan.com/wordpress-security-scanner)", "untrusted": true}
+    ],
+    "total_hits": 2939,
+    "truncated": true,
+    "host_alert_count_in_window": 2939,
+    "query_hash": "5be0c1a9d27e4f13",
+    "error": null,
+    "latency_ms": 41
+  },
+  {
+    "schema_version": "1",
+    "tool": "related_alerts",
+    "template_id": "scan_alerts_before_on_host",
+    "params": {"host": "HOST_004", "before": "2022-01-24T03:46:00Z", "window": "60m"},
+    "status": "NONE",
+    "records": [],
+    "total_hits": 0,
+    "truncated": false,
+    "host_alert_count_in_window": 37,
+    "query_hash": "a91c44d0e7f30b2d",
+    "error": null,
+    "latency_ms": 12
+  },
+  {
+    "schema_version": "1",
+    "tool": "asset_lookup",
+    "template_id": "user_profile",
+    "params": {"user": "USER_0007"},
+    "status": "FOUND",
+    "records": [
+      {"index": "cmdb", "doc_id": "USER_0007", "field": "account_type", "value": "local_account", "untrusted": false},
+      {"index": "cmdb", "doc_id": "USER_0007", "field": "privileged", "value": false, "untrusted": false}
+    ],
+    "total_hits": 2,
+    "truncated": false,
+    "host_alert_count_in_window": null,
+    "query_hash": "0c7d2e91f4a6b358",
+    "error": null,
+    "latency_ms": 1
+  },
+  {
+    "schema_version": "1",
+    "tool": "related_alerts",
+    "template_id": "same_source_scan_alerts",
+    "params": {"src_ip": "NET_EXT.122", "host": "HOST_004", "from": "2022-01-24T02:10:00Z", "to": "2022-01-24T03:46:00Z", "margin": "60m", "rule_id": "31101"},
+    "status": "TIMEOUT",
+    "records": [],
+    "total_hits": 0,
+    "truncated": false,
+    "host_alert_count_in_window": null,
+    "query_hash": "d4e8a1f07c3b9e62",
+    "error": "vượt 5000 ms",
+    "latency_ms": 5000
+  }
+]

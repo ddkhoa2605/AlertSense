@@ -1,0 +1,290 @@
+# Policy tls_noise v9 (coverage gate B, 05/12): dòng đóng (cả hai) đòi thêm observation_coverage VERIFIED (câu mới q10, related_alerts/observation_coverage).
+# Lý do: "không thấy hoạt động khác" chỉ là bằng chứng khi cảm biến thật sự hoạt động và quan sát được; dev không có tín hiệu độc lập nào về điều đó
+# (docs/coverage_survey.md). config/coverage.yaml mặc định rỗng nên tls_noise chưa gợi ý đóng cụm nào dựa vào bằng chứng âm tính: ra NEEDS_EVIDENCE, lý do
+# MISSING_EVIDENCE (có phê duyệt bao phủ thì retriage mở lại). Chỉ SIẾT. Nguồn cần phủ là inventory khai báo của kịch bản (không chỉ cảm biến của cụm); operational / data v0 là khẳng định của người phê duyệt, chưa tự đo.
+# R25 ô mới q10 x 86601: CHỜ KHOA xác nhận câu chữ và Dương review template; `provenance: llm_draft` ghi nguồn câu chữ, `approved_by: khoa` ghi người chịu trách nhiệm.
+# Policy tls_noise v8 (A2, 04/12): row đóng tự đủ. q2 đổi sang đo được cả nguồn chỉ có alert Suricata (related_alerts/peer_breadth_by_source,
+# slot source_peer_breadth); dòng đóng đòi NARROW ngay trong `when` và `requires_resolved`, không còn dựa vào thứ tự dòng.
+# R25, Khoa duyệt 04/12 (docs/r25_review.md): q2 x 86601 duyệt HƯỚNG bổ sung điều kiện bảo vệ. CHƯA XONG: Dương (04/12) CHƯA duyệt template
+# peer_breadth_by_source cho kết luận đóng, đòi điều kiện bao phủ dữ liệu (docs/r25_review.md mục 2.3), làm rõ giới hạn đếm máy và độ đầy đủ dữ liệu. `provenance: llm_draft` ghi nguồn câu chữ.
+#
+# Policy tls_noise v4 (task 4.4d, 30/11): nâng question template theo report/review_triage_va_plan_moi_2026-11-30.md mục 3.4 (review triage §6).
+# Hai câu mới; q1–q3 GIỮ NGUYÊN. Không thêm dòng TP hay dòng đóng nào; family đang đóng 397 cụm dev nên câu mới chỉ được SIẾT.
+#  - q4 cluster_signatures (template mới log_search/signatures_in_cluster): chữ ký cụ thể của TỪNG alert. Bộ chọn family đọc danh sách chữ
+#    ký do pre-triage dựng; q4 đọc lại từng alert (lớp phòng thủ thứ hai, review §6.3 q4) và là điều kiện BẮT BUỘC mới của dòng đóng:
+#    TLS_INVALID_ONLY (mọi chữ ký đúng bằng một trong hai chuỗi của selectors). Alert thiếu chữ ký hoặc quá 50 chữ ký thì UNRESOLVED.
+#  - q7 pair_seen_before (template mới related_alerts/same_signature_pair_before): cùng nguồn, đích và chữ ký đã xuất hiện trong 24 giờ
+#    TRƯỚC cụm chưa. CHỈ ĐỂ ĐỌC: lỗi lặp lại không chứng minh lành tính (malware cũng chạy định kỳ, review §6.5). Đo dev 30/11 với
+#    template đã sửa (Codex 4.4d vòng 2): trong 397 cụm đóng, q7 cho 93 SEEN_BEFORE, 96 FIRST_SEEN, 208 UNRESOLVED; đòi SEEN_BEFORE thì
+#    chỉ còn 93 cụm đóng, mà không có cụm tấn công nào để chứng minh là đáng.
+#  - Bỏ q5, q6, q9 của review (giao tiếp dịch vụ đã duyệt, nguyên nhân lỗi TLS, kết thúc luồng): AIT-ADS không có policy giao tiếp, log
+#    ứng dụng hay EVE flow / tls.
+# R25, Khoa duyệt 04/12: q4, q7 x 86601 duyệt. `provenance: llm_draft` ghi nguồn câu chữ.
+#
+# Policy tls_noise v3 (task 2b, 27/11): family cho khối cụm 86601 chỉ có chữ ký nhiễu TLS invalid.
+#
+# ĐỌC TRƯỚC: FAMILY NÀY CHƯA ĐẠT MỤC TIÊU. Nó được viết để đóng khối 3.715 cụm nhiễu TLS của dev, nhưng sau khi bịt hết các
+# đường đóng khi dữ kiện chưa đủ (hai vòng review, xem bên dưới) nó chỉ còn đóng được 47 / 3.715 cụm (1,3%). Chặn đường
+# không phải thiết kế của family mà là THIẾU MỘT TOOL: xem mục "VÌ SAO CHỈ CÒN 47 CỤM".
+#
+# VÌ SAO CÓ FAMILY NÀY. Trên dev, 3.715 cụm 86601 chỉ mang chữ ký `SURICATA TLS invalid handshake message` và / hoặc
+# `SURICATA TLS invalid record/traffic`; cả 3.715 đều BENIGN. Chúng là khối lớn nhất của `NEEDS_EVIDENCE`
+# (report/question_template_report.md mục 1.2). D1.8 (Dương, #149) đã xét và KHÔNG duyệt suppression cho khối này vì trượt
+# điều kiện 3 (7 cụm / 28 alert trùng dấu hiệu kẻ tấn công trong giờ tấn công), tức là loại cả khối thì không an toàn.
+# Family này hỏi điều kiện 3 cho TỪNG CỤM thay vì cho cả khối.
+#
+# KHÁC SUPPRESSION Ở ĐÂU. Suppression đóng thẳng trước pipeline, không hỏi gì, không có ledger. Family này đi qua pipeline,
+# có câu hỏi, có bằng chứng trích dẫn được, Verifier kiểm, và `close_suggestion` chỉ là GỢI Ý: analyst Tier-1 vẫn phải bấm
+# xác nhận (routing `_close_suggestion`, engine.py).
+#
+# NĂM LỖ HỔNG ĐÃ BỊT (Codex review 27/11, hai vòng; cả năm đều tái hiện được bằng pipeline thật):
+#  1. Cụm còn alert CHƯA GIẢI THÍCH vẫn đóng được. `select_family` chỉ xét `cluster.suricata_signatures`, mà pre-triage đã
+#     BỎ chữ ký null khỏi danh sách đó (src/pretriage/cluster.py), nên cụm gồm alert TLS invalid + alert chữ ký null vẫn
+#     khớp family. Bịt bằng q3 (`alerts_without_signature_in_cluster`). Dev: 0 / 3.715 cụm, nhưng là lỗ hổng thật.
+#  2. Chỉ hỏi `src_ip` thì bỏ lọt PHẢN HỒI của nạn nhân: với Suricata, `src_ip` của cụm có thể là máy đang trả lời máy quét
+#     (docs/label_definitions.md ca 4), nên cuộc quét nằm ở phía đối tác. Bịt bằng `suspicious_alerts_around_cluster`, kiểm
+#     MỌI IP mà cụm liên quan.
+#  3. Cửa sổ chưa được QUAN SÁT đủ vẫn bị coi là sạch. Bịt bằng `AlertStore.collected_window` (tool ném lỗi khi cửa sổ vượt
+#     khoảng dữ liệu đã thu thập) và bằng việc loại alert của chính cụm khỏi `host_alert_count_in_window` (trước đó một cụm
+#     tự làm chứng cho chính nó khi vượt Admissibility).
+#  4. Alert THIẾU MỘT PHÍA IP vẫn được hiểu là đã kiểm đủ các bên: thiếu `dst_ip` thì không biết phía kia là ai, nên một
+#     cuộc quét từ phía đó không bao giờ vào kết quả. Tool nay ném lỗi nếu alert nào của cụm thiếu `src_ip` hoặc `dst_ip`.
+#  5. APT User-Agent và DNS Query từng được coi là nhiễu vô điều kiện. Đã BỎ khỏi danh sách nhiễu: User-Agent giả được, và
+#     truy vấn DNS tới TLD bất kỳ có thể là kênh rút dữ liệu (AIT-ADS có kịch bản dnsteal). Xem NOISE_SIGNATURE_PATTERNS
+#     trong src/tools/related_alerts.py.
+#
+# VÌ SAO CHỈ CÒN 47 CỤM. Sau điểm 5, mọi alert không phải hai chữ ký TLS đều là "đáng ngờ", và trên dev gần như mọi IP đều
+# có alert cập nhật gói APT hoặc truy vấn DNS trong vài giờ. Đo trên dev (3.715 cụm TLS-only), số cụm đóng được theo cửa sổ:
+#     ±10 phút: 2.862 (77,0%) | ±1 giờ: 1.407 (37,9%) | ±6 giờ: 47 (1,3%) | ±24 giờ: 0
+# Cửa sổ càng rộng càng chắc chắn gặp nhiễu nền, nên KHÔNG có cửa sổ nào vừa an toàn vừa đóng được nhiều. Muốn mở lại khối
+# này thì phải kiểm NỘI DUNG của alert APT / DNS: miền truy vấn và đích HTTP có thuộc allowlist đã duyệt hay không. Dữ liệu
+# allowlist đã nạp (PR #137) nhưng CHƯA có query template để tra — đó là việc chặn đường, không phải cửa sổ.
+#
+# CHỌN ±6 GIỜ, KHÔNG CHỌN ±10 PHÚT dù nó đóng được nhiều hơn 60 lần: cửa sổ 10 phút không phủ nổi một đợt tấn công của
+# AIT-ADS (khoảng 40 phút), nên "IP này sạch" gần như không mang thông tin. Chọn cửa sổ theo chỉ số là việc plan cấm
+# (quy tắc 6). Nhóm muốn đổi thì đã có bảng số liệu trên; đó là quyết định của nhóm, không phải của người viết policy.
+#
+# GIỚI HẠN. Dev không có một cụm TLS-only nào là tấn công (3.715 / 3.715 BENIGN), nên "0 cụm tấn công bị đóng" ở đây là
+# HIỂN NHIÊN, không phải bằng chứng an toàn; phần an toàn do năm điều kiện trên và các ca test tổng hợp trong
+# tests/tls_noise/ khoá. `collected_window` suy ra từ min / max timestamp của alert, đúng với bộ dữ liệu tĩnh AIT-ADS nhưng
+# KHÔNG phải cam kết thu thập thật; bản chạy live nên lấy mốc từ ingest checkpoint. Cửa sổ nhìn cả sau cụm nên giả định
+# chạy theo lô; chạy thời gian thực thì cần `reopen` nếu về sau IP liên quan có alert đáng ngờ. Phải đo MỘT LẦN trên
+# validation sau khi chốt, không chỉnh ngưỡng theo validation.
+#
+# R25, Khoa duyệt 04/12: q3 x 86601 duyệt; q1 x 86601 duyệt NỘI DUNG CÂU HỎI (q2 bản cũ đã thay, xem v8). CHƯA XONG: Dương (04/12) đề xuất (c), dòng đóng CHƯA được duyệt, đòi bằng chứng bao phủ dữ liệu (docs/r25_review.md mục 2.3); quyết định mở dòng đóng cho
+# khối mà D1.8 đã từ chối suppression KHÔNG được duyệt theo câu hỏi; cần Dương xác nhận phạm vi D1.8 (suppression khác gợi ý đóng
+# cho analyst). `approved_by: khoa` ghi người chịu trách nhiệm. Báo cáo: BuildPhase/report/updated.md (ngoài repo).
+schema_version: "1"
+family: tls_noise
+version: 9
+description: >-
+  Cụm Suricata (86601) chỉ gồm chữ ký bất thường giao thức TLS (invalid handshake message, invalid record/traffic), tức là
+  ỨNG VIÊN nhiễu nền. Hai chữ ký đó chỉ CHỌN cụm vào family, chúng không phải bằng chứng lành tính: BTP chỉ suy ra được
+  sau khi cả ba điều kiện của bảng entailment đạt. Family này cũng không có dòng TP, vì chữ ký TLS invalid tự thân không
+  phải bằng chứng tấn công (docs/label_definitions.md C10). Nó chỉ trả lời một câu: các IP mà cụm liên quan có hoạt động
+  đáng ngờ nào khác không.
+selectors:
+  # Không liệt kê 86601 trong rule_ids: làm vậy sẽ kéo MỌI cụm Suricata vào family (cùng lý do đã ghi ở web_scan.yaml).
+  # Chữ ký KÍCH HOẠT là chuỗi chính xác neo ^...$, không metacharacter, nên phạm vi không tự nở ra. Cụm lẫn bất kỳ chữ ký
+  # nào khác (Nmap, ET POLICY, DNS, SMTP, EXPLOIT...) KHÔNG thuộc family (R24: mọi chữ ký phải là kích hoạt hoặc đi kèm),
+  # và rơi xuống template / NEEDS_EVIDENCE. Đây là hành vi MONG MUỐN: policy này chỉ giải thích được nhiễu TLS.
+  # Không khai suricata_companion_signatures: cụm phải CHỈ có chữ ký TLS invalid mới được xét đóng. Alert thiếu chữ ký
+  # không nằm trong danh sách này (pre-triage bỏ chúng) nên phải hỏi riêng bằng q3.
+  suricata_signatures:
+    - "^SURICATA TLS invalid handshake message$"
+    - "^SURICATA TLS invalid record/traffic$"
+questions:
+  # q1 là câu CHẶN ĐÓNG chính. Định nghĩa "đáng ngờ" cố tình RỘNG (mọi alert không thuộc hai chữ ký TLS và hai rule D1.8 đã
+  # duyệt, gồm cả APT / DNS / đăng nhập thất bại / leo thang / rule lạ) và kiểm CẢ HAI phía của cụm. Tool ném lỗi nếu cửa sổ
+  # vượt khoảng dữ liệu đã thu thập hoặc nếu alert của cụm thiếu một phía IP, nên "sạch" luôn dựa trên quan sát thật và trên
+  # việc biết đủ các bên. Cửa sổ ±6 giờ: xem mục "CHỌN ±6 GIỜ" ở đầu file.
+  - id: q1
+    text: "Các IP mà cụm này liên quan (cả nguồn và đích) có alert nào khác ngoài nhiễu đã biết, trên bất kỳ host nào, trong ±6 giờ quanh cụm không?"
+    required: true
+    slot: related_ip_activity
+    tool: related_alerts
+    query_template: suspicious_alerts_around_cluster
+    params:
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "6h"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # q2 là lớp thứ hai, YẾU: `host` của alert Suricata là CẢM BIẾN, không phải máy nạn nhân (docs/data_notes.md), nên trên
+  # dev chỉ 2 / 3.715 cụm ra BROAD. Giữ nó vì khi cảm biến được tách theo phân đoạn mạng thì số host có nghĩa trở lại, và
+  # vì nó không có giá, nhưng ĐỪNG báo cáo q2 như một lớp bảo vệ độc lập (báo cáo mục 7.1 điểm 2).
+  - id: q2
+    text: "Nguồn này có chạm từ 3 máy trở lên (đích của alert Suricata cộng host của alert khác) trong ±10 phút quanh cụm không?"
+    required: false
+    slot: source_peer_breadth
+    tool: related_alerts
+    query_template: peer_breadth_by_source
+    params:
+      src_ip: "$cluster.key.src_ip"
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "10m"
+    applies_to_rule_ids: ["86601"]
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # q3 bịt lỗ hổng chữ ký null: xem mục v2 điểm 1 ở đầu file. FOUND nghĩa là cụm còn alert chưa giải thích được nên không
+  # được đóng, dù hai câu kia sạch.
+  - id: q3
+    text: "Cụm còn alert nào không có chữ ký Suricata (chưa biết nó là gì) không?"
+    required: true
+    slot: cluster_unexplained_alerts
+    tool: log_search
+    query_template: alerts_without_signature_in_cluster
+    params:
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: FOUND, NONE: NONE}
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- v4 (4.4d, 30/11) ---
+  - id: q4
+    text: "Mọi alert của cụm có đúng một trong hai chữ ký TLS invalid (handshake message, record/traffic) không?"
+    required: true
+    slot: cluster_signatures
+    tool: log_search
+    query_template: signatures_in_cluster
+    params:
+      cluster_id: "$cluster.cluster_id"
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  - id: q7
+    text: "Cùng nguồn, cùng đích và cùng chữ ký đã xuất hiện trong 24 giờ trước cụm chưa?"
+    required: false
+    slot: pair_seen_before
+    tool: related_alerts
+    query_template: same_signature_pair_before
+    params:
+      cluster_id: "$cluster.cluster_id"
+      window: "24h"
+    value_map: {FOUND: SEEN_BEFORE, NONE: FIRST_SEEN}
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- v5 (PR-B1, R40): câu BƯỚC 2 (stage 2), CHỈ để chia tầng ưu tiên cho analyst, KHÔNG đổi verdict và KHÔNG có dòng đóng mới ---
+  # Chỉ hỏi khi q1 = FOUND, tức cụm đang NEEDS_EVIDENCE vì có alert chặn. q1 chỉ nói "rule 86601 trên máy nào"; q8 cho biết CHỮ KÝ cụ thể
+  # (DNS TLD nền, APT chưa allowlist, hay quét / tấn công). Slot blockers_summary suy tất định từ chữ ký: chỉ danh sách nền đã duyệt
+  # (src/tools/blockers.py) mới là ROUTINE, mọi thứ khác (rule lạ, chữ ký lạ, đăng nhập SSH, lỗi web, DNS .ga, anomaly HTTP) là HIGH.
+  - id: q8
+    text: "Trong các alert đang chặn việc đóng cụm (q1), có loại nào KHÔNG thuộc nhóm nền đã duyệt (DNS TLD, APT chưa allowlist) hoặc không rõ loại không?"
+    required: false
+    slot: blockers_summary
+    tool: related_alerts
+    query_template: blockers_breakdown
+    stage: 2
+    ask_when: {related_ip_activity: [FOUND]}
+    params:
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "6h"
+      cluster_id: "$cluster.cluster_id"
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- v7 / v4 (PR-C3, R43): câu BƯỚC 2 thứ hai, CHỈ ĐỂ ĐỌC cho cụm MISSING_EVIDENCE, KHÔNG đổi verdict, KHÔNG có dòng entailment nào dùng nó ---
+  # Hỏi khi q1 = UNRESOLVED (thường vì cửa sổ ±6 giờ vượt khoảng dữ liệu đã thu): q1 ném lỗi nên analyst không thấy gì, dù phần ĐÃ thu có thể đã có alert chặn.
+  # Template cắt cửa sổ theo dữ liệu thay vì ném lỗi. Không thấy alert chặn trong phần đã thu KHÔNG nói gì về phần chưa thu (loophole 3), nên slot này không
+  # bao giờ vào dòng đóng và không bao giờ hạ attention xuống ROUTINE. Codex đồng ý hướng này (02/12): đo dev thấy alert chặn trong phần đã thu ở 88 / 107 cụm.
+  - id: q9
+    text: "Trong phần ĐÃ thu thập của cửa sổ ±6 giờ (cửa sổ đầy đủ vượt dữ liệu nên q1 không trả lời được), các IP của cụm có alert chặn nào không, và loại gì?"
+    required: false
+    slot: observed_blockers
+    tool: related_alerts
+    query_template: blockers_in_observed_window
+    stage: 2
+    # Chỉ khi q1 là chỗ thiếu DUY NHẤT của dòng đóng (các slot quyết định còn lại đều sạch và nguồn không BROAD), tức đúng lý do MISSING_EVIDENCE;
+    # nếu không, cụm có thể đã BLOCKING_EVIDENCE vì lý do khác và câu này chỉ tốn thêm một lượt (Codex review PR-C3).
+    ask_when: {related_ip_activity: [UNRESOLVED], cluster_unexplained_alerts: [NONE], cluster_signatures: [TLS_INVALID_ONLY], source_peer_breadth: [NARROW, UNRESOLVED]}
+    params:
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "6h"
+      cluster_id: "$cluster.cluster_id"
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+  # --- coverage gate B (05/12): bằng chứng âm tính (q1 NONE, q2 NARROW) chỉ có giá trị khi cảm biến hoạt động và dữ liệu về đủ; dev không có tín hiệu độc lập
+  # (docs/coverage_survey.md). required: false vì thiếu phê duyệt (mặc định) ra UNRESOLVED và chỉ dòng đóng bị chặn (MISSING_EVIDENCE).
+  - id: q10
+    text: "Mọi nguồn cần để trả lời các câu hỏi đóng (theo khai báo, không chỉ nguồn xuất hiện trong cụm) có bằng chứng đã hoạt động và dữ liệu đã về đủ, không chỉ khai báo, trong ±6 giờ quanh cụm và trong phần dữ liệu đã thu thập không?"
+    required: false
+    slot: observation_coverage
+    tool: related_alerts
+    query_template: observation_coverage
+    params:
+      from: "$cluster.first_ts"
+      to: "$cluster.last_ts"
+      margin: "6h"
+      cluster_id: "$cluster.cluster_id"
+    value_map: {FOUND: VERIFIED, NONE: NOT_VERIFIED}
+    approved_for_rules: ["86601"]
+    provenance: llm_draft
+    approved_by: khoa
+fact_slots:
+  related_ip_activity:
+    description: Một IP mà cụm liên quan (nguồn hoặc đích) có alert ngoài nhiễu đã biết, trên bất kỳ host nào, trong ±6 giờ quanh cụm.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  source_peer_breadth:
+    description: "Cùng IP nguồn chạm từ 3 máy trở lên trong ±10 phút quanh cụm: đích khác nhau của alert 86601 cộng host khác nhau của alert khác (cận trên, không hợp nhất IP với tên máy). NARROW là điều kiện đóng."
+    values: [BROAD, NARROW]
+  cluster_unexplained_alerts:
+    description: Cụm còn alert không có chữ ký Suricata, tức còn dữ kiện chưa biết là gì.
+    values: [FOUND, NONE]
+    absence_values: [NONE]
+  cluster_signatures:
+    description: Mọi alert của cụm mang đúng một trong hai chữ ký TLS invalid của selectors (đọc từng alert); TLS_INVALID_ONLY là điều kiện đóng.
+    values: [TLS_INVALID_ONLY, OTHER]
+  pair_seen_before:
+    description: Cùng (src_ip, dst_ip, chữ ký) với một alert của cụm đã có trong 24 giờ trước first_ts; chỉ để đọc.
+    values: [SEEN_BEFORE, FIRST_SEEN]
+    absence_values: [FIRST_SEEN]
+  blockers_summary:
+    description: "Loại alert chặn (q8, lượt 2): OTHER_PRESENT nếu có loại không thuộc nhóm nền đã duyệt hoặc không rõ loại; BACKGROUND_ONLY nếu mọi loại đều thuộc nhóm nền (DNS TLD, APT chưa allowlist); ALL_EXPLAINED (v6, R41) nếu MỌI alert chặn là DNS TLD đã được giải thích (miền + resolver đã duyệt trong config/allowlist.yaml, đủ mọi câu truy vấn, kiểu A / AAAA, giới hạn mức cụm). Chỉ ALL_EXPLAINED mới dùng để đóng cụm."
+    values: [OTHER_PRESENT, BACKGROUND_ONLY, ALL_EXPLAINED]
+  observed_blockers:
+    description: "Alert chặn trong phần ĐÃ thu thập của cửa sổ (q9, lượt 2, chỉ khi q1 UNRESOLVED): OTHER_PRESENT nếu có loại không thuộc nhóm nền đã duyệt hoặc không rõ loại, BACKGROUND_ONLY nếu mọi loại đều thuộc nhóm nền, NONE_OBSERVED nếu phần đã thu có alert quanh cụm nhưng không alert nào chặn. CHỈ ĐỂ ĐỌC: không nói gì về phần chưa thu, không vào dòng đóng, không hạ attention."
+    values: [OTHER_PRESENT, BACKGROUND_ONLY, NONE_OBSERVED]
+  observation_coverage:
+    description: "Declared, operational và data coverage (config/coverage.yaml) đều phủ trọn ±6 giờ quanh cụm cho MỌI nguồn trong inventory đã khai báo, và dữ liệu đã thu thập tới hết cửa sổ. VERIFIED là điều kiện đóng; chỉ có declared, hoặc thiếu một lớp của một nguồn, thì UNRESOLVED (không phải \"không phủ\"). NOT_VERIFIED dành cho bằng chứng chủ động về gián đoạn, v0 chưa sinh giá trị này."
+    values: [VERIFIED, NOT_VERIFIED]
+decisive_slots: [related_ip_activity, cluster_unexplained_alerts, cluster_signatures]
+entailment:
+  # Chỉ MỘT dòng, và là dòng đóng. Không có dòng TP: q1 FOUND chỉ nói "IP này còn làm việc khác", không chứng minh cụm
+  # TLS invalid này là tấn công, nên mọi trường hợp còn lại chuyển cho người (NEEDS_EVIDENCE) chứ không tự gán TP.
+  # Cả ba điều kiện phải có giá trị thật: NONE chỉ được tính khi cửa sổ có quan sát (D2), và UNRESOLVED (tool lỗi, hết ngân
+  # sách, cửa sổ vượt khoảng dữ liệu, cụm không có IP nào) không bao giờ khớp dòng này (entailment._matches).
+  # 28/11: nguồn chạm từ 3 host trở lên thì KHÔNG đóng (giữ lớp bảo vệ của q2), đặt trước dòng đóng.
+  - when: {source_peer_breadth: BROAD}
+    verdict: NEEDS_EVIDENCE
+    note: nguồn chạm từ 3 máy trở lên, chuyển cho người dù các câu khác sạch
+  # A2 (04/12): dòng đóng đòi lại NARROW, lần này đo bằng source_peer_breadth nên nguồn chỉ có alert Suricata vẫn đếm được (28/11 phải bỏ
+  # điều kiện vì hosts_touched_by_source bỏ qua 86601). q1 loại nhiễu đã biết nên KHÔNG bao trùm "nguồn chạm nhiều máy".
+  # v4 (4.4d): thêm điều kiện bắt buộc q4 TLS_INVALID_ONLY: chỉ siết.
+  - when: {related_ip_activity: NONE, cluster_unexplained_alerts: NONE, cluster_signatures: TLS_INVALID_ONLY, source_peer_breadth: NARROW, observation_coverage: VERIFIED}
+    requires_resolved: [source_peer_breadth, observation_coverage]
+    verdict: BTP
+    close_suggestion: true
+    note: nhiễu giao thức TLS, mọi alert của cụm đã giải thích được, và các IP liên quan không có hoạt động đáng ngờ nào khác trong ±6 giờ
+  # v6 (PR-B2, R41): dòng đóng THỨ HAI, chỉ khi q1 = FOUND nhưng q8 chứng minh MỌI alert chặn là DNS TLD lành tính: tên miền thuộc allowlist
+  # có nguồn công bố chủ sở hữu, đủ MỌI câu truy vấn của gói (không quay về dns_query), kiểu A / AAAA, hình dạng tên hợp lệ, đích là resolver nội
+  # bộ đã duyệt (CMDB), và cụm không có quá 20 alert chặn / 6 tên phân biệt (đường hầm DNS tạo nhiều tên). Vẫn đòi chính cụm sạch (q3 NONE,
+  # q4 TLS_INVALID_ONLY). Dòng đóng thứ nhất (q1 = NONE) giữ nguyên nên mọi cụm đang đóng vẫn đóng. Allowlist trống (mặc định) thì q8 không bao
+  # giờ trả ALL_EXPLAINED và dòng này không bao giờ khớp. Không đưa blockers_summary vào decisive_slots: cụm đóng ở dòng 2 không hỏi q8.
+  - when: {related_ip_activity: FOUND, cluster_unexplained_alerts: NONE, cluster_signatures: TLS_INVALID_ONLY, blockers_summary: ALL_EXPLAINED,
+           source_peer_breadth: NARROW, observation_coverage: VERIFIED}
+    requires_resolved: [source_peer_breadth, observation_coverage]
+    verdict: BTP
+    close_suggestion: true
+    note: nhiễu giao thức TLS, mọi alert của cụm đã giải thích được, và mọi alert chặn quanh cụm là truy vấn DNS tới miền đã duyệt qua resolver nội bộ đã duyệt
+  - otherwise: NEEDS_EVIDENCE
+tests: ["tests/tls_noise/*.json"]

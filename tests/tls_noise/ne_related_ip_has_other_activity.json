@@ -1,0 +1,28 @@
+{
+  "name": "ne_related_ip_has_other_activity",
+  "description": "Một IP liên quan tới cụm (nguồn hoặc đích) có alert khác ngoài nhiễu đã biết trong ±6 giờ: KHÔNG đóng, chuyển người. 3.566 cụm dev — phần lớn là alert cập nhật gói APT hoặc truy vấn DNS, vốn KHÔNG được coi là nhiễu vô điều kiện vì User-Agent giả được và DNS có thể là kênh rút dữ liệu (Codex review 27/11). Không ra TP: IP làm việc khác không chứng minh cụm TLS này là tấn công",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "UNRESOLVED",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-41",
+    "cl-russellmitchell-42",
+    "cl-russellmitchell-43",
+    "cl-russellmitchell-44"
+  ]
+}

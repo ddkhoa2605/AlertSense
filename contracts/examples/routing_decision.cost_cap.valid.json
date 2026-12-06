@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "run_id": "run-20261116-dev-D-01",
+  "cluster_id": "cl-shaw-2",
+  "route": "tier1",
+  "rule_applied": "cost_cap",
+  "thresholds": {
+    "tier2_min_rule_level": 12,
+    "min_incident_tactics": 2,
+    "out_of_family_min_confidence": 0.7,
+    "close_max_rule_level": 7
+  }
+}

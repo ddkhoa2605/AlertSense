@@ -1,0 +1,20 @@
+{
+  "name": "synthetic_ne_31151_nothing_found",
+  "description": "Dev không có cụm benign của 31151. Không dấu hiệu cũng KHÔNG đóng: dòng BTP chỉ dành cho 31101",
+  "rule_id": "31151",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

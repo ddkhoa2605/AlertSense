@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_31101_followup_unresolved_does_not_close",
+  "description": "A2b (04/12), đảo quyết định 4.4c: q8 UNRESOLVED (host yên lặng sau cụm hoặc cửa sổ vượt dữ liệu) không phải 'không có', dòng đóng đòi web_followup NONE ngay trong when.",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "APP_BEHAVIOR",
+    "web_followup": "UNRESOLVED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

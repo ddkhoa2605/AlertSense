@@ -1,0 +1,27 @@
+{
+  "name": "tp_low_31101_nmap_broad_without_activity",
+  "description": "Nmap (q1) trên nguồn chạm từ 3 host (q5 BROAD) dù q2 NONE (không có alert quét khác trên cùng host): TP LOW (v3, 2.2c). Trước v3 là NEEDS_EVIDENCE",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NMAP",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "BROAD",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "PROBING",
+    "request_explained": "UNEXPLAINED",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 7,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1330",
+    "cl-russellmitchell-1349",
+    "cl-russellmitchell-1350"
+  ]
+}

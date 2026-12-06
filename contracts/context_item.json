@@ -1,0 +1,1134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/context_item.json",
+  "title": "ContextItem",
+  "description": "Một phiên bản của một khẳng định có phạm vi về môi trường (docs/context_registry.md mục 3.1). `status` là trạng thái GHI; hiệu lực thực (effective authorization) được TÍNH tại `as_of` (mục 3.8), không lưu ở đây. Ràng buộc chéo (trần hạn theo kind, scope hẹp hơn evidence, người duyệt khác người đề xuất) nằm ở src/context_registry/contract.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "lineage_id",
+    "version",
+    "kind",
+    "environment",
+    "claim",
+    "scope",
+    "provenance_class",
+    "evidence",
+    "config_fingerprint",
+    "status",
+    "proposed_by",
+    "recorded_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lineage_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "kind": {
+      "enum": [
+        "asset_identity",
+        "dns_resolver",
+        "package_repository",
+        "sensor_declaration",
+        "known_application_behavior",
+        "dns_domain",
+        "authorized_scanner",
+        "trusted_admin"
+      ]
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim": {
+      "type": "object"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "provenance_class": {
+      "enum": [
+        "OBSERVED",
+        "INFERRED",
+        "CONFIG_VERIFIED",
+        "APPROVED"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      }
+    },
+    "config_fingerprint": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "status": {
+      "enum": [
+        "CANDIDATE",
+        "UNDER_REVIEW",
+        "APPROVED",
+        "NEEDS_REVIEW",
+        "EXPIRED",
+        "REVOKED",
+        "SUPERSEDED",
+        "REJECTED"
+      ]
+    },
+    "proposed_by": {
+      "description": "Người hoặc tiến trình: `user:<id>`, `extractor:<tên>@<phiên bản>`, `system:<tên>`.",
+      "type": "string",
+      "pattern": "^(user|extractor|system):.+"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approved_by": {
+      "description": "Người hoặc tiến trình: `user:<id>`, `extractor:<tên>@<phiên bản>`, `system:<tên>`.",
+      "type": "string",
+      "pattern": "^(user|extractor|system):.+"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "renewed_from_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revoked_by": {
+      "description": "Người hoặc tiến trình: `user:<id>`, `extractor:<tên>@<phiên bản>`, `system:<tên>`.",
+      "type": "string",
+      "pattern": "^(user|extractor|system):.+"
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoke_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_to": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requires_item"
+      }
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "used_by": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "APPROVED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "approved_by",
+          "approved_at",
+          "expires_at",
+          "provenance_class"
+        ],
+        "properties": {
+          "provenance_class": {
+            "const": "APPROVED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "REVOKED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "revoked_by",
+          "revoked_at",
+          "revoke_reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "provenance_class": {
+            "const": "APPROVED"
+          }
+        },
+        "required": [
+          "provenance_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "approved_by",
+          "approved_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "dns_resolver",
+              "package_repository",
+              "known_application_behavior"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "required": [
+              "observation_points"
+            ],
+            "properties": {
+              "observation_points": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "asset_identity",
+              "package_repository",
+              "dns_resolver",
+              "known_application_behavior"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "required": [
+              "hosts"
+            ],
+            "properties": {
+              "hosts": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "asset_identity"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_asset_identity"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dns_resolver"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_dns_resolver"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "package_repository"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_package_repository"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "sensor_declaration"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_sensor_declaration"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "known_application_behavior"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_known_application_behavior"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dns_domain"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_dns_domain"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "authorized_scanner"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_authorized_scanner"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "trusted_admin"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "$ref": "#/$defs/claim_trusted_admin"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "approved_by"
+        ]
+      },
+      "then": {
+        "properties": {
+          "approved_by": {
+            "pattern": "^user:.+"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "not": {
+              "const": "REVOKED"
+            }
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "revoked_at"
+              ]
+            },
+            {
+              "required": [
+                "revoked_by"
+              ]
+            },
+            {
+              "required": [
+                "revoke_reason"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "EXPIRED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "expires_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "authorized_scanner",
+              "trusted_admin"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "CANDIDATE",
+              "REJECTED"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "observation_points": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "minProperties": 1
+    },
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_type",
+        "locator",
+        "sha256",
+        "retrieved_at",
+        "fields_used"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_type": {
+          "enum": [
+            "gathered_config",
+            "provisioning",
+            "alert_observation",
+            "asset_import",
+            "human_statement"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extractor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extractor_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields_used": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "covers": {
+          "description": "Phạm vi mà bằng chứng này bao phủ; scope của mục không được rộng hơn hợp các `covers` của evidence (kiểm ở check_context_item).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "observation_points": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "zones": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "superseded_by": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "requires_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "selector"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "asset_identity",
+            "dns_resolver",
+            "package_repository",
+            "sensor_declaration",
+            "known_application_behavior",
+            "dns_domain",
+            "authorized_scanner",
+            "trusted_admin"
+          ]
+        },
+        "selector": {
+          "type": "object",
+          "minProperties": 1
+        }
+      }
+    },
+    "claim_asset_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_id",
+        "hostnames",
+        "addresses"
+      ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hostnames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "addresses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ip",
+              "role",
+              "valid_from"
+            ],
+            "properties": {
+              "ip": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interface": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "internal",
+                  "nat",
+                  "public"
+                ]
+              },
+              "valid_from": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "valid_to": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "observed_at_points": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "zone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "claim_dns_resolver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_id",
+        "role"
+      ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "recursive",
+            "forwarder",
+            "authoritative"
+          ]
+        },
+        "listens_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "forwards_to": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "serves_zones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "claim_package_repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ecosystem",
+        "hostnames",
+        "networks",
+        "suite",
+        "personal_archive"
+      ],
+      "properties": {
+        "ecosystem": {
+          "const": "apt"
+        },
+        "hostnames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "networks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "suite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "personal_archive": {
+          "type": "boolean"
+        }
+      }
+    },
+    "claim_sensor_declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "source_type",
+              "placement",
+              "monitored_scope"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_type": {
+                "enum": [
+                  "suricata",
+                  "web_log",
+                  "auth_log",
+                  "dns_log",
+                  "mail_log",
+                  "syslog"
+                ]
+              },
+              "placement": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "host_id"
+                ],
+                "properties": {
+                  "host_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "interface": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "segment": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "monitored_scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "zones": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
+                  },
+                  "networks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
+                  },
+                  "host_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              },
+              "expected_from": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expected_to": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
+    "claim_known_application_behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "application",
+        "version",
+        "host_ids",
+        "endpoint",
+        "rationale"
+      ],
+      "properties": {
+        "application": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "host_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "endpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "path_pattern"
+          ],
+          "properties": {
+            "method": {
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PROPFIND",
+                "HEAD",
+                "OPTIONS"
+              ]
+            },
+            "path_pattern": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required_params": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "status_codes": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              }
+            }
+          }
+        },
+        "conditions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "user_roles": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "user_agents": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "max_rate_per_minute": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "excludes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "claim_dns_domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domains",
+        "owner_evidence",
+        "third_party_subdomains"
+      ],
+      "properties": {
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "owner_evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "third_party_subdomains": {
+          "type": "boolean"
+        },
+        "resolver_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "claim_authorized_scanner": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "claim_trusted_admin": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

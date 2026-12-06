@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_all_explained_but_cluster_not_clean",
+  "description": "ALL_EXPLAINED không đủ khi chính cụm còn alert thiếu chữ ký (q3 FOUND)",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "FOUND",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "UNRESOLVED",
+    "blockers_summary": "ALL_EXPLAINED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

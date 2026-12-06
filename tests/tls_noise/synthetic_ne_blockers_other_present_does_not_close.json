@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_blockers_other_present_does_not_close",
+  "description": "q8 OTHER_PRESENT: còn alert chặn không thuộc nền / không giải thích được",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "UNRESOLVED",
+    "blockers_summary": "OTHER_PRESENT",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

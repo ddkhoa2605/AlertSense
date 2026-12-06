@@ -1,0 +1,7 @@
+# CONTEXT_APPROVAL_WHAT_IF (chốt 04/12): GIẢ ĐỊNH hai mirror được chấp thuận, chỉ để đo tiềm năng. KHÔNG phải phê duyệt.
+# Cấu hình mặc định (config/allowlist.yaml) vẫn là INFERRED và là chế độ AIT_ADS_ONLY. Chỉ `python -m src.evaluation.whatif` đọc file này;
+# pipeline, API và harness thường không đọc. Muốn đổi thành context được phê duyệt thật thì sửa allowlist với provenance của người có thẩm quyền.
+mode: CONTEXT_APPROVAL_WHAT_IF
+assume_authorized_mirrors:
+  - canonical_ubuntu
+  - oisf_suricata_ppa

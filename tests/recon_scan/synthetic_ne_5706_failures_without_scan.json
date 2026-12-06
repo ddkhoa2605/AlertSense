@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_ne_5706_failures_without_scan",
+  "description": "Nguồn có đăng nhập thất bại nhưng không có alert quét khác: NEEDS_EVIDENCE có ghi chú (dòng 2), không TP vì có thể là user gõ nhầm sau NAT",
+  "rule_id": "5706",
+  "fact_slots": {
+    "scan_activity": "NONE",
+    "ssh_exchange_after": "NONE",
+    "source_host_breadth": "NARROW",
+    "auth_failures_from_source": "FOUND",
+    "auth_success_after_scan": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 2,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

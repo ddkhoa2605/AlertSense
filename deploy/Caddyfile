@@ -1,0 +1,11 @@
+# HTTPS tự động (Let's Encrypt) cho API. API_DOMAIN phải trỏ DNS về IP của VPS trước khi chạy.
+{$API_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+	reverse_proxy api:8000
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "1",
+  "id": "ctx-pkg-0001-v1",
+  "lineage_id": "ctx-pkg-0001",
+  "version": 1,
+  "kind": "package_repository",
+  "environment": "synthetic-lab",
+  "claim": {
+    "ecosystem": "apt",
+    "hostnames": [
+      "archive.example.test"
+    ],
+    "networks": [
+      "203.0.113.0/24"
+    ],
+    "paths": [
+      "/ubuntu"
+    ],
+    "suite": "bionic",
+    "personal_archive": false
+  },
+  "scope": {
+    "hosts": [
+      "host-a"
+    ],
+    "observation_points": [
+      "sensor-1"
+    ],
+    "paths": [
+      "/ubuntu"
+    ]
+  },
+  "provenance_class": "OBSERVED",
+  "evidence": [
+    {
+      "evidence_id": "ev-1",
+      "source_type": "gathered_config",
+      "locator": "fixture://synthetic/host-a/sources.list",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "retrieved_at": "2026-12-05T10:00:00Z",
+      "extractor": "apt_sources",
+      "extractor_version": "1",
+      "fields_used": [
+        "deb.url",
+        "deb.suite"
+      ],
+      "covers": {
+        "host_ids": [
+          "host-a"
+        ],
+        "observation_points": [
+          "sensor-1"
+        ],
+        "paths": [
+          "/ubuntu"
+        ]
+      }
+    }
+  ],
+  "config_fingerprint": {
+    "host-a:sources.list": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "status": "CANDIDATE",
+  "proposed_by": "extractor:apt_sources@1",
+  "recorded_at": "2026-12-05T10:01:00Z"
+}

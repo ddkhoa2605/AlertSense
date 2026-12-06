@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_blockers_background_only_does_not_close",
+  "description": "q8 BACKGROUND_ONLY (nền chưa được giải thích) không đủ để đóng: chỉ chia tầng ROUTINE",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "TLS_INVALID_ONLY",
+    "pair_seen_before": "UNRESOLVED",
+    "blockers_summary": "BACKGROUND_ONLY",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_31101_peer_broad_blocks_close",
+  "description": "W5: q5 NARROW nhưng nguồn chạm từ 3 máy trở lên tính cả đích Suricata: không đóng",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "BROAD",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "APP_BEHAVIOR",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  }
+}

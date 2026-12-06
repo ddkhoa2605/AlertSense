@@ -1,0 +1,9 @@
+{
+  "verdict_id": "verdict-1",
+  "cluster_id": "cluster-1",
+  "kind": "CONTEXT",
+  "registry_seq": 42,
+  "recorded_at": "2026-12-05T12:00:01Z",
+  "context_id": "ctx-pkg-0001-v1",
+  "context_version": 1
+}

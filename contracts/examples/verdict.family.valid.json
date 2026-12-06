@@ -1,0 +1,31 @@
+{
+  "schema_version": "1",
+  "run_id": "run-20261116-dev-D-01",
+  "cluster_id": "cl-russellmitchell-31",
+  "path": "family",
+  "label": "TP",
+  "priority": "CRITICAL",
+  "confidence": null,
+  "family": "web_scan",
+  "policy_version": 1,
+  "matched_row": 1,
+  "fact_slots": {
+    "source_class": {"value": "UNKNOWN_EXTERNAL", "evidence": ["ev-0001"]},
+    "post_scan_success": {"value": "FOUND", "evidence": ["ev-0002", "ev-0003"]}
+  },
+  "answers": [
+    {"question_id": "web_scan#q1", "answer": "NO", "evidence": ["ev-0001"]},
+    {"question_id": "web_scan#q2", "answer": "YES", "evidence": ["ev-0002", "ev-0003"]}
+  ],
+  "reasoning": "Nguồn quét không có trong allowlist (ev-0001); trong 60 phút trước khi cụm đóng có alert 31104 và request tới shell.php trên cùng host (ev-0002, ev-0003).",
+  "evidence_refs": ["ev-0001", "ev-0002", "ev-0003"],
+  "unanswered_required": [],
+  "recommended_action": {"type": "block_ip", "requires_approval": "tier2"},
+  "close_suggestion_allowed": false,
+  "downgraded_from": null,
+  "verifier": "pass",
+  "model": "claude-haiku-5-5",
+  "cost_usd": 0.0021,
+  "latency_ms": 8400,
+  "trace_id": null
+}

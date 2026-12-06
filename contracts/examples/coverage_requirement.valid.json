@@ -1,0 +1,29 @@
+{
+  "id": "req-no-other-activity",
+  "for_slot": "other_activity",
+  "claim": "NO_OTHER_ACTIVITY",
+  "sources": [
+    {
+      "source_type": "suricata",
+      "relation": "own_host"
+    }
+  ],
+  "layers": [
+    "operational",
+    "data"
+  ],
+  "proves_any_of": {
+    "operational": [
+      "SENSOR_PROCESS_ALIVE",
+      "SENSOR_CAPTURING"
+    ],
+    "data": [
+      "COLLECTOR_DELIVERY"
+    ]
+  },
+  "window": {
+    "before": "1h",
+    "after": "1h",
+    "no_future": true
+  }
+}

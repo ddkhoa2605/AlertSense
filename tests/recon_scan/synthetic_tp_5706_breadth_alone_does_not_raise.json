@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_tp_5706_breadth_alone_does_not_raise",
+  "description": "Nguồn chạm nhiều host (BROAD) không đổi priority: TP LOW nhờ q1, q4 chỉ để đọc (Codex 29/11: đếm mọi alert, không đếm mục tiêu quét)",
+  "rule_id": "5706",
+  "fact_slots": {
+    "scan_activity": "FOUND",
+    "ssh_exchange_after": "NONE",
+    "source_host_breadth": "BROAD",
+    "auth_failures_from_source": "NONE",
+    "auth_success_after_scan": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

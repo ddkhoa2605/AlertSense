@@ -1,0 +1,164 @@
+{
+  "schema_version": "1",
+  "template_id": "mail-auth",
+  "description": "BẢN ĐÍCH (cần tool mới, xem docs/template_tool_requests.md). Đăng nhập thất bại 9705, 9751, 5503, 5551 (không gồm 9701). q1, q2 hỏi KẾT QUẢ (đăng nhập thành công sau chuỗi thất bại), là câu quan trọng nhất nên bắt buộc: bốn rule này đều có src_ip và user. q4, q5 là hai câu benign. Ngưỡng 'nhiều tài khoản' ở q3 chưa hiệu chuẩn vì dev không có cụm tấn công mail.",
+  "version": 3,
+  "status": "draft",
+  "applies_to": {
+    "rule_ids": [
+      "9705",
+      "9751",
+      "5503",
+      "5551"
+    ],
+    "generic": false
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Sau chuỗi thất bại, cùng IP nguồn có đăng nhập thành công vào host này trong 120 phút không?",
+      "required": true,
+      "tool": "related_alerts",
+      "query_template": "login_success_after_fail",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "host": "$cluster.key.host",
+        "from": "$cluster.first_ts",
+        "window": "120m"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "TP mức cao: nguồn đã vào được sau khi dò mật khẩu",
+        "NONE": "Chưa thấy thành công từ nguồn này: không phải bằng chứng lành tính (có thể vào bằng IP khác, xem q2)"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q2",
+      "text": "Có đăng nhập thành công của bất kỳ tài khoản nào bị thử trong cụm (từ bất kỳ IP) trong 120 phút sau chuỗi thất bại không?",
+      "required": true,
+      "tool": "log_search",
+      "query_template": "login_success_for_cluster_users",
+      "params": {
+        "cluster_id": "$cluster.cluster_id",
+        "window": "120m"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "TP mức cao: một tài khoản bị thử đã bị đăng nhập thành công",
+        "NONE": "Chưa thấy thành công cho các tài khoản bị thử"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q3",
+      "text": "Cụm đã thử những tài khoản nào, bao nhiêu tài khoản khác nhau?",
+      "required": false,
+      "tool": "log_search",
+      "query_template": "distinct_users_in_cluster",
+      "params": {
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Nhiều tài khoản khác nhau từ một nguồn là password spraying hoặc dò tên (tăng khả năng TP); một hai tài khoản chỉ gợi ý nhập sai, không đủ để kết luận lành tính",
+        "NONE": "Không có dữ liệu tài khoản"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q4",
+      "text": "Cặp (tài khoản, IP nguồn) của cụm đã từng đăng nhập thành công vào host này trong 30 ngày trước chưa?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "prior_auth_success",
+      "params": {
+        "cluster_id": "$cluster.cluster_id",
+        "window": "720h"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Nguồn quen: thất bại là nhập sai hoặc thiết bị lưu mật khẩu cũ (bằng chứng lành tính, chỉ khi q1, q2 không FOUND)",
+        "NONE": "Chưa từng thành công từ cặp này: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q5",
+      "text": "Cụm cùng rule, host và IP nguồn trước đây (30 ngày) đã được analyst kết luận lành tính (FP / BTP) chưa?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "cluster_triage_history",
+      "params": {
+        "rule_id": "$cluster.key.rule_id",
+        "host": "$cluster.key.host",
+        "src_ip": "$cluster.key.src_ip",
+        "before": "$cluster.first_ts",
+        "window": "720h",
+        "label": "benign"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Đã từng kết luận lành tính: hành vi lặp lại đã được người xác nhận (bằng chứng lành tính, chỉ khi không có câu hướng tấn công nào FOUND)",
+        "NONE": "Chưa có quyết định lành tính trước đó: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q6",
+      "text": "IP nguồn có trong threat intel không?",
+      "required": false,
+      "tool": "ti_lookup",
+      "query_template": "ioc_by_ip",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP",
+        "NONE": "Không kết luận được: TI không đầy đủ"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q7",
+      "text": "IP nguồn thuộc mạng nội bộ, VPN hay bên ngoài?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "ip_profile",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Nguồn bên ngoài thử đăng nhập dịch vụ thư là rủi ro cao hơn nguồn nội bộ; không phải bằng chứng cho nhãn nào",
+        "NONE": "Không có thông tin về IP"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q8",
+      "text": "Tài khoản của alert đại diện có trong CMDB, và có đặc quyền hay quan trọng không?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "user_profile",
+      "params": {
+        "user": "$alert.user"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Tài khoản có thật: rủi ro nếu bị đoán trúng; không phải bằng chứng lành tính vì dò mật khẩu nhắm đúng tài khoản có thật",
+        "NONE": "Không có trong CMDB: tăng khả năng dò tên tài khoản"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    }
+  ]
+}

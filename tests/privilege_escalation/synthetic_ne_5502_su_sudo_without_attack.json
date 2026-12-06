@@ -1,0 +1,18 @@
+{
+  "name": "synthetic_ne_5502_su_sudo_without_attack",
+  "description": "Phiên su / sudo không có dấu hiệu tấn công trước đó vẫn không đóng (dev không có ca)",
+  "rule_id": "5502",
+  "fact_slots": {
+    "session_via": "SU_SUDO",
+    "actor_class": "PRIVILEGED_ADMIN",
+    "host_recently_attacked": "NONE",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

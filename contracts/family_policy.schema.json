@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/family_policy.schema.json",
+  "title": "FamilyPolicy",
+  "description": "policies/<family>.yaml (plan 3.4, MVP 7.5). Schema kiểm hình dạng. Các ràng buộc tham chiếu chéo (absence_values ⊆ values, slot trong when / decisive_slots / questions phải có trong fact_slots, dòng cuối là otherwise...) JSON Schema không biểu diễn được, nên kiểm trong src/agents/triage/contracts.py:check_policy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "family",
+    "version",
+    "selectors",
+    "questions",
+    "fact_slots",
+    "decisive_slots",
+    "entailment",
+    "tests"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "family": {
+      "$ref": "question_template.json#/$defs/owner_id"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Tăng mỗi lần đổi policy; Verdict.policy_version trỏ tới đây."
+    },
+    "description": {
+      "type": "string"
+    },
+    "selectors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{1,6}$"
+          },
+          "uniqueItems": true
+        },
+        "rule_groups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "suricata_signatures": {
+          "description": "Regex trên data.alert.signature cho rule 86601 (MVP 6.4): chữ ký KÍCH HOẠT. Cụm Suricata chỉ thuộc family khi có ít nhất một chữ ký khớp mẫu này VÀ mọi chữ ký còn lại của cụm khớp mẫu kích hoạt hoặc mẫu đi kèm (R24).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "regex",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "suricata_companion_signatures": {
+          "description": "Chữ ký ĐI KÈM được chấp nhận trong cụm (ví dụ chữ ký giao thức do Nmap gây ra). Không tự chọn cụm; cần suricata_signatures. Cụm có chữ ký ngoài hai danh sách (ET EXPLOIT, MALWARE, DNS...) không thuộc family (R24).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "regex",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "rule_ids"
+          ],
+          "properties": {
+            "rule_ids": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "rule_groups"
+          ],
+          "properties": {
+            "rule_groups": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "suricata_signatures"
+          ],
+          "properties": {
+            "suricata_signatures": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "question_template.json#/$defs/family_question"
+      }
+    },
+    "fact_slots": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/slot_name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/fact_slot"
+      }
+    },
+    "decisive_slots": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/slot_name"
+      }
+    },
+    "entailment": {
+      "description": "Tra từ trên xuống, dừng ở dòng khớp đầu tiên; Verdict.matched_row = số thứ tự (đếm từ 1). Dòng cuối phải là otherwise: NEEDS_EVIDENCE.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/row"
+          },
+          {
+            "$ref": "#/$defs/otherwise_row"
+          }
+        ]
+      }
+    },
+    "tests": {
+      "description": "Glob tới test case {fact_slots → verdict kỳ vọng}, ví dụ tests/web_scan/*.json.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^tests/"
+      }
+    }
+  },
+  "$defs": {
+    "slot_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "slot_value": {
+      "description": "UNRESOLVED là giá trị hệ thống, không được khai báo hay dùng trong when.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "not": {
+        "const": "UNRESOLVED"
+      }
+    },
+    "fact_slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "values"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slot_value"
+          }
+        },
+        "absence_values": {
+          "description": "Các giá trị nghĩa là 'không có X' (D2). Admissibility chỉ nhận khi host_alert_count_in_window > 0.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slot_value"
+          }
+        },
+        "rule_ids": {
+          "description": "Slot chỉ áp cho các rule này (plan 3.4); null = mọi rule của family.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{1,6}$"
+          }
+        }
+      }
+    },
+    "match_value": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/slot_value"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slot_value"
+          }
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "verdict"
+      ],
+      "properties": {
+        "when": {
+          "description": "Mọi điều kiện phải cùng đúng. Slot không nêu = không xét. rule_id giới hạn dòng cho một số rule (plan 3.4).",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/slot_name"
+          },
+          "properties": {
+            "rule_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,6}$"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,6}$"
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/match_value"
+          }
+        },
+        "requires_resolved": {
+          "description": "A2b: slot phải có mặt và khác UNRESOLVED thì dòng mới khớp; routing còn đòi bằng chứng của chúng trước khi gợi ý đóng. Không thay điều kiện giá trị trong when.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slot_name"
+          }
+        },
+        "verdict": {
+          "enum": [
+            "TP",
+            "FP",
+            "BTP",
+            "NEEDS_EVIDENCE"
+          ]
+        },
+        "priority": {
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "LOW"
+          ]
+        },
+        "close_suggestion": {
+          "type": "boolean",
+          "default": false
+        },
+        "note": {
+          "type": "string"
+        },
+        "coverage_requirements": {
+          "description": "M1 (Context Registry): yêu cầu coverage của DÒNG NÀY, theo từng câu hỏi (docs/context_registry.md 9.2). Chỉ dòng đóng (close_suggestion: true) mới có; dòng TP không phụ thuộc coverage. `for_slot` phải là slot trong when của dòng; id duy nhất trong policy (kiểm ở check_policy).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "coverage_requirement.json"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "TP"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "priority"
+            ],
+            "properties": {
+              "close_suggestion": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "FP",
+                  "BTP"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "priority"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "NEEDS_EVIDENCE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "close_suggestion": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "coverage_requirements"
+            ]
+          },
+          "then": {
+            "required": [
+              "close_suggestion"
+            ],
+            "properties": {
+              "close_suggestion": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "otherwise_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "otherwise"
+      ],
+      "properties": {
+        "otherwise": {
+          "const": "NEEDS_EVIDENCE"
+        },
+        "priority": {
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "LOW"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

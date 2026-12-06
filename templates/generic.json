@@ -1,0 +1,52 @@
+{
+  "schema_version": "1",
+  "template_id": "generic",
+  "description": "Template chung cho rule ngoài family không có template riêng (không bao giờ áp cho rule 86601: `select_template` chặn vì host của Suricata là cảm biến). v3 (2b, 27/11): q1 đổi từ `same_source_scan_alerts` (khoá theo host của cụm) sang `scan_alerts_from_source` (mọi host) vì nguồn quét ngang nhiều máy — trên dev q1 cũ chỉ bắt 7/11 cụm tấn công 5706, q1 mới bắt 9/11; q2 hạ từ `malicious` xuống `context` vì 'host này từng bị quét' là prior của HOST, không phải bằng chứng của alert đang xét (nó từng nâng 3 cụm ClamAV 52507 benign lên TP nhầm, báo cáo question_template_report.md mục 4.3). Template này CHỈ nâng được lên TP hoặc để NEEDS_EVIDENCE: nó không có câu `benign` nào nên không bao giờ cho đủ căn cứ FP / BTP (R22), và ngoài family `close_suggestion_allowed` luôn false. Rule không có src_ip (52507, 80730, 9701, 2501) thì q1 không chạy được (UNRESOLVED, không phải NONE) nên template vô hại với chúng; chúng đi theo suppression (D1.8) hoặc chờ B1.3b parse thêm trường.",
+  "version": 3,
+  "status": "approved",
+  "applies_to": {
+    "generic": true
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Cùng IP nguồn có alert quét hoặc tấn công web trên bất kỳ host nào trong 60 phút quanh cụm không (ngoài chính các alert của cụm này)?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "scan_alerts_from_source",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "from": "$cluster.first_ts",
+        "to": "$cluster.last_ts",
+        "margin": "60m",
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: cùng nguồn còn quét hoặc tấn công web ở nơi khác, nên alert này nằm trong một hoạt động rộng hơn",
+        "NONE": "Không phải bằng chứng lành tính: không thấy hoạt động khác chưa có nghĩa nguồn vô hại"
+      },
+      "provenance": "llm_draft",
+      "approved_by": "khoa"
+    },
+    {
+      "id": "q2",
+      "text": "Host này có bị quét hoặc tấn công web (từ bất kỳ nguồn nào) trong 60 phút trước cụm không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "scan_alerts_before_on_host",
+      "params": {
+        "host": "$cluster.key.host",
+        "before": "$cluster.first_ts",
+        "window": "60m"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Bối cảnh: host đang bị nhắm tới quanh thời điểm này. KHÔNG phải bằng chứng cho alert đang xét — một web server bị quét liên tục sẽ làm mọi alert trên nó trông như tấn công; chỉ dùng để xếp ưu tiên",
+        "NONE": "Không phải bằng chứng lành tính: host không có dấu hiệu bị quét trong cửa sổ này"
+      },
+      "provenance": "llm_draft",
+      "approved_by": "khoa"
+    }
+  ]
+}

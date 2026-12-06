@@ -1,0 +1,26 @@
+[
+  {
+    "schema_version": "1",
+    "evidence_id": "ev-0001",
+    "run_id": "run-20261202-dev-D-01",
+    "cluster_id": "cl-russellmitchell-1389",
+    "question_id": "tls_noise#q1",
+    "tool": "related_alerts",
+    "query_template": "suspicious_alerts_around_cluster",
+    "params": {
+      "from": "2022-01-24T18:11:41Z",
+      "to": "2022-01-24T18:11:41Z",
+      "margin": "6h",
+      "cluster_id": "cl-russellmitchell-1389"
+    },
+    "status": "ERROR",
+    "error_code": "WINDOW_OUTSIDE_DATA",
+    "window_complete_at": "2022-01-25T00:11:41Z",
+    "source": null,
+    "value": null,
+    "host_alert_count_in_window": null,
+    "untrusted": false,
+    "query_hash": "7f3a9c21b5de",
+    "retrieved_at": "2026-12-02T05:00:00Z"
+  }
+]

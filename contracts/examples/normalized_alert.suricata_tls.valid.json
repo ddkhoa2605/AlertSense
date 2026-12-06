@@ -1,0 +1,45 @@
+{
+  "schema_version": "1",
+  "doc_id": "1642742644.123456",
+  "scenario": "russellmitchell",
+  "split": "dev",
+  "@timestamp": "2022-01-21T05:24:04.476+00:00",
+  "rule": {
+    "id": "86601",
+    "level": 3,
+    "groups": [
+      "ids",
+      "suricata"
+    ],
+    "mitre": [],
+    "description": "Suricata: Alert - SURICATA TLS invalid handshake message"
+  },
+  "suricata_signature": "SURICATA TLS invalid handshake message",
+  "host": "HOST_EXAMPLE",
+  "location": "/var/log/suricata/eve.json",
+  "src_ip": "203.0.113.10",
+  "dst_ip": "NET_A.2.15",
+  "user": null,
+  "src_user": null,
+  "dst_user": null,
+  "url": null,
+  "user_agent": null,
+  "process": null,
+  "command_line": null,
+  "full_log": "{...}",
+  "src_port": 443,
+  "dst_port": 44524,
+  "flow_id": "1040551448407463.000000",
+  "tls_sni": "example.com",
+  "tls_version": "UNDETERMINED",
+  "tls_ja3": "771,4865-4867,0-43-45,29-23,0",
+  "untrusted_fields": [
+    "full_log",
+    "url",
+    "user_agent",
+    "command_line",
+    "tls_sni"
+  ],
+  "injection_suspect": false,
+  "pseudonymized": false
+}

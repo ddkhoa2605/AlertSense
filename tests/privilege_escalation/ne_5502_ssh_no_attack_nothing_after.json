@@ -1,0 +1,22 @@
+{
+  "name": "ne_5502_ssh_no_attack_nothing_after",
+  "description": "Đóng phiên sshd, host không bị quét trước đó: KHÔNG đóng độc lập. 5502 là đuôi của phiên 5501 đã được xét, không mang thêm thông tin (review 23/11). 6 cụm dev đều BENIGN nên đây là chuyển cho người, không phải bỏ sót. q10 UNRESOLVED: sau phiên host không có alert nào trong 60 phút (cửa sổ rỗng), không kết luận được 'không có thay đổi'",
+  "rule_id": "5502",
+  "fact_slots": {
+    "session_via": "SSH",
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "NONE",
+    "host_changes_after": "UNRESOLVED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-187",
+    "cl-shaw-2500"
+  ]
+}

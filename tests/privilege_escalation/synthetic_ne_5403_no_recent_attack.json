@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_ne_5403_no_recent_attack",
+  "description": "Dev không có cụm benign của su / sudo: không đóng",
+  "rule_id": "5403",
+  "fact_slots": {
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "NONE",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "OTHER",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

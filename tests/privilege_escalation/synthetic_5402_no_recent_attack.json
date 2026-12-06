@@ -1,0 +1,18 @@
+{
+  "name": "synthetic_5402_no_recent_attack",
+  "description": "CA TỔNG HỢP: dev không có cụm 5402 benign (families.md mục 1 điều 6). Policy không có dòng BTP cho 5402 nên không bao giờ đề xuất đóng",
+  "rule_id": "5402",
+  "fact_slots": {
+    "actor_class": "PRIVILEGED_ADMIN",
+    "host_recently_attacked": "NONE",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "OTHER",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  }
+}

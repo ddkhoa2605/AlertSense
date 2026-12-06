@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/tool_result.json",
+  "title": "ToolResult",
+  "description": "Kết quả một lần gọi tool chỉ đọc (plan 3.3, D1.3). Investigation (A) biến mỗi record thành một EvidenceEntry (contracts/evidence.json); status khác FOUND thành đúng một entry với source = null, value = null. Tool chỉ trả dữ kiện, không diễn giải: giá trị slot (NMAP, WIDE, SSH, …) do Fact Extractor suy ra từ records. NHÁP 18/11 của Khoa, chờ Quân xác nhận.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "tool", "template_id", "params", "status", "records",
+    "total_hits", "truncated", "host_alert_count_in_window", "query_hash", "error", "latency_ms"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "tool": {"$ref": "question_template.json#/$defs/tool"},
+    "template_id": {
+      "description": "Tên query template đã duyệt (= question.query_template = EvidenceEntry.query_template, R6).",
+      "$ref": "question_template.json#/$defs/query_template"
+    },
+    "params": {
+      "description": "Tham số đã điền giá trị thật (không còn placeholder). Không chứa giá trị của trường untrusted (R7).",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,31}$"},
+      "additionalProperties": {"type": ["string", "integer"]}
+    },
+    "status": {
+      "description": "FOUND: có ≥ 1 record. NONE: truy vấn chạy xong, không có kết quả. ERROR / TIMEOUT: không phải bằng chứng; Fact Extractor coi câu hỏi là UNRESOLVED.",
+      "enum": ["FOUND", "NONE", "ERROR", "TIMEOUT"]
+    },
+    "records": {
+      "description": "Dữ kiện trả về, tối đa MAX_RECORDS (50) phần tử; thứ tự ổn định (theo @timestamp rồi doc_id).",
+      "type": "array",
+      "maxItems": 50,
+      "items": {"$ref": "#/$defs/record"}
+    },
+    "total_hits": {
+      "description": "Tổng số kết quả trước khi cắt còn MAX_RECORDS (ví dụ 7.634 alert quét). Bằng len(records) khi truncated = false, trừ template gom theo thực thể (hosts_touched_by_source: mỗi host một record, total_hits đếm alert). truncated chỉ true khi có record thật sự bị cắt.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {"type": "boolean"},
+    "host_alert_count_in_window": {
+      "description": "Số alert (mọi rule) của host trong cửa sổ truy vấn: thay thế coverage (plan quyết định 14/11). Admissibility chỉ nhận giá trị slot 'vắng mặt' khi > 0 (D2). Template theo cụm: số alert của cụm. Ba ngoại lệ đếm theo NGUỒN thay vì theo host (R27): related_alerts/hosts_touched_by_source đếm alert của src_ip trong cửa sổ; related_alerts/scan_alerts_from_source cũng vậy nhưng ĐÃ LOẠI alert của chính cụm; related_alerts/suspicious_alerts_around_cluster đếm alert của mọi IP cụm liên quan (src_ip và dst_ip), cũng đã loại alert của chính cụm — loại ra để một cụm không tự làm chứng cho chính nó khi vượt Admissibility (M2b). null với asset_lookup / ti_lookup.",
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "query_hash": {
+      "description": "sha256 của JSON chuẩn hóa {tool, template_id, params}, lấy 16 ký tự hex đầu. Cùng truy vấn thì cùng hash.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "error": {
+      "description": "Thông báo ngắn khi status là ERROR / TIMEOUT; null với FOUND / NONE. Không chứa dữ liệu log.",
+      "type": ["string", "null"],
+      "maxLength": 300
+    },
+    "latency_ms": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "doc_id", "field", "value", "untrusted"],
+      "properties": {
+        "index": {
+          "description": "alerts-<split>-<scenario> (B1.3) với alert; 'cmdb' với asset_lookup; 'ti' với ti_lookup. Verifier đối chiếu theo (index, doc_id, field).",
+          "type": "string",
+          "pattern": "^(alerts-(dev|val|test)-[a-z]+|cmdb|ti)$"
+        },
+        "doc_id": {
+          "description": "doc_id của alert, hoặc token USER_ / HOST_ / IP với cmdb, ID IOC với ti.",
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "description": "Đường dẫn trường trong bản ghi nguồn, dạng chấm (rule.id, url, process, account_type).",
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "description": "Giá trị của field tại bản ghi đó, không bao giờ null (record không có giá trị thì không trả).",
+          "type": ["string", "number", "boolean"]
+        },
+        "untrusted": {
+          "description": "true khi field thuộc NormalizedAlert.untrusted_fields (full_log, url, user_agent, command_line). Do tools.base.run() điền, template không tự đặt.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "FOUND"}}, "required": ["status"]},
+      "then": {"properties": {"records": {"minItems": 1}, "total_hits": {"minimum": 1}, "error": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "NONE"}}, "required": ["status"]},
+      "then": {"properties": {"records": {"maxItems": 0}, "total_hits": {"const": 0}, "truncated": {"const": false}, "error": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"status": {"enum": ["ERROR", "TIMEOUT"]}}, "required": ["status"]},
+      "then": {"properties": {"records": {"maxItems": 0}, "total_hits": {"const": 0}, "truncated": {"const": false}, "error": {"type": "string"}}}
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/context_candidate.json",
+  "title": "ContextCandidate",
+  "description": "Ứng viên do Candidate Generator gom từ NEEDS_EVIDENCE (mục 4.2). Khóa gom và chống trùng: (environment, kind, claim_natural_key); scope là thuộc tính, không thuộc khóa. Không bao giờ sửa claim / scope / evidence đã duyệt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "environment",
+    "kind",
+    "claim_natural_key",
+    "scope",
+    "identity_state",
+    "cluster_ids",
+    "dependencies",
+    "first_seen",
+    "last_seen"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "asset_identity",
+        "dns_resolver",
+        "package_repository",
+        "sensor_declaration",
+        "known_application_behavior",
+        "dns_domain",
+        "authorized_scanner",
+        "trusted_admin"
+      ]
+    },
+    "claim_natural_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "$ref": "context_item.json#/$defs/scope"
+    },
+    "claim": {
+      "type": "object"
+    },
+    "identity_state": {
+      "enum": [
+        "RESOLVED",
+        "AMBIGUOUS",
+        "UNKNOWN",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "cluster_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "context_item.json#/$defs/requires_item"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "context_item.json#/$defs/evidence_item"
+      }
+    },
+    "context_item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fast_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clusters",
+        "label"
+      ],
+      "properties": {
+        "clusters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "const": "ước tính, chưa kiểm chứng"
+        }
+      }
+    },
+    "first_seen": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "identity_state": {
+            "enum": [
+              "AMBIGUOUS",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "required": [
+          "identity_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "not": {
+              "required": [
+                "hosts"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

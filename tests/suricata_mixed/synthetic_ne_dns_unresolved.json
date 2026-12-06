@@ -1,0 +1,21 @@
+{
+  "name": "synthetic_ne_dns_unresolved",
+  "description": "q5 lỗi hoặc thiếu dữ kiện: UNRESOLVED không bao giờ khớp dòng đóng.",
+  "rule_id": "86601",
+  "fact_slots": {
+    "cluster_composition": "BACKGROUND_CANDIDATE",
+    "cluster_unexplained_alerts": "NONE",
+    "related_ip_activity": "NONE",
+    "dns_in_cluster_explained": "UNRESOLVED",
+    "apt_in_cluster_explained": "ALL_APPROVED",
+    "blockers_summary": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "ne_wide_without_signature_or_activity",
+  "description": "dirb đứng một mình: không User-Agent công cụ, không alert quét khác nhưng chạm hàng nghìn URL. Không được đóng như benign (dev không có ca này; cl-shaw-2339 sau khi bỏ alert đi kèm sẽ rơi vào đây)",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "WIDE",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "NO_PROBE",
+    "request_explained": "APP_BEHAVIOR",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 12,
+    "close_suggestion": false
+  }
+}

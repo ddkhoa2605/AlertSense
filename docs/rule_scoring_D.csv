@@ -1,0 +1,34 @@
+rule_id,signature,clusters,alerts,malicious_clusters,malicious_russellmitchell,malicious_shaw,mixed_clusters,malicious_only_by_fix,pct_of_dev_benign,s_volume,s_mix,A_question,A_tool,A_total,D_question,D_tool,D_total,final_question,final_tool,final_total,family,selected,note
+5706,,11,11,11,10,1,0,11,0.0,2,2,,,,2,1,,,,,,,Không có template cho lịch sử SSH; related_alerts chỉ tìm web scan.
+31101,,40,11965,8,7,1,2,6,0.6,3,3,,,,2,3,,,,,,,
+86601,ET SCAN Possible Nmap User-Agent Observed,6,27,6,6,0,0,0,0.0,2,2,,,,3,3,,,,,,,
+30305,,4,38,4,3,1,2,2,0.0,1,2,,,,2,3,,,,,,,
+31151,,4,918,4,3,1,0,2,0.0,1,2,,,,2,3,,,,,,,
+86601,SURICATA SMTP no server welcome message,3,16,3,3,0,2,0,0.0,1,2,,,,2,3,,,,,,,"Không có payload; related_alerts có thể đối chiếu scan trên host."
+5501,,11,22,2,1,1,0,0,0.2,2,3,,,,2,3,,,,,,,
+5502,,11,16,2,1,1,0,0,0.2,2,3,,,,2,3,,,,,,,
+30306,,2,2,2,1,1,0,0,0.0,1,2,,,,2,3,,,,,,,
+31104,,2,4,2,1,1,0,0,0.0,1,2,,,,3,3,,,,,,,
+31122,,2,3,2,1,1,0,0,0.0,1,2,,,,2,3,,,,,,,
+31516,,2,18,2,1,1,0,0,0.0,1,2,,,,3,3,,,,,,,
+5304,,2,2,2,1,1,0,0,0.0,1,2,,,,2,2,,,,,,,"CMDB user_profile có account_type/privileged; fixture giả lập."
+5402,,2,4,2,1,1,0,0,0.0,1,2,,,,2,2,,,,,,,"CMDB user_profile có account_type/privileged; fixture giả lập."
+86601,SURICATA TLS invalid SSLv2 header,2,4,2,2,0,0,0,0.0,1,2,,,,2,3,,,,,,,"Không có payload; related_alerts có thể đối chiếu scan trên host."
+5403,,1,1,1,0,1,0,0,0.0,1,2,,,,2,2,,,,,,,"CMDB user_profile hỗ trợ account context; không có history."
+86601,SURICATA HTTP invalid response chunk len,1,2,1,1,0,1,0,0.0,1,2,,,,2,3,,,,,,,"Không có payload; related_alerts có thể đối chiếu scan trên host."
+86601,SURICATA TLS invalid handshake message,3701,24811,0,0,0,0,0,74.3,3,1,,,,2,3,,,,,,,"Không có payload; related_alerts có thể đối chiếu scan trên host."
+52507,,861,2067,0,0,0,0,0,17.3,3,1,,,,2,1,,,,,,,Không có query template cho ClamAV/history.
+9701,,92,28344,0,0,0,0,0,1.8,3,1,,,,2,1,,,,,,,Thiếu src_ip/user; chỉ còn full_log không tin cậy.
+86601,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,72,657,0,0,0,0,0,1.4,3,1,,,,2,1,,,,,,,Không có query template cho signature APT.
+86601,SURICATA TLS invalid record/traffic,59,338,0,0,0,0,0,1.2,3,1,,,,2,3,,,,,,,"Không có payload; related_alerts có thể đối chiếu scan trên host."
+9705,,39,207,0,0,0,0,0,0.8,3,1,,,,2,2,,,,,,,"CMDB user_profile có thể kiểm tra account context; không có login history."
+5503,,38,193,0,0,0,0,0,0.8,3,1,,,,2,2,,,,,,,"CMDB chỉ hỗ trợ account context; không có auth-history query."
+2501,,36,88,0,0,0,0,0,0.7,3,1,,,,2,1,,,,,,,Thiếu src_ip/user; không có auth-history query.
+5715,,9,9,0,0,0,0,0,0.2,2,1,,,,2,2,,,,,,,"CMDB user_profile có account_type/privileged; fixture giả lập."
+80730,,7,28,0,0,0,0,0,0.1,2,1,,,,1,1,,,,,,,Chỉ có full_log không tin cậy; không có template truy vấn.
+9751,,5,13,0,0,0,0,0,0.1,2,1,,,,2,1,,,,,,,Không có query template cho lịch sử xác thực.
+86601,SURICATA HTTP unable to match response to request,4,16,0,0,0,0,0,0.1,1,1,,,,2,3,,,,,,,"Không có payload; related_alerts có thể đối chiếu scan trên host."
+31509,,3,3,0,0,0,0,0,0.1,1,1,,,,2,3,,,,,,,
+5551,,3,17,0,0,0,0,0,0.1,1,1,,,,2,1,,,,,,,Không có query template để đếm các lần đăng nhập sai.
+86601,ET SCAN Behavioral Unusual Port 445 traffic Potential Scan or Infection,2,2,0,0,0,0,0,0.0,1,1,,,,2,1,,,,,,,Không thuộc bộ WEB_SCAN_RULE_IDS/Nmap của related_alerts.
+86601,SURICATA HTTP gzip decompression failed,2,5,0,0,0,0,0,0.0,1,1,,,,2,3,,,,,,,"Không có payload; related_alerts có thể đối chiếu scan trên host."

@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_ne_5402_root_shell_is_not_tp",
+  "description": "Quản trị viên `sudo -i` / `sudo bash` (ROOT_SHELL) và cài gói sau đó (SYSTEM_CHANGED): việc thường ngày của admin, không đủ TP, cũng không đủ đóng",
+  "rule_id": "5402",
+  "fact_slots": {
+    "actor_class": "PRIVILEGED_ADMIN",
+    "host_recently_attacked": "NONE",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "ROOT_SHELL",
+    "host_changes_after": "SYSTEM_CHANGED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

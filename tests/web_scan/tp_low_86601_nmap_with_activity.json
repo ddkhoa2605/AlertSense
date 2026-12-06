@@ -1,0 +1,22 @@
+{
+  "name": "tp_low_86601_nmap_with_activity",
+  "description": "Chữ ký Nmap (điều kiện vào family) cộng hoạt động quét khác từ cùng nguồn: dòng riêng của 86601. Không hỏi lại dấu vết công cụ (tautology, review 23/11)",
+  "rule_id": "86601",
+  "fact_slots": {
+    "scan_activity_same_source": "FOUND",
+    "source_host_breadth": "BROAD"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1333",
+    "cl-russellmitchell-1336",
+    "cl-russellmitchell-1352",
+    "cl-russellmitchell-1353"
+  ]
+}

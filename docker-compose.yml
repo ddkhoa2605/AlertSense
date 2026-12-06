@@ -1,0 +1,232 @@
+# AlertSense — hạ tầng chạy local (B1.1, đặc tả MVP mục 11)
+#
+#   make up        bật toàn bộ hạ tầng
+#   make ps        xem service nào đang chạy / healthy
+#   make down      tắt (giữ dữ liệu)
+#   make reset     tắt và XOÁ toàn bộ dữ liệu trong các volume
+#
+# Địa chỉ trên máy bạn sau khi `make up` (chỉ mở cho chính máy này, 127.0.0.1,
+# vì OpenSearch tắt xác thực; người cùng wifi không truy cập được):
+#   OpenSearch             http://localhost:9200
+#   OpenSearch Dashboards  http://localhost:5601   (xem dữ liệu alert bằng giao diện)
+#   Postgres               localhost:5432  (DB alertsense; Langfuse dùng DB langfuse riêng)
+#   Redis                  localhost:6379
+#   Qdrant                 http://localhost:6333/dashboard
+#   Langfuse               http://localhost:3100   (cổng 3100 để không đụng Next.js 3000)
+#
+# Mật khẩu bên dưới là giá trị mặc định cho máy local. Muốn đổi thì đặt biến
+# tương ứng trong .env (xem .env.example). Không dùng các giá trị này khi deploy.
+#
+# Backend FastAPI nằm trong profile "app" nên `make up` không build nó.
+# Chạy cả backend: `make up-all`.
+
+name: alertsense
+
+x-langfuse-env: &langfuse-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-alertsense}:${POSTGRES_PASSWORD:-alertsense}@postgres:5432/langfuse
+  SALT: ${LANGFUSE_SALT:-alertsense-local-salt}
+  ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+  TELEMETRY_ENABLED: "false"
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: clickhouse
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-miniosecret}
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: ${REDIS_PASSWORD:-alertsense}
+
+services:
+  # ---------- Kho alert (tương thích Wazuh Indexer) ----------
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"        # chỉ cho local
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.19.1
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------- Database ứng dụng + Langfuse ----------
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-alertsense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alertsense}
+      POSTGRES_DB: alertsense
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro   # tạo thêm DB langfuse
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-alertsense} -d alertsense"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # ---------- Hàng đợi worker (dùng chung với Langfuse) ----------
+  redis:
+    image: redis:7
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-alertsense}"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-alertsense} ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # ---------- Vector DB cho threat intel RAG ----------
+  qdrant:
+    image: qdrant/qdrant:v1.20.1
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  # ---------- Langfuse v3 (trace LLM + tool) ----------
+  # Langfuse v3 cần thêm ClickHouse và MinIO; hai service này chỉ chạy nội bộ.
+  clickhouse:
+    image: clickhouse/clickhouse-server:24
+    user: "101:101"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    # MinIO đã gỡ image minio/minio khỏi Docker Hub (09/2026) -> dùng bản của Chainguard.
+    # Image này mặc định chạy user 65532; chạy root để khỏi lỗi quyền ghi volume (chỉ local).
+    image: cgr.dev/chainguard/minio@sha256:18c8fa28697b25e0f34c6faae171079e88a03efb8e76a21d3b5d07b4e3cbef3e
+    user: "0:0"
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-miniosecret}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  langfuse-worker:
+    image: langfuse/langfuse-worker:3
+    environment:
+      <<: *langfuse-env
+    depends_on: &langfuse-deps
+      postgres: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+      minio: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  langfuse-web:
+    image: langfuse/langfuse:3
+    environment:
+      <<: *langfuse-env
+      NEXTAUTH_URL: http://localhost:3100
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-alertsense-local-secret}
+      # Tự tạo sẵn tổ chức, project, API key và tài khoản đăng nhập khi khởi động lần đầu
+      LANGFUSE_INIT_ORG_ID: alertsense
+      LANGFUSE_INIT_ORG_NAME: AlertSense
+      LANGFUSE_INIT_PROJECT_ID: alertsense
+      LANGFUSE_INIT_PROJECT_NAME: alertsense
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-pk-lf-alertsense-local}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-sk-lf-alertsense-local}
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:-admin@alertsense.local}
+      LANGFUSE_INIT_USER_NAME: admin
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:-alertsense123}
+    ports:
+      - "127.0.0.1:3100:3000"
+    depends_on: *langfuse-deps
+    restart: unless-stopped
+
+  # ---------- Backend FastAPI (giữ từ template; chỉ chạy khi `make up-all`) ----------
+  backend:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      OPENSEARCH_URL: http://opensearch:9200
+      DATABASE_URL: postgresql://${POSTGRES_USER:-alertsense}:${POSTGRES_PASSWORD:-alertsense}@postgres:5432/alertsense
+      REDIS_URL: redis://:${REDIS_PASSWORD:-alertsense}@redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      LANGFUSE_HOST: http://langfuse-web:3000
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      opensearch: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  opensearch_data:
+  postgres_data:
+  redis_data:
+  qdrant_data:
+  clickhouse_data:
+  clickhouse_logs:
+  minio_data:

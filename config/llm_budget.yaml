@@ -1,0 +1,8 @@
+# Trần chi phí LLM theo ngày của luồng triage qua API (C6.2, src/services/cost_guard.py).
+# Chi phí đã tiêu = tổng verdicts.cost_usd ghi từ 00:00 hôm nay theo `timezone`.
+# Đạt trần thì triage chạy bằng bộ trích tất định (không gọi LLM, cost 0) và cụm vào hàng đợi người Tier-1 với
+# rule_applied = "cost_cap", không có gợi ý đóng (docs/routing.md).
+# 0 hoặc xoá file = không giới hạn. Biến môi trường LLM_DAILY_USD_LIMIT ghi đè giá trị dưới đây.
+# 2 USD: giá trị khởi điểm cho demo / chạy thử, chặn chi phí chạy vô hạn khi có lỗi lặp; chỉnh theo chi phí thực đo.
+daily_usd_limit: 2.0
+timezone: "Asia/Ho_Chi_Minh"

@@ -1,0 +1,64 @@
+# Allowlist mirror / máy chủ cập nhật đã duyệt (28/11, R30). Tool triage đọc file này (src/tools/allowlist.py) để biết
+# alert cập nhật gói APT nào là nhiễu đã biết. Mỗi mục bắt buộc CẢ HAI điều kiện:
+#   - Host header (http_hostname) khớp một tên trong `hostnames` (cho phép tiền tố "*." = mọi tên miền con), VÀ
+#   - đích (dst_ip) nằm trong một dải `networks`.
+# Host header do client tự đặt nên một mình nó không đủ: kẻ tấn công dựng mirror giả trên IP công khai sẽ trượt điều kiện
+# dst_ip. Dải IP lấy từ công bố của chính nhà cung cấp (độc lập với bộ dữ liệu AIT-ADS), không suy từ dữ liệu dev.
+# Thêm mục mới: ghi nguồn công bố vào `source`, đo lại trên dev, duyệt như suppression.
+# 29/11 (Codex review vòng 2, BLOCKER): BỎ ppa.launchpad.net và *.launchpad.net. PPA là kho do NGƯỜI DÙNG tự đăng gói (Launchpad
+# "Personal Package Archives"), cùng hạ tầng và cùng dải IP Canonical với kho chính thức, nên Host header + dst_ip không phân biệt
+# được PPA của kẻ tấn công với PPA hợp lệ. Muốn tin một PPA cụ thể thì cần mục riêng có ĐƯỜNG DẪN kho đã duyệt và nguồn công bố của
+# chủ kho. Dev: 144 / 826 alert APT là PPA (/oisf/suricata-stable 120, /ondrej/php 24). Trường `paths` (tiền tố đường dẫn, bắt buộc
+# cho máy chủ nhiều kho; loader TỪ CHỐI mục Launchpad thiếu `paths`) cho phép duyệt TỪNG kho. Điều được kiểm là ĐÍCH CỦA REQUEST
+# (Host + dst_ip + đường dẫn), không phải nội dung phản hồi: yêu cầu đúng đường dẫn OISF tới máy chủ thật của Launchpad không chọn được
+# PPA của người khác, nhưng chuyển hướng (redirect) hay lưu lượng HTTPS tiếp theo KHÔNG được kiểm — request sau chuyển hướng phải tự
+# qua allowlist (alert APT khác của nó vẫn bị q1 / q4 xét), còn lưu lượng không thấy được thì không được coi là đã kiểm.
+# /ondrej/php CHƯA duyệt: PPA cá nhân, không có nguồn công bố độc lập ngoài chính Launchpad.
+# CẦN QUÂN XÁC NHẬN cả hai thay đổi (bỏ *.launchpad.net, thêm mục OISF).
+# A4b (04/12): mỗi mục có `assurance` (OBSERVED | INFERRED | AUTHORIZED) và `provenance`. CHỈ mục AUTHORIZED được loại alert khỏi blocker hay giải thích
+# nó. Mọi mục dưới đây là INFERRED: có nguồn công bố, nhưng chưa người có thẩm quyền của môi trường phê duyệt. Chúng không còn tham gia quyết định đóng.
+mirrors:
+  - id: canonical_ubuntu
+    assurance: INFERRED
+    provenance: "suy từ công bố dải IP của nhà cung cấp (xem source); chưa có phê duyệt"
+    hostnames:
+      - archive.ubuntu.com
+      - "*.archive.ubuntu.com"
+      - security.ubuntu.com
+    networks:
+      - 91.189.88.0/21
+      - 185.125.188.0/22
+    source: "Canonical Ltd, AS41231 (RIPE): 91.189.88.0/21, 185.125.188.0/22"
+  - id: oisf_suricata_ppa
+    assurance: INFERRED
+    provenance: "suy từ tài liệu cài đặt của OISF (xem source); chưa có phê duyệt"
+    hostnames:
+      - ppa.launchpad.net
+    networks:
+      - 91.189.88.0/21
+      - 185.125.188.0/22
+    paths:
+      - /oisf/suricata-stable/
+    source: >-
+      Kho chính thức của Suricata do nhóm OISF duy trì: docs.suricata.io/en/latest/install/ubuntu.html ("Ubuntu Package Installation") hướng dẫn
+      `add-apt-repository ppa:oisf/suricata-stable`. Launchpad chạy trên Canonical AS41231 (cùng dải với mục trên).
+
+# --- Allowlist DNS (R41, #182, PR-B2) --------------------------------------------------------------------------------------------
+# Miền được duyệt ở đây là miền mà alert DNS TLD (`ET INFO Observed DNS Query to .cloud / .biz TLD`, `ET DNS Query for .to TLD`) tới nó được GIẢI THÍCH
+# là lành tính (q8 `blockers_breakdown`), CÙNG các điều kiện bắt buộc khác (src/tools/allowlist.py `allowlisted_dns`): mọi câu truy vấn của gói
+# thuộc miền đã duyệt, kiểu A / AAAA, tên tối đa 5 nhãn x 32 ký tự (100 ký tự), đích là resolver nội bộ đã duyệt (CMDB), cụm tối đa 20 alert chặn và
+# 6 tên phân biệt. Policy tls_noise v6 chỉ gợi ý đóng cụm khi mọi alert chặn được giải thích như vậy.
+# Mỗi mục BẮT BUỘC có `source` là nguồn công bố CHỦ SỞ HỮU miền (không phải trang thống kê DNS của bên thứ ba) và `third_party_subdomains: false`, khẳng
+# định miền KHÔNG cho khách tự tạo hoặc ủy quyền subdomain (dịch vụ cho thuê như `*.matomo.cloud` KHÔNG đạt). Loader TỪ CHỐI mục thiếu hai thứ đó.
+# Duyệt oath.cloud (01/12, Khoa chọn cách 1): nguồn là bản ghi RDAP, KHÔNG phải tài liệu do chủ sở hữu công bố. Tra lại bằng
+# `curl -sL https://rdap.org/domain/oath.cloud`: registrar MarkMonitor, khóa client update / delete / transfer, và nameserver ns1-ns5.yahoo.com
+# (Yahoo kiểm soát DNS của miền). Nguồn thứ cấp khớp: Netify, URLert. `third_party_subdomains: false` dựa trên bằng chứng gián tiếp
+# (các hostname dưới miền đều là dịch vụ nội bộ của Yahoo theo Netify), chưa có khẳng định chính thức. Thu hồi bằng cách xóa mục; có hiệu lực ngay.
+# Cố ý KHÔNG duyệt: neustar.biz (không chốt được chủ hiện tại), matomo.cloud (cho thuê subdomain), các miền còn lại (không có nguồn).
+dns_domains:
+  - id: yahoo_oath
+    assurance: INFERRED
+    provenance: "suy từ bản ghi RDAP (xem source); chưa có phê duyệt"
+    domains: [oath.cloud]
+    source: "RDAP oath.cloud tra 01/12: registrar MarkMonitor, nameserver ns1-ns5.yahoo.com (https://rdap.org/domain/oath.cloud); nguồn thứ cấp https://www.netify.ai/resources/domains/oath.cloud"
+    third_party_subdomains: false

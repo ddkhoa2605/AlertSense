@@ -1,0 +1,126 @@
+# Playbook Investigation Summary (D13). KHÔNG phải policy: không đổi verdict.
+# reviewed_by: null => builder bỏ mọi claim INTERPRETATION. Dương review mapping rồi điền tên.
+playbook_id: recon_scan
+playbook_version: 1
+reviewed_by: null
+interpretations:
+- mapping_id: recon_scan.auth_success_after_scan.FOUND
+  slot: auth_success_after_scan
+  value: FOUND
+  status:
+  - FOUND
+  direction: supports_attack
+  text: Cùng nguồn có đăng nhập thành công sau hoạt động quét.
+- mapping_id: recon_scan.auth_failures_from_source.FOUND
+  slot: auth_failures_from_source
+  value: FOUND
+  status:
+  - FOUND
+  direction: supports_attack
+  text: Cùng nguồn có đăng nhập thất bại.
+- mapping_id: recon_scan.ssh_exchange_after.FOUND
+  slot: ssh_exchange_after
+  value: FOUND
+  status:
+  - FOUND
+  direction: supports_attack
+  text: Có trao đổi SSH từ cùng nguồn sau hoạt động quét.
+next_checks:
+- check_id: recon_scan.any.TIMEOUT
+  trigger:
+    slot: null
+    reason: TIMEOUT
+  text: Báo người vận hành chạy lại các truy vấn bị quá thời gian, rồi xem lại cụm.
+  data_needed: Kết quả truy vấn đầy đủ trong cửa sổ của cụm
+  available_in_dataset: true
+- check_id: recon_scan.any.ERROR
+  trigger:
+    slot: null
+    reason: ERROR
+  text: Xem lỗi truy vấn trong sổ bằng chứng và báo người vận hành sửa nguồn dữ liệu, rồi chạy lại.
+  data_needed: Kết quả truy vấn không lỗi
+  available_in_dataset: true
+- check_id: recon_scan.any.SKIPPED_BUDGET
+  trigger:
+    slot: null
+    reason: SKIPPED_BUDGET
+  text: Một số truy vấn bị bỏ vì hết ngân sách; báo người vận hành chạy lại với ngân sách lớn hơn.
+  data_needed: Kết quả của các truy vấn chưa chạy
+  available_in_dataset: true
+- check_id: recon_scan.any.TRUNCATED
+  trigger:
+    slot: null
+    reason: TRUNCATED
+  text: Kết quả bị cắt; thu hẹp cửa sổ hoặc phân trang để xem đủ bản ghi.
+  data_needed: Toàn bộ bản ghi trong cửa sổ
+  available_in_dataset: true
+- check_id: recon_scan.any.DATA_NOT_AVAILABLE
+  trigger:
+    slot: null
+    reason: DATA_NOT_AVAILABLE
+  text: Cửa sổ truy vấn không có dữ liệu của host; xác nhận nguồn log có phủ khoảng thời gian này.
+  data_needed: Log của host trong cửa sổ cụm
+  available_in_dataset: false
+- check_id: recon_scan.any.MISSING_EVIDENCE
+  trigger:
+    slot: null
+    reason: MISSING_EVIDENCE
+  text: Thiếu bằng chứng bắt buộc; báo người vận hành chạy lại điều tra, rồi xem lại cụm.
+  data_needed: Bằng chứng của các câu hỏi chưa trả lời
+  available_in_dataset: true
+- check_id: recon_scan.any.REQUIRED_UNANSWERED
+  trigger:
+    slot: null
+    reason: REQUIRED_UNANSWERED
+  text: Có câu hỏi bắt buộc chưa được trả lời; báo người vận hành chạy lại các câu hỏi đó.
+  data_needed: Kết quả của các câu hỏi bắt buộc
+  available_in_dataset: true
+- check_id: recon_scan.any.UNRESOLVED
+  trigger:
+    slot: null
+    reason: UNRESOLVED
+  text: Có ô dữ kiện chưa xác định; xem bằng chứng của câu hỏi tương ứng.
+  data_needed: Bằng chứng của câu hỏi chưa xác định
+  available_in_dataset: true
+- check_id: recon_scan.any.DNS_COVERAGE_GAP
+  trigger:
+    slot: null
+    reason: DNS_COVERAGE_GAP
+  text: Một số alert DNS bị lỗi hoặc cắt cụt; đọc alert gốc để lấy đủ truy vấn.
+  data_needed: Alert DNS gốc của cụm
+  available_in_dataset: true
+- check_id: recon_scan.any.NO_CLOSING_ROW
+  trigger:
+    slot: null
+    reason: NO_CLOSING_ROW
+  text: Chưa có dòng nào của policy khớp cụm; analyst đọc alert gốc.
+  data_needed: Alert gốc và sổ bằng chứng
+  available_in_dataset: true
+- check_id: recon_scan.any.BUDGET_EXHAUSTED
+  trigger:
+    slot: null
+    reason: BUDGET_EXHAUSTED
+  text: Điều tra dừng vì hết ngân sách; báo người vận hành chạy lại với ngân sách lớn hơn.
+  data_needed: Kết quả của các truy vấn chưa chạy
+  available_in_dataset: true
+- check_id: recon_scan.any.VERIFIER_FAIL
+  trigger:
+    slot: null
+    reason: VERIFIER_FAIL
+  text: Bộ kiểm tra không xác nhận kết quả điều tra; đối chiếu từng bằng chứng với alert gốc.
+  data_needed: Alert gốc của các bằng chứng được dẫn
+  available_in_dataset: true
+- check_id: recon_scan.any.OUT_OF_SCOPE
+  trigger:
+    slot: null
+    reason: OUT_OF_SCOPE
+  text: Cụm ngoài phạm vi các family hiện có; analyst đọc trực tiếp các alert gốc.
+  data_needed: Alert gốc của cụm
+  available_in_dataset: true
+- check_id: recon_scan.any.BLOCKING_EVIDENCE
+  trigger:
+    slot: null
+    reason: BLOCKING_EVIDENCE
+  text: Có bằng chứng chặn quanh cụm quét; xem các sự kiện đăng nhập và SSH của cùng nguồn.
+  data_needed: Log xác thực và SSH của nguồn trên mọi host
+  available_in_dataset: true

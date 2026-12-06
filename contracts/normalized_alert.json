@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/normalized_alert.json",
+  "title": "NormalizedAlert",
+  "description": "Một alert Wazuh/Suricata của AIT-ADS sau Ingest + Normalize (đặc tả MVP 6.1, plan mục 3.1). Chủ: B (Hạnh). Người dùng: D, A, C. Đổi sau ngày chốt 15/11 phải mở PR và người dùng duyệt.",
+  "schema_version": "1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "doc_id",
+    "scenario",
+    "split",
+    "@timestamp",
+    "rule",
+    "host",
+    "location",
+    "untrusted_fields",
+    "injection_suspect",
+    "pseudonymized"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Giữ nguyên trường id của JSON gốc; dùng để trích dẫn và để ghép nhãn."
+    },
+    "scenario": {
+      "enum": ["russellmitchell", "shaw", "santos", "fox", "harrison", "wardbeck", "wheeler", "wilson"]
+    },
+    "split": {
+      "enum": ["dev", "val", "test"],
+      "description": "dev = russellmitchell, shaw; val = santos; test = fox, harrison, wardbeck, wheeler, wilson."
+    },
+    "@timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601, có múi giờ."
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "level", "groups", "mitre", "description"],
+      "properties": {
+        "id": { "type": "string", "description": "rule.id dạng chuỗi, ví dụ \"31151\"." },
+        "level": { "type": "integer", "minimum": 0, "maximum": 16 },
+        "groups": { "type": "array", "items": { "type": "string" } },
+        "mitre": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "ID kỹ thuật ATT&CK lấy từ rule.mitre.id; rỗng nếu rule không có."
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "suricata_signature": {
+      "type": ["string", "null"],
+      "description": "Chỉ có khi rule.id = 86601, lấy từ data.alert.signature; các rule khác là null."
+    },
+    "host": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Thứ tự: predecoder.hostname; không có thì hostname mà các alert khác cùng agent.ip đã khai báo; vẫn không có thì \"agent-<agent.ip>\" (thường là cảm biến Suricata); agent.ip bị che hoặc không hợp lệ thì \"unknown\". KHÔNG lấy từ agent.name (luôn là wazuh-client) và không suy từ location."
+    },
+    "location": { "type": "string", "description": "Nguồn log gốc, ví dụ /var/log/apache2/access.log." },
+    "src_ip": { "type": ["string", "null"], "description": "Kiểu chuỗi (keyword), không phải kiểu ip. Sau guard D1.1: IP nội bộ (10/8, 172.16/12, 192.168/16) thành NET_<nhãn>.<octet 3>.<octet 4>, ví dụ NET_A.2.15; IP công khai giữ nguyên để tra threat intel." },
+    "dst_ip": { "type": ["string", "null"] },
+    "user": {
+      "type": ["string", "null"],
+      "description": "Người thực hiện hành động: src_user nếu có, không thì dst_user. Với sudo / su, dst_user thường là root nên user = src_user."
+    },
+    "src_user": { "type": ["string", "null"], "description": "Tài khoản thực hiện (người chạy sudo / su, người đăng nhập)." },
+    "dst_user": { "type": ["string", "null"], "description": "Tài khoản đích (root khi sudo, tài khoản được su sang). Log su đọc thẳng từ full_log vì decoder Wazuh tách sai www-data." },
+    "url": { "type": ["string", "null"] },
+    "user_agent": { "type": ["string", "null"], "description": "Suricata: data.http.http_user_agent. Apache: chuỗi ngoặc kép cuối full_log (combined log). Trường untrusted." },
+    "process": { "type": ["string", "null"] },
+    "command_line": { "type": ["string", "null"] },
+    "full_log": { "type": ["string", "null"] },
+    "remote_ip": { "type": ["string", "null"], "description": "B1.3b: IP client thật của Dovecot (rip=) đọc từ full_log; che như src_ip. Không thuộc khoá gom cụm." },
+    "auth_session": { "type": ["string", "null"], "description": "B1.3b: session=<...> của Dovecot; cùng một lần đăng nhập ghi ở nhiều file log có cùng session." },
+    "auth_attempts": { "type": ["integer", "null"], "minimum": 0, "description": "B1.3b: 'N attempts in M secs' của Dovecot." },
+    "http_hostname": { "type": ["string", "null"], "description": "B1.3b: Suricata data.http.hostname (Host header). Trường untrusted: client tự đặt, chỉ dùng kèm dst_ip." },
+    "dns_query": { "type": ["string", "null"], "description": "B1.3b: Suricata data.dns.query[0].rrname. Trường untrusted." },
+    "dns_rrtype": { "type": ["string", "null"], "description": "B1.3b: kiểu bản ghi DNS (A, AAAA, TXT...)." },
+    "src_port": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535, "description": "A1d (R46): Suricata data.src_port." },
+    "dst_port": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535, "description": "A1d (R46): Suricata data.dest_port." },
+    "flow_id": { "type": ["string", "null"], "description": "A1d (R46): Suricata data.flow_id, giữ nguyên chuỗi. Chỉ duy nhất trong một cảm biến." },
+    "tls_sni": { "type": ["string", "null"], "description": "A1d (R46): Suricata data.tls.sni. Trường untrusted: client tự đặt." },
+    "tls_version": { "type": ["string", "null"], "description": "A1d (R46): Suricata data.tls.version, ví dụ \"TLS 1.2\", \"UNDETERMINED\"." },
+    "tls_ja3": { "type": ["string", "null"], "description": "A1d (R46): chuỗi JA3 thô (data.tls.ja3.string), không phải hash.", "pattern": "^[0-9,-]+$" },
+    "dns_queries": { "type": ["array", "null"], "items": { "type": "string", "minLength": 1 }, "maxItems": 32, "description": "B1.3c (#180): rrname của MỌI câu trong data.dns.query, giữ thứ tự và bản trùng. null khi không có DNS hoặc gói không đọc đủ (phần tử thiếu / rỗng rrname / rrtype, quá 32 câu, dạng lai có rrname / queries ngoài query[]): không bao giờ là list ngắn hơn gói thật. null nghĩa là 'không biết đủ': tool không được quay về dùng dns_query (câu đầu). Trường untrusted." },
+    "dns_rrtypes": { "type": ["array", "null"], "items": { "type": "string", "minLength": 1 }, "maxItems": 32, "description": "B1.3c (#180): rrtype cùng độ dài, cùng thứ tự với dns_queries (normalize bảo đảm; JSON Schema không kiểm được ràng buộc giữa hai trường)." },
+    "dns_queries_status": { "enum": ["COMPLETE", "EMPTY", "ABSENT", "MALFORMED", "TRUNCATED"], "description": "R48: vì sao có / không có dns_queries. COMPLETE: đủ mọi câu (chỉ giá trị này mang list). EMPTY: dns.query là list rỗng. ABSENT: không có dns hoặc dns.query. MALFORMED: sai kiểu, phần tử hỏng, dạng lai. TRUNCATED: quá 32 câu, bỏ cả list. Vắng trường (normalized cũ) = không biết. Mọi giá trị khác COMPLETE đều không được hiểu là gói không hỏi gì thêm." },
+    "untrusted_fields": {
+      "type": "array",
+      "items": { "enum": ["full_log", "url", "user_agent", "command_line", "http_hostname", "dns_query", "dns_queries", "tls_sni"] },
+      "description": "Field tự do, là dữ liệu không tin cậy, không bao giờ đưa vào prompt như chỉ dẫn (đặc tả 6.2)."
+    },
+    "injection_suspect": {
+      "type": "boolean",
+      "description": "Cờ do Privacy & Injection Guard (D1.1) gắn; trước khi có guard luôn là false."
+    },
+    "pseudonymized": {
+      "type": "boolean",
+      "description": "true khi đã qua Presidio (D1.1). Trước 18/11 dữ liệu nạp với false, sẽ nạp lại sau khi có guard."
+    }
+  }
+}

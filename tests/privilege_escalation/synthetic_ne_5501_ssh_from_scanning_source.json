@@ -1,0 +1,20 @@
+{
+  "name": "synthetic_ne_5501_ssh_from_scanning_source",
+  "description": "Phiên sshd mở từ nguồn vừa chạy Nmap / tấn công web trên máy khác (q9 FOUND): NEEDS_EVIDENCE có ghi chú (dòng 4). Không TP: dev có IP user SSH hằng ngày cũng là IP sinh 31xxx",
+  "rule_id": "5501",
+  "fact_slots": {
+    "session_via": "SSH",
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "NONE",
+    "auth_failures_before_session": "NONE",
+    "session_origin_scanned": "FOUND",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

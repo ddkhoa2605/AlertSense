@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_ne_5403_first_sudo_list_only",
+  "description": "P05 (review §14.2): lần sudo đầu tiên chỉ `sudo -l` (LIST), không có bằng chứng tấn công hay cấp phép: NEEDS_EVIDENCE, không TP vì 'lần đầu'",
+  "rule_id": "5403",
+  "fact_slots": {
+    "actor_class": "LOCAL_ACCOUNT",
+    "host_recently_attacked": "NONE",
+    "transition_from_service_account": "NONE",
+    "privileged_command": "LIST",
+    "host_changes_after": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

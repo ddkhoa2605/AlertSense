@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/routing_decision.json",
+  "title": "RoutingDecision",
+  "description": "Quyết định routing của một Verdict (D9, C1.4): cụm vào hàng đợi Tier-1 hay Tier-2 và theo quy tắc nào (MVP mục 4, áp dụng theo thứ tự, khớp quy tắc đầu tiên thì dừng). Agent không ghi bản ghi này. Code: src/routing/engine.py; quyết định thiết kế: docs/routing.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "cluster_id", "route", "rule_applied", "thresholds"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "run_id": {"$ref": "run.json#/$defs/run_id"},
+    "cluster_id": {"type": "string", "minLength": 1},
+    "route": {"enum": ["tier1", "tier2"]},
+    "rule_applied": {
+      "description": "Quy tắc đã khớp. close_suggestion là quy tắc duy nhất cho phép UI hiện nút xác nhận đóng một click. cost_cap: đã vượt trần chi phí LLM ngày nên slot do bộ trích tất định điền, cụm về hàng đợi người Tier-1 (R26).",
+      "enum": [
+        "approval_action",
+        "injection_suspect",
+        "high_severity",
+        "needs_evidence",
+        "out_of_family_low_confidence",
+        "cost_cap",
+        "close_suggestion",
+        "default"
+      ]
+    },
+    "thresholds": {
+      "description": "Ngưỡng đang dùng khi định tuyến (admin chỉnh được, hiệu chỉnh cuối Sprint 2). Lưu kèm để tái lập quyết định.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier2_min_rule_level", "min_incident_tactics", "out_of_family_min_confidence", "close_max_rule_level"],
+      "properties": {
+        "tier2_min_rule_level": {"type": "integer", "minimum": 0, "maximum": 16, "description": "rule.level ≥ giá trị này thì vào Tier-2 (quy tắc 2)."},
+        "min_incident_tactics": {"type": "integer", "minimum": 2, "description": "Sự cố có ≥ số tactic ATT&CK này thì vào Tier-2 (quy tắc 2)."},
+        "out_of_family_min_confidence": {"type": "number", "minimum": 0, "maximum": 1, "description": "Rule ngoài family, TP / BTP, confidence < giá trị này thì vào Tier-2 (quy tắc 4)."},
+        "close_max_rule_level": {"type": "integer", "minimum": 0, "maximum": 16, "description": "Chỉ gợi ý đóng khi rule.level < giá trị này (quy tắc 5)."}
+      }
+    }
+  },
+  "if": {"properties": {"rule_applied": {"enum": ["cost_cap", "close_suggestion", "default"]}}},
+  "then": {"properties": {"route": {"const": "tier1"}}},
+  "else": {"properties": {"route": {"const": "tier2"}}}
+}

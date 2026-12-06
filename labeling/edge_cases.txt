@@ -1,0 +1,19 @@
+# Ca biên cho vòng hiệu chuẩn (docs/label_definitions.md mục 5), cụm v1 của clusters/dev.jsonl.
+# Dùng với: python -m src.labeling sample ... --include labeling/edge_cases.txt
+# Vòng hiệu chuẩn dev đã đóng (19/11): file này công khai được. Khi làm vòng mới, người gán chỉ nhận calibration_ids.txt (đã xáo thứ tự).
+# Ca 11 (dnsteal) không có ở dev. Ca 10: cụm v1 không trộn alert tấn công với alert thường lệ;
+# cụm 1327 trộn 4 chữ ký Suricata, cả hai chiều, đều do nmap.
+cl-russellmitchell-1321   # ca 1: 5706 sshd scan, inet-dns, nguồn 192.168.230.122
+cl-shaw-2338              # ca 1: 5706 sshd scan, inet-dns, nguồn 10.70.33.202
+cl-russellmitchell-1335   # ca 2: Nmap User-Agent x12, cảm biến vpn, nguồn 172.19.131.174
+cl-russellmitchell-1329   # ca 3: 31101 Web 400 x7068, intranet-server (wpscan + dirb)
+cl-russellmitchell-1355   # ca 3: 31151 Multiple 400 x548, intranet-server
+cl-russellmitchell-1327   # ca 4, 10: SMTP / TLS invalid x8, src là máy mail 172.19.130.4 trả lời nmap
+cl-shaw-2374              # ca 5: 5304 changed UID, intranet-server
+cl-shaw-2377              # ca 5: 5402 sudo to ROOT x2, intranet-server
+cl-russellmitchell-1155   # ca 6: PAM session opened, intranet-server, 23/01 16:30 (~12 giờ trước leo thang)
+cl-shaw-2498              # ca 7: PAM session opened, intranet-server, 29/01 19:30 (~4 giờ sau leo thang)
+cl-shaw-857               # ca 8: 5503 PAM login failed x18, collinsbecker-mail, rhost 10.70.34.215
+cl-shaw-1320              # ca 8: 5551 Multiple failed logins x11, collinsbecker-mail, rhost 10.70.34.215
+cl-russellmitchell-1380   # ca 9: Dovecot Authentication Success x34, mail, sau leo thang
+cl-russellmitchell-1378   # ca 9: Suricata TLS invalid, webserver, sau leo thang

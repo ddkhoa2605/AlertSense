@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/cluster.json",
+  "title": "Cluster",
+  "description": "Một cụm alert sau pre-triage (đặc tả MVP 6.3, plan mục 3.2). Chủ: B (Hạnh). Cấu hình v1 chốt 14/11: khoá (rule.id, host, src_ip), mở cụm mới khi hai alert liền nhau cách nhau quá 30 phút. Tên trường khớp placeholder $cluster.* trong question_template.json (A1.1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "cluster_id", "cluster_config_version", "scenario", "split", "key",
+    "first_ts", "last_ts", "alert_count", "doc_ids", "representative_doc_id",
+    "suricata_signatures", "suppression", "reopen"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "cluster_id": {
+      "description": "cl-<scenario>-<n>, n đếm từ 1 theo (first_ts, rule.id, doc_id của alert đầu). Không phụ thuộc host / src_ip (là token ẩn danh), nên đổi cách tạo token không làm đổi cluster_id.",
+      "type": "string",
+      "pattern": "^cl-[a-z]+-[0-9]+$"
+    },
+    "cluster_config_version": {"type": "string", "minLength": 1},
+    "scenario": {"type": "string", "pattern": "^[a-z]+$"},
+    "split": {"enum": ["dev", "val", "test"]},
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "host", "src_ip"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "host": {"type": "string", "minLength": 1},
+        "src_ip": {"type": ["string", "null"], "description": "null khi alert không có IP nguồn (ví dụ syslog cục bộ)."}
+      }
+    },
+    "first_ts": {"type": "string", "format": "date-time"},
+    "last_ts": {"type": "string", "format": "date-time"},
+    "alert_count": {"type": "integer", "minimum": 1},
+    "doc_ids": {
+      "description": "doc_id của mọi alert thành viên, theo thứ tự thời gian. Nhãn cụm suy lại được từ nhãn alert nếu cấu hình gom cụm đổi.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "representative_doc_id": {
+      "description": "Alert có rule.level cao nhất; bằng nhau thì lấy alert sớm nhất.",
+      "type": "string",
+      "minLength": 1
+    },
+    "suricata_signatures": {
+      "description": "Các chữ ký Suricata khác nhau trong cụm (chỉ rule 86601), sắp theo số alert giảm dần. Rỗng với rule khác. Khoá v1 không chứa chữ ký nên một cụm 86601 có thể lẫn nhiều chữ ký.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "suppression": {
+      "description": "AUTO_BENIGN_CANDIDATE khi khớp suppression list (D1.8, chốt 20/11); null khi chưa có danh sách hoặc không khớp.",
+      "enum": ["AUTO_BENIGN_CANDIDATE", null]
+    },
+    "reopen": {
+      "description": "Chạy offline: true khi cụm kéo dài quá 24 giờ tính từ first_ts, tức đặc tả 6.3 sẽ đưa cụm lại hàng đợi để điều tra lại.",
+      "type": "boolean"
+    }
+  }
+}

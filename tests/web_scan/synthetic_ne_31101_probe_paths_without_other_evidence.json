@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_31101_probe_paths_without_other_evidence",
+  "description": "Một 4xx ở /HNAP1 (q6 PROBING) nhưng không có dấu vết công cụ hay quét khác: NEEDS_EVIDENCE có ghi chú (dòng 11), không TP",
+  "rule_id": "31101",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "NONE",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "source_peer_breadth": "NARROW",
+    "probe_paths": "PROBING",
+    "request_explained": "UNEXPLAINED",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 11,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

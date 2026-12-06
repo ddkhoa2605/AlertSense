@@ -1,0 +1,21 @@
+{
+  "name": "tp_high_31122_wpscan_broad_source",
+  "description": "wpscan: dòng 1 [Nhóm nguồn chạm >= 3 host (BROAD, russellmitchell); cùng verdict vì dòng này không xét source_host_breadth]",
+  "rule_id": "31122",
+  "fact_slots": {
+    "scanner_signature": "WPSCAN",
+    "scan_activity_same_source": "FOUND",
+    "source_host_breadth": "BROAD",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1359"
+  ]
+}

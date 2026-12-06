@@ -1,0 +1,22 @@
+{
+  "name": "synthetic_ne_other_signature_in_cluster",
+  "description": "q4 đọc từng alert và thấy chữ ký khác hai chữ ký TLS invalid (pre-triage lệch với alert): không đóng",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "NONE",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_signatures": "OTHER",
+    "pair_seen_before": "FIRST_SEEN",
+    "blockers_summary": "UNRESOLVED",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 4,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

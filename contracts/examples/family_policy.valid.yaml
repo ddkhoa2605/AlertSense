@@ -1,0 +1,49 @@
+# VÍ DỤ HỢP ĐỒNG, không phải policy thật. Policy thật: policies/web_scan.yaml (A1.8, 22/11).
+# Rule ID lấy từ đặc tả MVP 6.4; slot và dòng entailment chỉ để minh họa cấu trúc.
+schema_version: "1"
+family: web_scan
+version: 1
+selectors:
+  rule_ids: ["31101", "31151"]
+  suricata_signatures: ["(?i)nmap", "(?i)wpscan"]
+questions:
+  - id: q1
+    text: "IP nguồn có trong allowlist máy quét được duyệt không?"
+    required: true
+    slot: source_class
+    tool: asset_lookup
+    query_template: allowlist_ip
+    params: {ip: "$alert.src_ip"}
+    value_map: null          # slot phân loại: Fact Extractor điền từ record
+    provenance: human
+    approved_by: khoa
+  - id: q2
+    text: "Trong 60 phút trước khi cụm đóng, cùng nguồn có khai thác thành công lên cùng host không?"
+    required: true
+    slot: post_scan_success
+    tool: related_alerts
+    query_template: webshell_after_scan
+    params: {src_ip: "$alert.src_ip", host: "$cluster.key.host", before: "$cluster.last_ts", window: "60m"}
+    value_map: {FOUND: FOUND, NONE: NONE}
+    provenance: human
+    approved_by: khoa
+fact_slots:
+  source_class:
+    values: [AUTHORIZED_SCANNER, INTERNAL_USER, KNOWN_MALICIOUS, UNKNOWN_EXTERNAL]
+  post_scan_success:
+    values: [FOUND, NONE]
+    absence_values: [NONE]   # chỉ nhận khi host_alert_count_in_window > 0
+decisive_slots: [source_class, post_scan_success]
+entailment:
+  - when: {post_scan_success: FOUND, source_class: [KNOWN_MALICIOUS, UNKNOWN_EXTERNAL]}
+    verdict: TP
+    priority: CRITICAL
+  - when: {source_class: AUTHORIZED_SCANNER, post_scan_success: NONE}
+    requires_resolved: [post_scan_success]
+    verdict: BTP
+    close_suggestion: true
+  - when: {source_class: [KNOWN_MALICIOUS, UNKNOWN_EXTERNAL], post_scan_success: NONE, rule_id: ["31101", "31151"]}
+    verdict: TP
+    priority: HIGH
+  - otherwise: NEEDS_EVIDENCE
+tests: ["tests/web_scan/*.json"]

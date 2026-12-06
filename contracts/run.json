@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alertsense.local/contracts/run.json",
+  "title": "Run",
+  "description": "Metadata của một lần chạy triage trên một tập (D8). Verdict và EvidenceEntry chỉ mang run_id; eval join theo run_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "config", "split", "git_sha", "cluster_config_version",
+    "context_tag", "policy_versions", "template_versions", "prompt_hashes", "model", "temperature", "started_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "run_id": {"$ref": "#/$defs/run_id"},
+    "config": {"$ref": "#/$defs/config"},
+    "split": {"enum": ["dev", "val", "test"]},
+    "git_sha": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+    "git_tag": {"type": ["string", "null"], "description": "Ví dụ eval-final."},
+    "cluster_config_version": {"type": "string", "minLength": 1},
+    "context_tag": {"type": "string", "description": "Tag CMDB / TI, ví dụ context-v1."},
+    "policy_versions": {
+      "description": "family → version. Một lần chạy có thể dùng nhiều family nên là map, không phải một số.",
+      "type": "object",
+      "propertyNames": {"$ref": "question_template.json#/$defs/owner_id"},
+      "additionalProperties": {"type": "integer", "minimum": 1}
+    },
+    "template_versions": {
+      "description": "template_id → version.",
+      "type": "object",
+      "propertyNames": {"$ref": "question_template.json#/$defs/owner_id"},
+      "additionalProperties": {"type": "integer", "minimum": 1}
+    },
+    "prompt_hashes": {
+      "description": "Tên file prompt trong prompts/triage/ → sha256. Dùng cho eval_final_manifest.md (A3.1).",
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "model": {"type": ["string", "null"], "description": "null với cấu hình R (không gọi LLM)."},
+    "temperature": {"type": ["number", "null"], "minimum": 0, "maximum": 0, "description": "null = không gửi temperature (R18: Haiku 5.5 và API 2026-10-21 chỉ nhận giá trị mặc định). Giữ trường để manifest cũ vẫn đọc được."},
+    "effort": {"enum": ["low", "medium", "high", "xhigh", "max", null], "description": "output_config.effort đã gửi; null với cấu hình R (không gọi LLM). Thay temperature làm núm điều chỉnh (R18)."},
+    "repeat_index": {"type": "integer", "minimum": 1, "description": "Lần lặp khi đo độ ổn định (B2.3)."},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": ["string", "null"], "format": "date-time"}
+  },
+  "$defs": {
+    "run_id": {"type": "string", "pattern": "^run-[A-Za-z0-9_-]{4,64}$"},
+    "config": {
+      "description": "Cấu hình ablation: A Direct, R theo rule, C rule-guided, D C + gate + verifier (MVP 10.1; E hoãn sau MVP).",
+      "enum": ["A", "R", "C", "D"]
+    }
+  }
+}

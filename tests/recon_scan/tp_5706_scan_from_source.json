@@ -1,0 +1,25 @@
+{
+  "name": "tp_5706_scan_from_source",
+  "description": "sshd 5706 và cùng nguồn có alert quét khác trong ±60 phút: TP LOW. 9 / 11 cụm dev",
+  "rule_id": "5706",
+  "fact_slots": {
+    "scan_activity": "FOUND",
+    "ssh_exchange_after": "NONE",
+    "source_host_breadth": "BROAD",
+    "auth_failures_from_source": "NONE",
+    "auth_success_after_scan": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1321",
+    "cl-russellmitchell-1322",
+    "cl-russellmitchell-1323",
+    "cl-russellmitchell-1324"
+  ]
+}

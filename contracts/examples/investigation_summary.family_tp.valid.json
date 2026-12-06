@@ -1,0 +1,240 @@
+{
+  "schema_version": "1",
+  "cluster_id": "cl-russellmitchell-31",
+  "run_id": "run-20261116-dev-D-01",
+  "snapshot_at": "2026-11-16T05:12:05Z",
+  "inputs_hash": "8bc426ed814d4f1e64cc06116b37fa5aae65ef6b8e29d3b4ababd108f5498bb2",
+  "builder_version": "summary-builder-3",
+  "verdict_snapshot": {
+    "label": "TP",
+    "priority": "CRITICAL",
+    "path": "family",
+    "family": "web_scan",
+    "policy_version": 1,
+    "matched_row": 1,
+    "ne_reason": null,
+    "downgraded_from": null,
+    "close_suggestion_allowed": false,
+    "verifier": "pass",
+    "route": "tier2",
+    "rule_applied": "approval_action"
+  },
+  "conclusion": {
+    "status": "SYSTEM_VERDICT",
+    "text": "Verdict hệ thống: TP (CRITICAL) dựa trên 3 evidence được trích dẫn. Analyst quyết định cuối cùng."
+  },
+  "what_happened": [
+    {
+      "statement_id": "st-001",
+      "text": "Cụm gồm 3 alert rule 31101 (mức 5, “Web server 400 error code.”) từ 2022-01-24T03:40:12Z đến 2022-01-24T03:46:00Z.",
+      "refs": {
+        "doc_ids": [
+          "1642995612.12345",
+          "1642995640.12401",
+          "1642995960.13020"
+        ],
+        "evidence_ids": []
+      }
+    }
+  ],
+  "timeline": {
+    "total": 4,
+    "items": [
+      {
+        "event_ts": "2022-01-24T03:40:12Z",
+        "retrieved_at": null,
+        "membership": "IN_CLUSTER",
+        "activity_link": "NOT_ASSESSED",
+        "doc_id": "1642995612.12345",
+        "evidence_id": null,
+        "label": "Alert thành viên cụm (rule 31101)"
+      },
+      {
+        "event_ts": "2022-01-24T03:40:40Z",
+        "retrieved_at": null,
+        "membership": "IN_CLUSTER",
+        "activity_link": "NOT_ASSESSED",
+        "doc_id": "1642995640.12401",
+        "evidence_id": null,
+        "label": "Alert thành viên cụm (rule 31101)"
+      },
+      {
+        "event_ts": "2022-01-24T03:46:00Z",
+        "retrieved_at": null,
+        "membership": "IN_CLUSTER",
+        "activity_link": "NOT_ASSESSED",
+        "doc_id": "1642995960.13020",
+        "evidence_id": null,
+        "label": "Alert thành viên cụm (rule 31101)"
+      },
+      {
+        "event_ts": "2022-01-24T03:59:00Z",
+        "retrieved_at": "2026-11-16T05:12:04Z",
+        "membership": "RETRIEVED_BY_QUERY",
+        "activity_link": "WEAK_SAME_IP_WINDOW",
+        "doc_id": "1642996740.88211",
+        "evidence_id": "ev-0002",
+        "label": "Alert rule 31104 truy hồi bằng truy vấn webshell_after_scan; chưa xác minh cùng hoạt động"
+      }
+    ]
+  },
+  "evidence_assessment": {
+    "supports_attack": [
+      {
+        "statement_id": "st-002",
+        "claim_type": "INTERPRETATION",
+        "text": "Sau cụm có alert tấn công web thành công trên cùng host (mapping web_scan.post_scan_success.FOUND): ủng hộ giả thuyết tấn công.",
+        "slot": "post_scan_success",
+        "slot_value": "FOUND",
+        "attestation": "VERDICT_REFERENCED_PASS",
+        "mapping_id": "web_scan.post_scan_success.FOUND",
+        "evidence_ids": [
+          "ev-0002"
+        ],
+        "sources": [
+          {
+            "evidence_id": "ev-0002",
+            "index": "alerts-dev-russellmitchell",
+            "doc_id": "1642996740.88211",
+            "field": "rule.id"
+          }
+        ],
+        "scope": null
+      }
+    ],
+    "against_attack": [],
+    "neutral": [
+      {
+        "statement_id": "st-003",
+        "claim_type": "ABSENCE_IN_SCOPE",
+        "text": "Không quan sát thấy bản ghi nào từ truy vấn asset_lookup/allowlist_ip.",
+        "slot": "source_class",
+        "slot_value": "UNKNOWN_EXTERNAL",
+        "attestation": "VERDICT_REFERENCED_PASS",
+        "mapping_id": null,
+        "evidence_ids": [
+          "ev-0001"
+        ],
+        "sources": [],
+        "scope": {
+          "tool": "asset_lookup",
+          "query_template": "allowlist_ip",
+          "window_from": null,
+          "window_to": null
+        }
+      },
+      {
+        "statement_id": "st-004",
+        "claim_type": "OBSERVATION",
+        "text": "Truy vấn related_alerts/webshell_after_scan trả bản ghi từ alert 1642996740.88211 (trường url); giá trị không hiển thị ở đây, xem raw alert.",
+        "slot": "post_scan_success",
+        "slot_value": "FOUND",
+        "attestation": "VERDICT_REFERENCED_PASS",
+        "mapping_id": null,
+        "evidence_ids": [
+          "ev-0003"
+        ],
+        "sources": [
+          {
+            "evidence_id": "ev-0003",
+            "index": "alerts-dev-russellmitchell",
+            "doc_id": "1642996740.88211",
+            "field": "url"
+          }
+        ],
+        "scope": null
+      }
+    ]
+  },
+  "totals": {
+    "supports_attack": 1,
+    "against_attack": 0,
+    "neutral": 2,
+    "unresolved": 1,
+    "coverage_questions": 3
+  },
+  "unresolved": [
+    {
+      "statement_id": "st-005",
+      "question_id": "web_scan#q4",
+      "slot": null,
+      "reason": "SKIPPED_BUDGET",
+      "text": "Câu hỏi web_scan#q4 bị bỏ vì hết ngân sách điều tra.",
+      "why_it_matters": "Chưa có dữ liệu cho câu hỏi này nên không được coi là đã kiểm tra.",
+      "evidence_ids": [
+        "ev-0010"
+      ]
+    }
+  ],
+  "coverage": {
+    "questions": [
+      {
+        "question_id": "web_scan#q1",
+        "question_text": "IP nguồn có trong allowlist máy quét được duyệt không?",
+        "slot": "source_class",
+        "tool": "asset_lookup",
+        "required": true,
+        "status": "NONE",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": true,
+        "truncated": false,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "web_scan#q2",
+        "question_text": "Trong 60 phút trước khi cụm đóng, cùng nguồn có khai thác thành công lên cùng host không?",
+        "slot": "post_scan_success",
+        "tool": "related_alerts",
+        "required": true,
+        "status": "FOUND",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": true,
+        "truncated": false,
+        "telemetry_available": "UNKNOWN"
+      },
+      {
+        "question_id": "web_scan#q4",
+        "question_text": null,
+        "slot": null,
+        "tool": "log_search",
+        "required": false,
+        "status": "SKIPPED_BUDGET",
+        "error_code": null,
+        "window_from": null,
+        "window_to": null,
+        "query_complete": null,
+        "truncated": null,
+        "telemetry_available": "UNKNOWN"
+      }
+    ],
+    "dns_queries_status": null
+  },
+  "next_checks": [
+    {
+      "check_id": "web_scan.q4.SKIPPED_BUDGET",
+      "playbook_version": 1,
+      "trigger": {
+        "slot": null,
+        "reason": "SKIPPED_BUDGET"
+      },
+      "text": "Chạy lại câu hỏi bị bỏ vì ngân sách ngoài giới hạn để xem các URL phân biệt trong cụm.",
+      "data_needed": "URL phân biệt của cụm từ log web.",
+      "available_in_dataset": true
+    }
+  ],
+  "provenance": {
+    "policy_id": "web_scan",
+    "policy_version_used": 1,
+    "playbook_id": "web_scan",
+    "playbook_version": 1,
+    "playbook_reviewed_by": "Dương"
+  },
+  "relation_audit": null,
+  "warnings": [
+    "UNTRUSTED_FIELDS_OMITTED"
+  ]
+}

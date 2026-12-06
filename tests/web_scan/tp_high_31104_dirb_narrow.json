@@ -1,0 +1,23 @@
+{
+  "name": "tp_high_31104_dirb_narrow",
+  "description": "dirb không UA, ít URL: dòng 4 (rule tự nó là tín hiệu tấn công web)",
+  "rule_id": "31104",
+  "fact_slots": {
+    "scanner_signature": "NONE",
+    "scan_activity_same_source": "FOUND",
+    "scan_breadth": "NARROW",
+    "source_host_breadth": "NARROW",
+    "probe_paths": "PROBING",
+    "web_followup": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "HIGH",
+    "matched_row": 5,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-shaw-2344"
+  ]
+}

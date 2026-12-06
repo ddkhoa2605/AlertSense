@@ -1,0 +1,147 @@
+{
+  "schema_version": "1",
+  "template_id": "protocol-anomaly",
+  "version": 1,
+  "status": "draft",
+  "priority": 2,
+  "description": "BẢN ĐÍCH (cần tool mới, xem docs/template_tool_requests.md). Bất thường giao thức do Suricata ghi nhận (SURICATA SMTP, HTTP, TLS bất thường) TRỪ cặp nhiễu 'TLS invalid record/traffic' và 'TLS invalid handshake message': cặp đó chiếm 3.717 cụm dev (3.715 BENIGN) và là ứng viên suppression (M3), nên không khớp template này mà rơi về suricata-sensor. Ưu tiên 2: cao nhất trong nhóm Suricata vì chữ ký SMTP (3 / 3 cụm), TLS SSLv2 header (3 / 3) và TLS invalid record type (2 / 2) nằm trong cụm tấn công trên dev, nên khi lẫn với DNS hoặc policy thì template này thắng. Không tự đóng theo tiền tố: lành tính chỉ khi có câu benign FOUND (máy quét được phép hoặc lịch sử triage). Chưa hiệu chuẩn: dev chỉ có 3 + 3 + 2 cụm loại này.",
+  "applies_to": {
+    "suricata_signatures": [
+      "^SURICATA (?!TLS invalid (record/traffic|handshake message)$)"
+    ],
+    "generic": false
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "IP nguồn của cụm thuộc mạng nội bộ, VPN hay bên ngoài?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "ip_profile",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Cùng q2 cho biết chiều lưu lượng và máy nào là nạn nhân; không phải bằng chứng cho nhãn nào",
+        "NONE": "Không có thông tin về IP"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q2",
+      "text": "IP đích của alert đại diện thuộc mạng nội bộ, VPN hay bên ngoài?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "ip_profile",
+      "params": {
+        "ip": "$alert.dst_ip"
+      },
+      "hypothesis": "context",
+      "interpretation": {
+        "FOUND": "Cùng q1 cho biết chiều: ngoài → nội bộ là tấn công vào; nội bộ → ngoài là máy nội bộ có thể là nạn nhân bị nhiễm",
+        "NONE": "Không có thông tin về IP"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q3",
+      "text": "IP nguồn có thuộc danh sách máy quét lỗ hổng hoặc công cụ bảo mật được phép (Nessus, Qualys, ASM, pentest) không?",
+      "required": false,
+      "tool": "asset_lookup",
+      "query_template": "authorized_scanner",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Máy quét được phép: bất thường giao thức do chính công cụ quét gây ra là chuyện thường (bằng chứng lành tính, chỉ khi không có câu hướng tấn công nào FOUND)",
+        "NONE": "Không có trong danh sách: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q4",
+      "text": "Cụm cùng rule, host và IP nguồn trước đây (30 ngày) đã được analyst kết luận lành tính (FP / BTP) chưa?",
+      "required": false,
+      "tool": "alert_history",
+      "query_template": "cluster_triage_history",
+      "params": {
+        "rule_id": "$cluster.key.rule_id",
+        "host": "$cluster.key.host",
+        "src_ip": "$cluster.key.src_ip",
+        "before": "$cluster.first_ts",
+        "window": "720h",
+        "label": "benign"
+      },
+      "hypothesis": "benign",
+      "interpretation": {
+        "FOUND": "Đã từng kết luận lành tính: hành vi lặp lại đã được người xác nhận (bằng chứng lành tính, chỉ khi không có câu hướng tấn công nào FOUND)",
+        "NONE": "Chưa có quyết định lành tính trước đó: không phải bằng chứng cho hướng nào"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q5",
+      "text": "IP nguồn có trong threat intel không?",
+      "required": false,
+      "tool": "ti_lookup",
+      "query_template": "ioc_by_ip",
+      "params": {
+        "ip": "$cluster.key.src_ip"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP (đặc biệt khi nguồn ở ngoài)",
+        "NONE": "Không kết luận được: TI không đầy đủ"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q6",
+      "text": "Cùng IP nguồn có alert quét mạng (Nmap) do cảm biến ghi nhận quanh cụm, ngoài chính các alert của cụm này không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "other_scan_activity_of_source",
+      "params": {
+        "src_ip": "$cluster.key.src_ip",
+        "host": "$cluster.key.host",
+        "from": "$cluster.first_ts",
+        "to": "$cluster.last_ts",
+        "margin": "60m",
+        "cluster_id": "$cluster.cluster_id"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: nguồn còn dò mạng ở chỗ khác",
+        "NONE": "Không phải bằng chứng lành tính: không thấy hoạt động khác chưa có nghĩa nguồn vô hại"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    },
+    {
+      "id": "q7",
+      "text": "Máy sở hữu IP đích có alert nào khác (từ agent Wazuh của chính nó) trong 120 phút sau cụm không?",
+      "required": false,
+      "tool": "related_alerts",
+      "query_template": "victim_events_after",
+      "params": {
+        "ip": "$alert.dst_ip",
+        "from": "$cluster.first_ts",
+        "window": "120m"
+      },
+      "hypothesis": "malicious",
+      "interpretation": {
+        "FOUND": "Tăng khả năng TP: máy đích có hoạt động bất thường ngay sau (gần nhất với 'tấn công có thành công không' mà dữ liệu alert cho phép)",
+        "NONE": "Không thấy: không chứng minh tấn công thất bại; cần ánh xạ IP → máy, và máy phải có agent"
+      },
+      "provenance": "llm_draft",
+      "approved_by": null
+    }
+  ]
+}

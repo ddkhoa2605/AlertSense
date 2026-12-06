@@ -1,0 +1,20 @@
+{
+  "name": "tp_low_86601_nmap_broad_without_activity",
+  "description": "Chữ ký Nmap của Suricata, không có hoạt động quét khác trên cùng host (q2 NONE) nhưng nguồn chạm từ 3 host trở lên (q5 BROAD): TP LOW (v3, 2.2c). Trước v3 là NEEDS_EVIDENCE; Nmap luôn LOW vì máy quét được phép cũng dùng Nmap",
+  "rule_id": "86601",
+  "fact_slots": {
+    "scan_activity_same_source": "NONE",
+    "source_host_breadth": "BROAD"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 8,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-1334",
+    "cl-russellmitchell-1335"
+  ]
+}

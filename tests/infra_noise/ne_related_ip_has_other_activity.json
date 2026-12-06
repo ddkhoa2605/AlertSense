@@ -1,0 +1,27 @@
+{
+  "name": "ne_related_ip_has_other_activity",
+  "description": "IP liên quan có alert ngoài nhiễu đã biết trong ±6 giờ: không đóng. 48 cụm dev (thêm 16 cụm có cả q4 FOUND, ca riêng); gồm truy vấn DNS (chưa phải nhiễu), APT tới PPA chưa duyệt, quét Nmap, lỗi giao thức HTTP, 31101, 5715 quanh cụm",
+  "rule_id": "86601",
+  "fact_slots": {
+    "related_ip_activity": "FOUND",
+    "source_peer_breadth": "NARROW",
+    "cluster_unexplained_alerts": "NONE",
+    "cluster_unverified_noise": "NONE",
+    "blockers_summary": "OTHER_PRESENT",
+    "observed_blockers": "UNRESOLVED",
+    "observation_coverage": "VERIFIED"
+  },
+  "expect": {
+    "label": "NEEDS_EVIDENCE",
+    "priority": null,
+    "matched_row": 3,
+    "close_suggestion": false
+  },
+  "source": "dev",
+  "dev_clusters": [
+    "cl-russellmitchell-76",
+    "cl-russellmitchell-111",
+    "cl-russellmitchell-475",
+    "cl-russellmitchell-531"
+  ]
+}

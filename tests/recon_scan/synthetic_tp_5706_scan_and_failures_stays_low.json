@@ -1,0 +1,19 @@
+{
+  "name": "synthetic_tp_5706_scan_and_failures_stays_low",
+  "description": "Quét sshd, nguồn có alert quét khác VÀ đăng nhập thất bại: vẫn TP LOW (dòng 1). Thất bại xét ±60 phút trên mọi host, không theo cửa sổ priority C6, nên không nâng HIGH (Codex review 4.4b vòng 1)",
+  "rule_id": "5706",
+  "fact_slots": {
+    "scan_activity": "FOUND",
+    "ssh_exchange_after": "FOUND",
+    "source_host_breadth": "BROAD",
+    "auth_failures_from_source": "FOUND",
+    "auth_success_after_scan": "NONE"
+  },
+  "expect": {
+    "label": "TP",
+    "priority": "LOW",
+    "matched_row": 1,
+    "close_suggestion": false
+  },
+  "source": "synthetic"
+}

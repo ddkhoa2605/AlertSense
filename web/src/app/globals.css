@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Slate neutrals + one blue accent (#2F5BEA) for actions, navigation, links, focus and live state.
+  Red · amber · green · teal are reserved for verdicts (TP · NEEDS_EVIDENCE · FP · BTP); BTP và FP cùng tông xanh = không phải tấn công.
+  Amber also marks missing evidence, which is the NEEDS_EVIDENCE concept.
+*/
+:root {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #526075;
+  --signal: #2f5bea;
+  --signal-soft: #eaf0fe;
+  --on-signal: #ffffff;
+  --tp: #d92d20;
+  --tp-soft: #fef1f0;
+  --fp: #078a50;
+  --fp-soft: #eafaf1;
+  --btp: #0e7c86;
+  --btp-soft: #e7f6f6;
+  --ne: #b54708;
+  --ne-soft: #fff6e5;
+  --run: #2f5bea;
+  --run-soft: #eaf0fe;
+  --term: #0b1220;
+  --term-line: #1e293b;
+  --focus: #2f5bea;
+  /* Biểu đồ: family dùng xanh (accent) và tím; nhóm ngoài family là xám nền. Không dùng màu verdict cho series. */
+  --chart-1: #2f5bea;
+  --chart-2: #7a3fd6;
+  --chart-rest: #8593a6;
+  --chart-grid: #e8edf3;
+  /* Dải level Wazuh, như dashboard Wazuh / Sentinel: nóng dần theo mức nghiêm trọng */
+  --sev-low: #2e90fa;
+  --sev-medium: #e2a400;
+  --sev-high: #ef6820;
+  --alert-tile: #c15f3c; /* ô icon cảnh báo ở đầu tóm tắt: cam đậm, không đen */
+  --sev-critical: #c11574; /* tím đỏ, không trùng đỏ của TP: đỏ chỉ dành cho TP và vượt ngưỡng override */
+}
+
+/* Dark: than ấm + ánh hổ phách mờ (ảnh tham chiếu), nhấn xanh của logo. Đỏ / hổ phách / xanh lá chỉ cho verdict. */
+.dark {
+  --bg: #13100e;
+  --panel: #1c1815;
+  --panel-2: #231d19;
+  --line: #2e2621;
+  --line-strong: #40352d;
+  --ink: #ede6df;
+  --ink-2: #d2c7bc;
+  --muted: #a39587;
+  --signal: #6e8bff;
+  --signal-soft: #1b2140;
+  --on-signal: #0d0f1a;
+  --tp: #f97066;
+  --tp-soft: #3a1714;
+  --fp: #47cd89;
+  --fp-soft: #0f2a1d;
+  --btp: #3cc8cc;
+  --btp-soft: #10292a;
+  --ne: #fdb022;
+  --ne-soft: #3a2a0b;
+  --run: #6e8bff;
+  --run-soft: #1b2140;
+  --term: #0d0a09;
+  --term-line: #2e2621;
+  --focus: #8aa2ff;
+  --glow-amber: rgba(214, 118, 46, 0.16);
+  --glow-blue: rgba(78, 110, 255, 0.22);
+  --chart-1: #6e8bff;
+  --chart-2: #b497f5;
+  --chart-rest: #7a6a5d;
+  --chart-grid: #2a231f;
+  --sev-low: #53b1fd;
+  --sev-medium: #fac515;
+  --sev-high: #fd853a;
+  --sev-critical: #f670c7;
+  --alert-tile: #d97757;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-signal: var(--signal);
+  --color-alert-tile: var(--alert-tile);
+  --color-signal-soft: var(--signal-soft);
+  --color-on-signal: var(--on-signal);
+  --color-tp: var(--tp);
+  --color-tp-soft: var(--tp-soft);
+  --color-fp: var(--fp);
+  --color-fp-soft: var(--fp-soft);
+  --color-btp: var(--btp);
+  --color-btp-soft: var(--btp-soft);
+  --color-ne: var(--ne);
+  --color-ne-soft: var(--ne-soft);
+  --color-run: var(--run);
+  --color-run-soft: var(--run-soft);
+  --color-term: var(--term);
+  --color-term-line: var(--term-line);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-rest: var(--chart-rest);
+  --color-sev-low: var(--sev-low);
+  --color-sev-medium: var(--sev-medium);
+  --color-sev-high: var(--sev-high);
+  --color-sev-critical: var(--sev-critical);
+  /* Như Microsoft Learn / Sentinel: Segoe UI trên Windows, San Francisco trên macOS; font hệ thống, không tải web font */
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Một font cho cả trang (người dùng là analyst, không phải dev): class font-mono cũ chỉ còn giữ chữ số đều cột */
+  --font-mono: var(--font-sans);
+  --font-display: var(--font-sans);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Ánh hổ phách mờ ở đầu trang khi dark, như bề mặt kim loại ấm của ảnh tham chiếu */
+.dark body {
+  background:
+    radial-gradient(1100px 520px at 78% -8%, var(--glow-amber), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Lưới chấm mờ dần (trang đăng nhập), gợi bề mặt thiết bị giám sát */
+.dot-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+}
+
+::selection {
+  background: var(--signal-soft);
+  color: var(--ink);
+}
+
+.tabular,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small uppercase label used above numbers and in section eyebrows */
+@layer components {
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+@keyframes stamp {
+  0% { transform: scale(1.2); opacity: 0; }
+  60% { transform: scale(0.98); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.stamp-in { animation: stamp 380ms cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes rise {
+  from { transform: translateY(4px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.rise-in { animation: rise 260ms ease-out both; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+
+@keyframes caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret { animation: caret 1s steps(1) infinite; }
+
+/* Hero landing: một chuỗi duy nhất khi tải trang, mỗi bước bật theo --d */
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.seq { opacity: 0; animation: step-in 420ms cubic-bezier(.2,.8,.2,1) forwards; animation-delay: var(--d, 0ms); }
+@keyframes row-lit {
+  from { background: transparent; }
+  to { background: var(--signal-soft); }
+}
+.seq-lit { animation: row-lit 500ms ease-out forwards; animation-delay: var(--d, 0ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in, .rise-in, .pulse-dot, .caret { animation: none; }
+  .seq { opacity: 1; animation: none; }
+  .seq-lit { animation: none; background: var(--signal-soft); }
+  * { transition: none !important; }
+}
+
+/* Radix overlay: animation theo data-state (mở / đóng), để người dùng thấy cái gì vừa bật ra từ đâu */
+@keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-out { from { transform: none; opacity: 1; } to { transform: translateX(24px); opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes acc-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes acc-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+@keyframes trail-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes node-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+.anim-sheet[data-state="open"] { animation: sheet-in 220ms cubic-bezier(.2,.8,.2,1); }
+.anim-sheet[data-state="closed"] { animation: sheet-out 160ms ease-in; }
+.anim-fade[data-state="open"] { animation: fade-in 200ms ease-out; }
+.anim-fade[data-state="closed"] { animation: fade-out 150ms ease-in; }
+.anim-pop[data-state="open"], .anim-pop[data-state="delayed-open"] { animation: pop-in 160ms cubic-bezier(.2,.8,.2,1); transform-origin: var(--radix-popover-content-transform-origin, var(--radix-tooltip-content-transform-origin, top)); }
+.anim-acc { overflow: hidden; }
+.anim-acc[data-state="open"] { animation: acc-down 200ms cubic-bezier(.2,.8,.2,1); }
+.anim-acc[data-state="closed"] { animation: acc-up 160ms ease-in; }
+.trail-line { transform-origin: left; animation: trail-grow 700ms cubic-bezier(.2,.8,.2,1) both; }
+.trail-node { animation: node-pop 360ms cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-sheet, .anim-fade, .anim-pop, .anim-acc, .trail-line, .trail-node { animation: none !important; }
+}
